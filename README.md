@@ -1,2 +1,154 @@
-# one_day_hospital
-OneCare is a digital management system for one-day hospitals, integrating patient registration, appointments, medical records, consultations, lab tests, radiology, pharmacy, billing, and discharge. It connects healthcare staff and patients through one secure platform, improving workflow efficiency, and streamlining the patient journey.
+# One Day Hospital 🏥
+
+## 📌 About the Project
+
+**One Day Hospital** is a hospital appointment booking system designed to simplify the process of booking medical appointments and help hospital staff manage appointments efficiently.
+
+The system provides different functionalities based on user roles: Patient, Doctor, and Receptionist.
+
+## 🎯 Project Goals
+
+- Simplify medical appointment booking.
+- Allow patients to browse doctors and available appointment slots.
+- Enable receptionists to manage and confirm appointments.
+- Allow doctors to view their own appointments.
+- Organize appointment management within the hospital.
+
+## 👥 User Roles
+
+### 1. Patient
+- Browse medical specialties and doctors.
+- View available appointment slots.
+- Book appointments.
+- Cancel appointments before confirmation.
+
+### 2. Doctor
+- View appointments assigned to them only.
+- Access their appointment schedules.
+- Update appointment status after the examination.
+
+### 3. Receptionist
+- View appointments for all doctors.
+- Manage patient appointments.
+- Record offline payments.
+- Confirm appointments after payment.
+
+## 🔄 Appointment Workflow
+
+1. The patient selects a doctor and an available appointment slot.
+2. The system creates the booking and reserves the selected slot.
+3. The patient visits the hospital and pays at the reception.
+4. The receptionist records the payment and confirms the appointment.
+5. The doctor conducts the examination.
+6. The appointment is marked as completed.
+
+### Important Notes
+- The receptionist is responsible for confirming appointments.
+- Patients can cancel appointments before confirmation.
+- Receptionists can view appointments for all doctors.
+- Doctors can access their own appointments only.
+- Online payment may be added in a future release.
+
+## 🛠️ Tech Stack
+
+The project will be developed using the following main areas:
+
+- **Frontend:** User interface development.
+- **Backend:** Server-side logic, business rules, and data management.
+- **UI/UX:** Interface design and user experience planning.
+
+*Specific technologies and frameworks will be determined later.*
+
+## 📂 Project Structure
+
+```text
+on e-day-hospital/
+├── src/                  # Application source code
+├── tests/                # Automated tests
+├── docs/
+│   ├── diagrams/         # System diagrams
+│   └── adr/              # Architecture Decision Records
+├── .github/
+│   └── workflows/        # GitHub Actions workflows
+├── .gitignore            # Files excluded from Git
+├── README.md             # Project documentation
+└── TEAM.md               # Team members and roles
+```
+
+## 🚀 Installation and Setup
+
+### Prerequisites
+
+- A GitHub account.
+- Git installed on your computer (for the CMD method).
+- A code editor such as Visual Studio Code.
+
+### Method 1: Clone Using CMD
+
+1. Open the repository on GitHub.
+2. Click **Code** and copy the HTTPS repository URL.
+3. Open CMD or the terminal in VS Code.
+4. Navigate to the directory where you want to save the project:
+
+```bash
+cd path/to/your/projects
+```
+
+5. Clone the repository:
+
+```bash
+git clone https://github.com/USERNAME/REPOSITORY.git
+```
+
+Replace `USERNAME/REPOSITORY` with the actual GitHub repository path.
+
+6. Enter the project directory:
+
+```bash
+cd REPOSITORY
+```
+
+7. Open the project in Visual Studio Code:
+
+```bash
+code .
+```
+
+### Method 2: Download Using GitHub GUI
+
+1. Open the project repository on GitHub.
+2. Click the green **Code** button.
+3. Select **Download ZIP**.
+4. Extract the downloaded ZIP file.
+5. Open the extracted project folder in Visual Studio Code or your preferred code editor.
+
+**Note:** Downloading a ZIP file does not create a Git connection to the original repository. Use `git clone` if you intend to contribute changes and synchronize them with GitHub.
+
+## 🧪 Testing
+
+The `tests/` directory will contain project tests as development progresses.
+
+Testing tools and execution commands will be added after the technology stack is finalized.
+
+## 🔮 Future Improvements
+
+- Online payment integration.
+- Enhanced appointment management.
+- Additional patient and staff features.
+- Improved user interface and experience.
+
+## 👥 Project Team
+
+Want to know more about the project members and their roles?
+
+Check out [TEAM.md](./TEAM.md) to see the team members and their responsibilities.
+
+## 📄 License
+
+To be determined.
+
+---
+
+**Project Name:** One Day Hospital  
+**Project Type:** Hospital Appointment Booking System  
+**Project Status:** In Development
