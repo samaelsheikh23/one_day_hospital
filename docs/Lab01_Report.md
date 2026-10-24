@@ -24,6 +24,9 @@ These settings are intended to ensure that changes are reviewed before they are 
 
 **Important note:** GitHub displayed a warning that the rule would not be enforced on this private repository unless it was moved to a GitHub Team or Enterprise organization account. Therefore, the screenshot shows that the rule was configured, but enforcement was not guaranteed under the repository's current account/plan.
 
+<img width="1215" height="733" alt="branch protection" src="https://github.com/user-attachments/assets/37683281-c591-4d1f-ab13-f4c99ff9c505" />
+
+
 ## 3. Pull Requests by Team Members
 
 Every team member contributed through a pull request rather than relying on one person to submit all changes. The GitHub Pull Requests page shows six closed pull requests, all marked as merged:
