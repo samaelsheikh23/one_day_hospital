@@ -26,6 +26,7 @@ These settings are intended to ensure that changes are reviewed before they are 
 
 ### Screenshot 1: Branch Protection Rule
 
+![Branch protection rule](lab01_screenshots/branch-protection.png)
 
 ## 3. Pull Requests by Team Members
 
