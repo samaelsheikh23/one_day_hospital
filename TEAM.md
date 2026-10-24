@@ -10,5 +10,5 @@
 | Member | Responsibility |
 |---|---|
 | Sama Elsheikh | UI/UX |
-| Ahmed Sawan |  |
+| Ahmed Sawan | Frontend |
 | Menna Abdelkareem |  |
