@@ -26,7 +26,6 @@ These settings are intended to ensure that changes are reviewed before they are 
 
 ### Screenshot 1: Branch Protection Rule
 
-![Branch protection rule](C:\Users\USER\Desktop\one_day_hospital\assets\branch protection.jpeg)
 
 ## 3. Pull Requests by Team Members
 
