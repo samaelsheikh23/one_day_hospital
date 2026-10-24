@@ -151,4 +151,4 @@ To be determined.
 
 **Project Name:** One Day Hospital  
 **Project Type:** Hospital Appointment Booking System  
-**Project Status:** Under testing
+**Project Status:** In Progress
