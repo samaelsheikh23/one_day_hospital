@@ -74,6 +74,31 @@ on e-day-hospital/
 ├── README.md             # Project documentation
 └── TEAM.md               # Team members and roles
 ```
+📑 Lab 01 Report: Git & Team Collaboration
+
+This report documents the GitHub collaboration practices implemented during Software Engineering Lab 01 for the One Day Hospital project.
+
+📌 Report Overview
+
+The report covers the following activities:
+
+Branch Protection: Configuring protection rules for the main branch, requiring pull requests and at least one approval.
+
+Pull Requests: Documenting the team's pull requests and merged contributions.
+
+Merge Conflict: Explaining how a conflict was created in README.md when two branches modified the same project-status line.
+
+Conflict Resolution: Describing how the conflict was resolved using GitHub's conflict-resolution editor and how the pull request was successfully merged.
+
+Screenshots & Evidence: Providing screenshots of the branch protection settings, pull requests, merge conflict, resolution process, and successful merge.
+
+📂 View the Report
+
+Read the complete report, including screenshots and evidence:
+
+👉 Lab 01 Report – Branch Protection, Pull Requests & Merge Conflict
+
+Note: Keep the report file and the lab01_screenshots/ folder in the repository so that all screenshots display correctly on GitHub.
 
 ## 🚀 Installation and Setup
 
