@@ -11,4 +11,4 @@
 |---|---|
 | Sama Elsheikh | UI/UX |
 | Ahmed Sawan | Frontend |
-| Menna Abdelkareem |  |
+| Menna Abdelkareem | Backend |
