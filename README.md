@@ -116,13 +116,13 @@ cd path/to/your/projects
 5. Clone the repository. Replace the example URL with your actual repository URL:
 
 ```bash
-git clone https://github.com/USERNAME/REPOSITORY.git
+git clone [https://github.com/USERNAME/REPOSITORY.git](https://github.com/samaelsheikh23/one_day_hospital.git)
 ```
 
 6. Enter the cloned project directory. Replace `REPOSITORY` with the actual folder name:
 
 ```bash
-cd REPOSITORY
+cd one_day_hospital
 ```
 
 7. Open the project in Visual Studio Code:
