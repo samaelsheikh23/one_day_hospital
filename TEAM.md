@@ -8,6 +8,7 @@
 - **University:** Damanhour University
 - **Project Name:** One Day Hospital
 - **Project Type:** Hospital Appointment Booking System
+- **Instructor:** Prof. Dr. Amr Abohany
 
 ## Team Members
 
