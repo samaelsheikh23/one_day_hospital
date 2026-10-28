@@ -14,7 +14,7 @@
 
 | Name | Role |
 |---|---|
-| [Sama Elsheikh] | [UI/UX] |
-| [Ahmed Sawan] | [Frontend] |
-| [Menna Abd-Elkreem] | [Backend] |
+| Sama Elsheikh | UI/UX |
+| Ahmed Sawan | Frontend |
+| Menna Abd-Elkreem | Backend |
 
