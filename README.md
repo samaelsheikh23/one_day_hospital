@@ -1,71 +1,86 @@
 # One Day Hospital 🏥
 
-## 📌 About the Project
+## 1. Project Overview
 
 **One Day Hospital** is a hospital appointment booking system designed to simplify the process of booking medical appointments and help hospital staff manage appointments efficiently.
 
-The system provides different functionalities based on user roles: Patient, Doctor, and Receptionist.
+The system allows patients to browse medical specialties, view doctors and their available appointment slots, book appointments, and manage their bookings before confirmation. Receptionists manage appointments for all doctors, record offline payments, and confirm bookings. Doctors can view and manage only their own appointments.
 
-## 🎯 Project Goals
+### 1.1 Project Goals
 
-- Simplify medical appointment booking.
-- Allow patients to browse doctors and available appointment slots.
-- Enable receptionists to manage and confirm appointments.
-- Allow doctors to view their own appointments.
-- Organize appointment management within the hospital.
+- Simplify the process of booking medical appointments.
+- Allow patients to find doctors based on their medical specialty and availability.
+- Prevent multiple patients from booking the same doctor at the same time.
+- Allow patients to cancel or reschedule bookings before confirmation.
+- Help receptionists manage appointments for all doctors.
+- Support offline payment recording and appointment confirmation.
+- Allow doctors to view and update the status of their own appointments.
+- Protect patient information through role-based access control.
 
-## 👥 User Roles
+### 1.2 System Users
 
-### 1. Patient
-
+**1. Patient**
+- Register and log in.
+- Complete and update their profile.
 - Browse medical specialties and doctors.
 - View available appointment slots.
-- Book appointments.
-- View upcoming and previous appointments and their statuses.
-- Cancel or reschedule appointments before confirmation.
+- Book, view, cancel, and reschedule appointments according to the booking rules.
 
-### 2. Doctor
-
+**2. Doctor**
+- Complete their professional profile.
 - View appointments assigned to them only.
-- Access their appointment schedules.
-- Manage their working hours and unavailable periods.
-- Update appointment status to `Completed` after the examination.
+- View appointment schedules and necessary patient information.
+- Mark appointments as completed after examination.
+- Manage their working schedule according to the hospital's approved procedures.
 
-### 3. Receptionist
-
+**3. Receptionist**
 - View appointments for all doctors.
 - Search and filter appointments.
-- Manage patient appointments.
-- Create appointments for walk-in patients.
+- Create bookings for walk-in patients.
 - Record offline payments.
 - Confirm appointments after verifying payment.
+- Manage appointment information according to their permissions.
 
-## 🔄 Appointment Workflow
+### 1.3 Main Appointment Workflow
 
-1. The patient browses medical specialties and doctors.
-2. The patient selects a doctor and an available appointment slot, or searches by a preferred date and time.
-3. The system checks availability, creates the booking with the `Booked` status, and reserves the selected slot.
-4. Before confirmation, the patient can view, cancel, or reschedule the booking.
-5. The patient visits the hospital and pays at the reception.
-6. The receptionist records the offline payment and confirms the appointment.
-7. The doctor conducts the examination.
-8. The doctor marks the appointment as `Completed`.
+1. The patient registers or logs in.
+2. The patient completes their profile if necessary.
+3. The patient selects a medical specialty.
+4. The system displays doctors in the selected specialty.
+5. The patient chooses a doctor or searches based on suitable available times.
+6. The patient selects an available date and time.
+7. The system checks availability and reserves the selected slot.
+8. The appointment is created with the status `Booked`.
+9. The patient visits the clinic and pays offline.
+10. The receptionist records the payment and confirms the appointment.
+11. After the examination, the doctor marks the appointment as `Completed`.
 
-### Appointment Statuses
+### 1.4 Appointment Statuses
 
-- `Booked`: The booking has been created and is awaiting receptionist confirmation.
-- `Confirmed`: The receptionist has verified the offline payment and confirmed the appointment.
-- `Cancelled`: The appointment was cancelled before confirmation.
-- `Completed`: The doctor has completed the examination.
+| Status | Meaning |
+|---|---|
+| `Booked` | The appointment slot is reserved, but the receptionist has not confirmed the booking yet. |
+| `Confirmed` | The receptionist has verified the offline payment and confirmed the appointment. |
+| `Cancelled` | The appointment has been cancelled before confirmation. |
+| `Completed` | The patient has attended the appointment and the examination is finished. |
 
-### Important Notes
+### 1.5 Main Business Rules
 
-- The receptionist is responsible for confirming appointments after verifying payment.
-- Patients can cancel or reschedule appointments only before confirmation.
-- Receptionists can view and manage appointments for all doctors.
-- Doctors can access appointments assigned to them only.
-- The system must prevent two active bookings for the same doctor at the same time.
-- Online payment may be added in a future release; the initial version supports offline payment recording.
+- A doctor cannot have two appointments booked for the same time slot.
+- The system must check slot availability before creating or rescheduling an appointment.
+- A patient can cancel or reschedule an appointment only while its status is `Booked`.
+- A receptionist confirms an appointment after verifying and recording the offline payment.
+- A doctor can access only appointments assigned to that doctor.
+- A receptionist can access appointments for all doctors.
+- Patients can view and manage only their own appointments.
+- Online payment is not included in the first version of the system.
+- Access permissions must be enforced by the backend, not only by hiding interface elements.
+
+### 1.6 MVP Scope
+
+The Minimum Viable Product (MVP) includes authentication, patient profiles, specialty and doctor browsing, appointment booking, appointment cancellation and rescheduling before confirmation, receptionist appointment management, offline payment recording, and doctor appointment management.
+
+Features such as online payment, SMS or WhatsApp reminders, waiting lists, ratings and reviews, prescriptions, and advanced analytics are outside the initial MVP scope.
 
 ## 🛠️ Tech Stack
 
