@@ -1,0 +1,118 @@
+from rest_framework.test import APIClient
+
+from appointments.models import Appointment
+from core.testing import BaseAPITestCase
+from notifications.models import Notification
+from specialties.models import Specialty
+
+
+class SettingsTests(BaseAPITestCase):
+
+    def test_public_settings_are_limited_and_open(self):
+        r = APIClient().get('/api/settings/public/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['currency'], 'EGP')
+        self.assertEqual(r.data['time_zone'], 'Africa/Cairo')
+        self.assertNotIn('password_min_length', r.data)
+
+    def test_admin_updates_with_validation_and_it_takes_effect(self):
+        c = self.as_user(self.admin)
+        self.assertEqual(c.put('/api/settings/', {'booking_window_days': 0}, format='json').status_code, 400)
+        self.assertEqual(c.put('/api/settings/', {'nope': 1}, format='json').status_code, 400)
+        self.assertEqual(c.put('/api/settings/', {'currency': 'GBP'}, format='json').status_code, 400)
+        self.assertEqual(c.put('/api/settings/', {'booking_window_days': 5}, format='json').status_code, 200)
+        self.assertEqual(c.get('/api/settings/').data['booking_window_days'], 5)
+        # the booking window is now enforced
+        self.assertEqual(self.book(self.patient_user, self.slot(days=10)).status_code, 400)
+        self.assertEqual(self.book(self.patient_user, self.slot(days=3)).status_code, 201)
+
+    def test_password_policy_setting_is_enforced(self):
+        self.as_user(self.admin).put('/api/settings/', {'password_min_length': 12}, format='json')
+        r = APIClient().post('/api/accounts/register/', {'email': 'p@x.test', 'password': 'Short1aa'}, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_notify_patients_switch_controls_email(self):
+        from django.core import mail
+        self.as_user(self.admin).put('/api/settings/', {'notify_patients': False}, format='json')
+        mail.outbox.clear()
+        self.book(self.patient_user, self.slot())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_non_admin_cannot_write_settings(self):
+        for user in (self.reception, self.doctor_user, self.patient_user):
+            self.assertEqual(self.as_user(user).put(
+                '/api/settings/', {'currency': 'EGP'}, format='json').status_code, 403)
+
+    def test_role_permission_matrix(self):
+        c = self.as_user(self.admin)
+        r = c.get('/api/settings/role-permissions/')
+        perms = r.data['permissions']
+        self.assertTrue(all(all(a.values()) for a in perms['admin'].values()))
+        self.assertFalse(perms['receptionist']['reports']['view'])
+        up = c.put('/api/settings/role-permissions/',
+                   {'receptionist': {'reports': {'view': True}}}, format='json')
+        self.assertEqual(up.status_code, 200, up.data)
+        self.assertTrue(c.get('/api/settings/role-permissions/').data['permissions']['receptionist']['reports']['view'])
+        self.assertEqual(c.put('/api/settings/role-permissions/',
+                               {'admin': {'reports': {'view': False}}}, format='json').status_code, 400)
+        self.assertEqual(c.put('/api/settings/role-permissions/',
+                               {'doctor': {'bogus': {'view': True}}}, format='json').status_code, 400)
+        self.assertEqual(self.as_user(self.reception).get('/api/settings/role-permissions/').status_code, 403)
+
+
+class SpecialtyTests(BaseAPITestCase):
+
+    def test_public_sees_active_only_admin_sees_all(self):
+        Specialty.objects.create(name='Hidden', is_active=False)
+        self.assertEqual(APIClient().get('/api/specialties/').data['count'], 1)
+        self.assertEqual(self.as_user(self.admin).get('/api/specialties/').data['count'], 2)
+        self.assertEqual(APIClient().get('/api/specialties/').data['results'][0]['doctor_count'], 1)
+
+    def test_crud_rules(self):
+        c = self.as_user(self.admin)
+        r = c.post('/api/specialties/', {'name': 'Dentistry', 'doctor_ids': [self.doctor.pk]}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        self.doctor.refresh_from_db()
+        self.assertEqual(self.doctor.specialty.name, 'Dentistry')
+        self.assertEqual(c.post('/api/specialties/', {'name': 'dentistry'}, format='json').status_code, 400)
+        self.assertEqual(c.delete(f"/api/specialties/{r.data['id']}/").status_code, 409)  # has a doctor
+        self.assertEqual(c.post(f"/api/specialties/{r.data['id']}/reassign/",
+                                {'to': self.specialty.pk}, format='json').data['moved'], 1)
+        self.assertEqual(c.delete(f"/api/specialties/{r.data['id']}/").status_code, 204)
+        for user in (self.reception, self.doctor_user, self.patient_user):
+            self.assertEqual(self.as_user(user).post(
+                '/api/specialties/', {'name': 'X'}, format='json').status_code, 403)
+
+
+class NotificationTests(BaseAPITestCase):
+
+    def test_list_counts_mark_read(self):
+        self.book(self.patient_user, self.slot())
+        c = self.as_user(self.doctor_user)
+        r = c.get('/api/notifications/')
+        self.assertEqual(r.data['counts']['unread'], 1)
+        self.assertEqual(r.data['counts']['booking'], 1)
+        nid = r.data['results'][0]['id']
+        self.assertEqual(c.get('/api/notifications/unread-count/').data['unread'], 1)
+        self.assertTrue(c.post(f'/api/notifications/{nid}/read/').data['is_read'])
+        self.assertEqual(c.get('/api/notifications/?unread=1').data['count'], 0)
+
+    def test_users_only_see_their_own_and_mark_all(self):
+        self.book(self.patient_user, self.slot())
+        self.assertEqual(self.as_user(self.patient2_user).get('/api/notifications/').data['count'], 0)
+        rec = self.as_user(self.reception)
+        self.assertEqual(rec.post('/api/notifications/read-all/').data['marked_read'], 1)
+        self.assertEqual(rec.get('/api/notifications/unread-count/').data['unread'], 0)
+        other = Notification.objects.filter(recipient=self.doctor_user).first()
+        self.assertEqual(rec.post(f'/api/notifications/{other.pk}/read/').status_code, 404)
+
+    def test_confirm_notifies_patient_and_doctor(self):
+        appt = self.book(self.patient_user, self.slot()).data['id']
+        self.as_user(self.reception).post(f'/api/appointments/{appt}/confirm/', {}, format='json')
+        self.assertTrue(Notification.objects.filter(
+            recipient=self.patient_user, title='Appointment confirmed').exists())
+        self.assertTrue(Notification.objects.filter(
+            appointment_id=appt, recipient=self.admin, title='Offline payment received').exists())
+        self.assertFalse(Notification.objects.filter(
+            recipient=self.patient_user, title='Offline payment received').exists())
+        self.assertEqual(Appointment.objects.get(pk=appt).status, 'confirmed')

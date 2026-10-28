@@ -1,0 +1,99 @@
+@startuml One Day Hospital Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Patient
+actor Doctor
+actor Receptionist
+actor Admin
+
+rectangle "One Day Hospital System" {
+  usecase "User Register" as UC_Register
+  usecase "User Login and Authentication" as UC_Login
+  usecase "Manage Profile Information" as UC_Profile
+
+  usecase "Browse Medical Specialties" as UC_Specialties
+  usecase "View Available Doctors" as UC_Doctors
+  usecase "View Doctor Profile" as UC_DoctorProfile
+  usecase "Search Available Appointment Slots" as UC_SearchSlots
+  usecase "Book an Appointment" as UC_Book
+  usecase "Prevent Double Booking" as UC_DoubleBooking
+  usecase "View My Appointments\nand Track Status" as UC_MyAppointments
+  usecase "Manage Pending Appointment" as UC_ManagePending
+
+  usecase "Manage Availability Schedule" as UC_Availability
+  usecase "View Personal Appointments" as UC_PersonalAppointments
+  usecase "View Appointment Details" as UC_AppointmentDetails
+  usecase "View Daily Schedule" as UC_DailySchedule
+
+  usecase "View All Doctors' Appointments" as UC_AllAppointments
+  usecase "Search and Filter Appointments" as UC_FilterAppointments
+  usecase "Manage Appointment Requests at Reception" as UC_ReceptionManage
+  usecase "Record Offline Payment" as UC_Payment
+  usecase "Confirm Appointment" as UC_Confirm
+  usecase "Mark Appointment as Completed" as UC_Complete
+
+  usecase "Manage User Accounts and Roles" as UC_Users
+  usecase "Manage Doctors and Specialties" as UC_ManageDoctors
+
+  usecase "Receive Appointment Notifications" as UC_Notifications
+  usecase "View Basic Hospital Summaries" as UC_Summaries
+  usecase "Online Payment" as UC_OnlinePayment
+}
+
+Patient --> UC_Register
+Patient --> UC_Login
+Patient --> UC_Profile
+Patient --> UC_Specialties
+Patient --> UC_Doctors
+Patient --> UC_DoctorProfile
+Patient --> UC_SearchSlots
+Patient --> UC_Book
+Patient --> UC_MyAppointments
+Patient --> UC_ManagePending
+Patient --> UC_Notifications
+Patient --> UC_OnlinePayment
+
+Doctor --> UC_Login
+Doctor --> UC_Availability
+Doctor --> UC_PersonalAppointments
+Doctor --> UC_AppointmentDetails
+Doctor --> UC_DailySchedule
+
+Receptionist --> UC_Login
+Receptionist --> UC_AllAppointments
+Receptionist --> UC_FilterAppointments
+Receptionist --> UC_AppointmentDetails
+Receptionist --> UC_ReceptionManage
+Receptionist --> UC_Payment
+Receptionist --> UC_Confirm
+Receptionist --> UC_Complete
+
+Admin --> UC_Login
+Admin --> UC_Users
+Admin --> UC_ManageDoctors
+Admin --> UC_Summaries
+
+UC_Book .> UC_DoubleBooking : <<include>>
+UC_Confirm .> UC_Payment : <<include>>
+
+note right of UC_Book
+  A new patient booking is Pending.
+  A doctor/time slot can have only
+  one active booking.
+end note
+
+note right of UC_ManagePending
+  Allowed only while status is Pending.
+end note
+
+note right of UC_Confirm
+  Confirmation is allowed only after
+  offline payment has been recorded.
+end note
+
+note bottom of UC_OnlinePayment
+  Excluded from the MVP.
+end note
+@enduml

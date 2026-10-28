@@ -1,0 +1,25 @@
+@startuml AppointmentStateDiagram
+title One Day Hospital - Appointment State Diagram
+hide empty description
+
+[*] --> Pending : Patient books appointment
+
+Pending --> Pending : Reschedule to available slot
+Pending --> Cancelled : Patient cancels
+Pending --> Confirmed : Receptionist records offline payment\nand confirms appointment
+
+Confirmed --> Completed : Receptionist marks visit completed
+
+Cancelled --> [*]
+Completed --> [*]
+
+note right of Pending
+  Patient may cancel or reschedule
+  only while the appointment is Pending.
+end note
+
+note right of Confirmed
+  Confirmation requires offline
+  payment to be recorded first.
+end note
+@enduml

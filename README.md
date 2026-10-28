@@ -17,37 +17,55 @@ The system provides different functionalities based on user roles: Patient, Doct
 ## 👥 User Roles
 
 ### 1. Patient
+
 - Browse medical specialties and doctors.
 - View available appointment slots.
 - Book appointments.
-- Cancel appointments before confirmation.
+- View upcoming and previous appointments and their statuses.
+- Cancel or reschedule appointments before confirmation.
 
 ### 2. Doctor
+
 - View appointments assigned to them only.
 - Access their appointment schedules.
-- Update appointment status after the examination.
+- Manage their working hours and unavailable periods.
+- Update appointment status to `Completed` after the examination.
 
 ### 3. Receptionist
+
 - View appointments for all doctors.
+- Search and filter appointments.
 - Manage patient appointments.
+- Create appointments for walk-in patients.
 - Record offline payments.
-- Confirm appointments after payment.
+- Confirm appointments after verifying payment.
 
 ## 🔄 Appointment Workflow
 
-1. The patient selects a doctor and an available appointment slot.
-2. The system creates the booking and reserves the selected slot.
-3. The patient visits the hospital and pays at the reception.
-4. The receptionist records the payment and confirms the appointment.
-5. The doctor conducts the examination.
-6. The appointment is marked as completed.
+1. The patient browses medical specialties and doctors.
+2. The patient selects a doctor and an available appointment slot, or searches by a preferred date and time.
+3. The system checks availability, creates the booking with the `Booked` status, and reserves the selected slot.
+4. Before confirmation, the patient can view, cancel, or reschedule the booking.
+5. The patient visits the hospital and pays at the reception.
+6. The receptionist records the offline payment and confirms the appointment.
+7. The doctor conducts the examination.
+8. The doctor marks the appointment as `Completed`.
+
+### Appointment Statuses
+
+- `Booked`: The booking has been created and is awaiting receptionist confirmation.
+- `Confirmed`: The receptionist has verified the offline payment and confirmed the appointment.
+- `Cancelled`: The appointment was cancelled before confirmation.
+- `Completed`: The doctor has completed the examination.
 
 ### Important Notes
-- The receptionist is responsible for confirming appointments.
-- Patients can cancel appointments before confirmation.
-- Receptionists can view appointments for all doctors.
-- Doctors can access their own appointments only.
-- Online payment may be added in a future release.
+
+- The receptionist is responsible for confirming appointments after verifying payment.
+- Patients can cancel or reschedule appointments only before confirmation.
+- Receptionists can view and manage appointments for all doctors.
+- Doctors can access appointments assigned to them only.
+- The system must prevent two active bookings for the same doctor at the same time.
+- Online payment may be added in a future release; the initial version supports offline payment recording.
 
 ## 🛠️ Tech Stack
 
@@ -57,12 +75,12 @@ The project will be developed using the following main areas:
 - **Backend:** Server-side logic, business rules, and data management.
 - **UI/UX:** Interface design and user experience planning.
 
-*Specific technologies and frameworks will be determined later.*
+*Specific technologies, frameworks, and database tools will be determined by the team later.*
 
 ## 📂 Project Structure
 
 ```text
-on e-day-hospital/
+one-day-hospital/
 ├── src/                  # Application source code
 ├── tests/                # Automated tests
 ├── docs/
@@ -74,31 +92,7 @@ on e-day-hospital/
 ├── README.md             # Project documentation
 └── TEAM.md               # Team members and roles
 ```
-📑 Lab 01 Report: Git & Team Collaboration
 
-This report documents the GitHub collaboration practices implemented during Software Engineering Lab 01 for the One Day Hospital project.
-
-📌 Report Overview
-
-The report covers the following activities:
-
-Branch Protection: Configuring protection rules for the main branch, requiring pull requests and at least one approval.
-
-Pull Requests: Documenting the team's pull requests and merged contributions.
-
-Merge Conflict: Explaining how a conflict was created in README.md when two branches modified the same project-status line.
-
-Conflict Resolution: Describing how the conflict was resolved using GitHub's conflict-resolution editor and how the pull request was successfully merged.
-
-Screenshots & Evidence: Providing screenshots of the branch protection settings, pull requests, merge conflict, resolution process, and successful merge.
-
-📂 View the Report
-
-Read the complete report, including screenshots and evidence:
-
-👉 Lab 01 Report – Branch Protection, Pull Requests & Merge Conflict
-
-Note: Keep the report file and the lab01_screenshots/ folder in the repository so that all screenshots display correctly on GitHub.
 
 ## 🚀 Installation and Setup
 
@@ -119,15 +113,13 @@ Note: Keep the report file and the lab01_screenshots/ folder in the repository s
 cd path/to/your/projects
 ```
 
-5. Clone the repository:
+5. Clone the repository. Replace the example URL with your actual repository URL:
 
 ```bash
 git clone https://github.com/USERNAME/REPOSITORY.git
 ```
 
-Replace `USERNAME/REPOSITORY` with the actual GitHub repository path.
-
-6. Enter the project directory:
+6. Enter the cloned project directory. Replace `REPOSITORY` with the actual folder name:
 
 ```bash
 cd REPOSITORY
@@ -158,9 +150,9 @@ Testing tools and execution commands will be added after the technology stack is
 ## 🔮 Future Improvements
 
 - Online payment integration.
-- Enhanced appointment management.
+- Enhanced appointment management and reporting.
 - Additional patient and staff features.
-- Improved user interface and experience.
+- Improved user interface and user experience.
 
 ## 👥 Project Team
 
