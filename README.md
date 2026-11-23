@@ -131,7 +131,7 @@ Features such as online payment, SMS or WhatsApp reminders, waiting lists, ratin
 
 The complete UI/UX design of One Day Hospital is available on Figma.
 
-[**View One Day Hospital UI/UX Design**](https://www.figma.com/design/4831BrHYpPZJWtKcjAKDhT/Untitled?node-id=2-4)
+[**View One Day Hospital UI/UX Design**](https://www.figma.com/design/483lBrHYpPZJWtKciAKDhT/Untitled?node-id=2-4&t=IqXVDXfPqdIrD1St-1)
 
 ## 🛠️ Tech Stack
 
