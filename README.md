@@ -127,6 +127,11 @@ The Minimum Viable Product (MVP) includes:
 Features such as online payment, SMS or WhatsApp reminders, waiting lists, ratings and reviews, and prescriptions are outside the initial MVP scope.
 
 ---
+## 🎨 UI/UX Design
+
+The complete UI/UX design of One Day Hospital is available on Figma.
+
+[**View One Day Hospital UI/UX Design**](https://www.figma.com/design/4831BrHYpPZJWtKcjAKDhT/Untitled?node-id=2-4)
 
 ## 🛠️ Tech Stack
 
