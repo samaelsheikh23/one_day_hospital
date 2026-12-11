@@ -1,0 +1,29 @@
+@startuml appointment_booking_sequence
+title One Day Hospital - Book Appointment Sequence
+autonumber
+
+actor Patient
+boundary "Patient UI" as UI
+control "Appointment Service" as Service
+database "Database" as DB
+
+Patient -> UI : Select specialty / doctor
+UI -> Service : Request available slots
+Service -> DB : Find doctors and available slots
+DB --> Service : Available slots
+Service --> UI : Display available slots
+Patient -> UI : Select slot and book
+UI -> Service : createAppointment(patientId, slotId)
+Service -> DB : Check slot availability
+DB --> Service : Slot available?
+
+alt Slot is available
+  Service -> DB : Create appointment(status = Pending)
+  DB --> Service : Appointment created
+  Service --> UI : Show booking pending
+  UI --> Patient : Display booking confirmation message
+else Slot is already booked
+  Service --> UI : Return slot unavailable
+  UI --> Patient : Ask patient to choose another slot
+end
+@enduml

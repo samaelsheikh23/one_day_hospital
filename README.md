@@ -186,7 +186,7 @@ The project structure may evolve as development progresses and the technology st
 cd path/to/your/projects
 ```
 
-5. Clone the repository:
+5. Clone the repository. Replace the example URL with your actual repository URL:
 
 ```bash
 git clone https://github.com/samaelsheikh23/one_day_hospital.git

@@ -1,0 +1,373 @@
+"""Account lifecycle: creation, soft delete, password rules and reset codes."""
+
+import re
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
+from django.core.mail import send_mail
+from django.db import transaction
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from core.exceptions import Conflict
+from core.services import get_setting
+
+from .models import DoctorProfile, PasswordResetCode, PatientProfile, PhoneLoginOTP, User
+
+
+# --------------------------------------------------------------------------
+# passwords
+# --------------------------------------------------------------------------
+
+EMAIL_STRICT_RE = re.compile(r'^[a-z0-9_-]+@gmail\.com$')
+EGYPT_PHONE_RE = re.compile(r'^01[0125][0-9]{8}$')
+
+
+def validate_strict_email(email):
+    cleaned = (email or '').strip().lower()
+    if not cleaned:
+        raise ValidationError({'email': 'Email is required.'})
+    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+        if not EMAIL_STRICT_RE.fullmatch(cleaned):
+            raise ValidationError({
+                'email': (
+                    'Email must be a valid @gmail.com address with no dots before '
+                    '@gmail.com (example: ahmed@gmail.com).'
+                )
+            })
+    return cleaned
+
+
+def validate_strict_egyptian_phone(phone, *, required=False):
+    raw = to_ascii_digits((phone or '').strip())
+    if not raw:
+        if required:
+            raise ValidationError({'phone_number': 'Phone number is required.'})
+        return ''
+    if re.search(r'[A-Za-z]', raw):
+        raise ValidationError({
+            'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
+        })
+    compact = re.sub(r'[\s\-()]+', '', raw)
+    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+        if not EGYPT_PHONE_RE.fullmatch(compact):
+            raise ValidationError({
+                'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
+            })
+        return compact
+    normalized = normalize_phone(compact)
+    if not EGYPT_PHONE_RE.fullmatch(normalized):
+        raise ValidationError({
+            'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
+        })
+    return normalized
+
+
+def validate_password_strength(password, *, field='password'):
+    password = password or ''
+    min_length = max(8, int(get_setting('password_min_length') or 8))
+    strict = getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True)
+    problems = []
+    if len(password) < min_length:
+        problems.append(f'at least {min_length} characters')
+    if not re.search(r'[A-Z]', password):
+        problems.append('an uppercase letter')
+    if strict and not re.search(r'[a-z]', password):
+        problems.append('a lowercase letter')
+    if not re.search(r'\d', password):
+        problems.append('a number')
+    if strict and not re.search(r'[^A-Za-z0-9\s]', password):
+        problems.append('a special character (e.g. \\, @, #, !)')
+    if problems:
+        raise ValidationError({field: f"Password must include {', '.join(problems)}."})
+    return password
+
+
+def validate_full_name(name):
+    cleaned = re.sub(r'\s+', ' ', (name or '').strip())
+    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+        if len(cleaned) < 2 or not re.search(r'[^\W\d_]', cleaned, re.UNICODE):
+            raise ValidationError({'full_name': 'Enter a valid full name (at least 2 letters).'})
+    return cleaned
+
+
+# --------------------------------------------------------------------------
+# names and usernames
+# --------------------------------------------------------------------------
+
+def split_full_name(full_name):
+    parts = (full_name or '').strip().split(None, 1)
+    return (parts[0] if parts else ''), (parts[1] if len(parts) > 1 else '')
+
+
+def unique_username(base):
+    base = re.sub(r'[^\w.@+-]', '', base)[:140] or 'user'
+    candidate, n = base, 1
+    while User.objects.filter(username__iexact=candidate).exists():
+        n += 1
+        candidate = f'{base}{n}'
+    return candidate
+
+
+# --------------------------------------------------------------------------
+# creation
+# --------------------------------------------------------------------------
+
+@transaction.atomic
+def create_user(*, role, email, password=None, full_name='', phone_number=None,
+                username=None, invite=False, profile=None, **extra):
+    """Create a user with the profile row its role needs.
+
+    `password=None` makes the account unusable until the owner sets one via a
+    reset code (that is the "secure invitation" the UI describes).
+    """
+    first, last = split_full_name(full_name)
+    user = User(
+        username=username or unique_username(email.split('@')[0]),
+        email=email.lower(),
+        first_name=first,
+        last_name=last,
+        phone_number=phone_number or None,
+        role=role,
+        **extra,
+    )
+    if password:
+        user.set_password(password)
+    else:
+        user.set_unusable_password()
+    user.is_staff = role == User.Role.ADMIN  # Django admin site access
+    user.save()
+
+    profile = profile or {}
+    if role == User.Role.PATIENT:
+        PatientProfile.objects.update_or_create(user=user, defaults=profile)
+    elif role == User.Role.DOCTOR:
+        DoctorProfile.objects.create(user=user, **profile)
+
+    if invite and not password:
+        send_reset_code(user, invitation=True)
+    return user
+
+
+# --------------------------------------------------------------------------
+# deletion (soft)
+# --------------------------------------------------------------------------
+
+def soft_delete_user(user, *, acting_user):
+    from appointments.models import Appointment
+
+    if user.pk == acting_user.pk:
+        raise Conflict('You cannot delete your own account.')
+    if user.role == User.Role.ADMIN:
+        remaining = User.objects.filter(
+            role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True
+        ).exclude(pk=user.pk).count()
+        if remaining == 0:
+            raise Conflict('You cannot delete the last active administrator.')
+
+    live = Appointment.objects.filter(
+        status__in=Appointment.ACTIVE_STATUSES, start_at__gte=timezone.now()
+    )
+    if user.role == User.Role.DOCTOR:
+        live = live.filter(doctor_id=user.pk)
+    elif user.role == User.Role.PATIENT:
+        live = live.filter(patient_id=user.pk)
+    else:
+        live = live.none()
+    if live.exists():
+        raise Conflict(
+            'This user still has upcoming appointments. '
+            'Reschedule or cancel them before deleting the account.'
+        )
+
+    user.deleted_at = timezone.now()
+    user.set_unusable_password()
+    user.save()
+    if user.role == User.Role.DOCTOR:
+        DoctorProfile.objects.filter(pk=user.pk).update(is_accepting_appointments=False)
+
+
+def ensure_admin_remains(user, *, new_status=None, new_role=None):
+    """Guard: the last active administrator can't be demoted or deactivated."""
+    if user.role != User.Role.ADMIN or user.status != User.Status.ACTIVE:
+        return
+    losing_admin = (new_status and new_status != User.Status.ACTIVE) or (
+        new_role and new_role != User.Role.ADMIN)
+    if not losing_admin:
+        return
+    others = User.objects.filter(
+        role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True
+    ).exclude(pk=user.pk).count()
+    if others == 0:
+        raise Conflict('You cannot disable or demote the last active administrator.')
+
+
+# --------------------------------------------------------------------------
+# reset codes
+# --------------------------------------------------------------------------
+
+def send_reset_code(user, *, invitation=False):
+    code = f'{secrets.randbelow(1_000_000):06d}'
+    PasswordResetCode.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+    PasswordResetCode.objects.create(user=user, code_hash=make_password(code))
+    ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
+    if invitation:
+        subject = 'Your One Day Hospital account invitation'
+        body = (f'Hello {user.display_name},\n\nAn account was created for you. '
+                f'Use this code to set your password: {code}\n'
+                f'The code expires in {ttl} minutes.\n')
+    else:
+        subject = 'Your One Day Hospital verification code'
+        body = (f'Your verification code is {code}.\n'
+                f'It expires in {ttl} minutes. If you did not ask for it, ignore this email.\n')
+    is_smtp = settings.EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
+    send_mail(subject, body, None, [user.email], fail_silently=not is_smtp)
+    return code  # returned for tests; never put it in an API response
+
+
+def _latest_code(user):
+    return PasswordResetCode.objects.filter(user=user, used_at__isnull=True).order_by('-created_at').first()
+
+
+def _check_code(user, code, *, allow_verified=False):
+    record = _latest_code(user)
+    ttl = timedelta(minutes=settings.PASSWORD_RESET_CODE_TTL_MINUTES)
+    already_verified = allow_verified and record is not None and record.verified_at is not None
+    if (record is None or timezone.now() - record.created_at > ttl
+            or (record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS and not already_verified)):
+        raise ValidationError({'code': 'The code has expired. Request a new one.'})
+    if not already_verified:
+        record.attempts += 1
+        record.save(update_fields=['attempts'])
+    if not check_password(code, record.code_hash):
+        raise ValidationError({'code': 'The code is incorrect.'})
+    return record
+
+
+def verify_reset_code(email, code):
+    user = User.objects.filter(email__iexact=email, deleted_at__isnull=True).first()
+    if user is None:
+        raise ValidationError({'code': 'The code is incorrect.'})
+    record = _check_code(user, code)
+    record.verified_at = timezone.now()
+    record.save(update_fields=['verified_at'])
+
+
+def reset_password_with_code(email, code, new_password):
+    user = User.objects.filter(email__iexact=email, deleted_at__isnull=True).first()
+    if user is None:
+        raise ValidationError({'code': 'The code is incorrect.'})
+    validate_password_strength(new_password)
+    if user.has_usable_password() and user.check_password(new_password):
+        raise ValidationError({'password': 'Your new password must be different from your previous one.'})
+    record = _check_code(user, code, allow_verified=True)
+    user.set_password(new_password)
+    user.save()
+    record.used_at = timezone.now()
+    record.save(update_fields=['used_at'])
+    return user
+
+
+# --------------------------------------------------------------------------
+# phone OTP sign-in
+# --------------------------------------------------------------------------
+
+ARABIC_DIGITS_TRANS = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789')
+
+
+def to_ascii_digits(value):
+    return (value or '').translate(ARABIC_DIGITS_TRANS)
+
+
+def normalize_phone(phone):
+    """Normalize local / +20 Egyptian phone numbers to comparable ASCII digits."""
+    digits = re.sub(r'[^0-9]', '', to_ascii_digits(phone))
+    if digits.startswith('0020') and len(digits) > 4:
+        digits = digits[4:]
+    elif digits.startswith('20') and len(digits) >= 12:
+        digits = digits[2:]
+    if len(digits) == 10 and digits.startswith('1'):
+        digits = '0' + digits
+    return digits
+
+
+def mask_phone(phone):
+    digits = normalize_phone(phone)
+    if len(digits) <= 4:
+        return '••••'
+    return f"{'•' * max(4, len(digits) - 4)}{digits[-4:]}"
+
+
+def find_user_by_phone(phone, *, portal=None):
+    target = normalize_phone(phone)
+    if len(target) < 8:
+        raise ValidationError({'phone_number': 'Enter a valid phone number.'})
+
+    qs = User.objects.filter(deleted_at__isnull=True).exclude(phone_number__isnull=True).exclude(phone_number='')
+    matches = [u for u in qs if normalize_phone(u.phone_number) == target]
+    if portal:
+        portal_matches = [u for u in matches if u.role == portal]
+        matches = portal_matches
+
+    active_matches = [u for u in matches if u.status == User.Status.ACTIVE]
+    if active_matches:
+        return active_matches[0]
+    if matches:
+        raise ValidationError({'phone_number': 'This account is inactive or suspended. Contact administration.'})
+    raise ValidationError({'phone_number': 'No active account is registered with this phone number.'})
+
+
+def send_phone_otp(phone_number, *, portal=None):
+    from . import sms
+
+    user = find_user_by_phone(phone_number, portal=portal)
+    code = f'{secrets.randbelow(1_000_000):06d}'
+    PhoneLoginOTP.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+    PhoneLoginOTP.objects.create(
+        user=user,
+        phone_number=normalize_phone(phone_number),
+        code_hash=make_password(code),
+    )
+    ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
+    if not getattr(settings, 'TESTING', False):
+        if sms.is_sms_configured():
+            if sms.delivery_channel() == 'whatsapp':
+                otp_text = (
+                    f'One Day Hospital\n'
+                    f'Your login verification code (OTP) is: *{code}*\n'
+                    f'Valid for {ttl} minutes. Do not share this code with anyone.'
+                )
+            else:
+                otp_text = f'Your One Day Hospital login OTP is {code}. Valid for {ttl} minutes.'
+            sms.send_sms(user.phone_number, otp_text)
+        else:
+            raise sms.SMSDeliveryError(
+                'WhatsApp / SMS gateway is not configured. Set GREENAPI_ID_INSTANCE / '
+                'GREENAPI_API_TOKEN (or SMS credentials) in src/Backend/.env.',
+                user_message=(
+                    'Phone verification is currently unavailable. '
+                    'Please sign in with your email and password or contact support.'
+                ),
+            )
+    return user, code
+
+
+def verify_phone_otp(phone_number, code, *, portal=None):
+    user = find_user_by_phone(phone_number, portal=portal)
+    clean_code = to_ascii_digits(code).strip()
+    record = PhoneLoginOTP.objects.filter(user=user, used_at__isnull=True).order_by('-created_at').first()
+    ttl = timedelta(minutes=settings.PASSWORD_RESET_CODE_TTL_MINUTES)
+    if (record is None or timezone.now() - record.created_at > ttl
+            or record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS):
+        raise ValidationError({'code': 'The OTP code has expired. Request a new one.'})
+    record.attempts += 1
+    record.save(update_fields=['attempts'])
+    if not check_password(clean_code, record.code_hash):
+        raise ValidationError({'code': 'The OTP code is incorrect.'})
+    record.used_at = timezone.now()
+    record.save(update_fields=['used_at'])
+    user.last_login = timezone.now()
+    user.save(update_fields=['last_login'])
+    return user

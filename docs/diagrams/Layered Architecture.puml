@@ -1,0 +1,72 @@
+
+@startuml LayeredArchitecture
+title One Day Hospital - Layered Architecture
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Presentation Layer (UI)" {
+  [Patient UI]
+  [Doctor UI]
+  [Receptionist UI]
+  [Admin UI]
+}
+
+package "Business Logic Layer" {
+  [Authentication & Authorization]
+  [Doctor & Specialty Management]
+  [Appointment Management]
+  [Offline Payment Management]
+  [User & Role Management]
+  [Reports & Summaries]
+}
+
+package "Data Access Layer" {
+  [User Repository]
+  [Doctor & Specialty Repository]
+  [Appointment Repository]
+  [Payment Repository]
+}
+
+database "Hospital Database" as DB
+
+[Patient UI] --> [Authentication & Authorization]
+[Doctor UI] --> [Authentication & Authorization]
+[Receptionist UI] --> [Authentication & Authorization]
+[Admin UI] --> [Authentication & Authorization]
+
+[Patient UI] --> [Doctor & Specialty Management]
+[Patient UI] --> [Appointment Management]
+[Doctor UI] --> [Appointment Management]
+[Receptionist UI] --> [Appointment Management]
+[Receptionist UI] --> [Offline Payment Management]
+[Admin UI] --> [User & Role Management]
+[Admin UI] --> [Doctor & Specialty Management]
+[Admin UI] --> [Reports & Summaries]
+
+[Authentication & Authorization] --> [User Repository]
+[User & Role Management] --> [User Repository]
+[Doctor & Specialty Management] --> [Doctor & Specialty Repository]
+[Appointment Management] --> [Appointment Repository]
+[Offline Payment Management] --> [Payment Repository]
+[Reports & Summaries] --> [Appointment Repository]
+
+[User Repository] --> DB
+[Doctor & Specialty Repository] --> DB
+[Appointment Repository] --> DB
+[Payment Repository] --> DB
+
+note right of [Appointment Management]
+  - New booking status: Pending
+  - Prevent double booking
+  - Cancel/reschedule only while Pending
+  - Confirm only after offline payment
+end note
+
+note right of [Offline Payment Management]
+  Online payment is excluded
+  from the MVP.
+end note
+
+@enduml
