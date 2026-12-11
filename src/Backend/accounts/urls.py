@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path('login/', views.LoginView.as_view(), name='login'),
+    path('login-otp/request/', views.PhoneOTPRequestView.as_view(), name='login-otp-request'),
+    path('login-otp/verify/', views.PhoneOTPVerifyView.as_view(), name='login-otp-verify'),
     path('register/', views.PatientRegisterView.as_view(), name='patient-register'),
     path('me/', views.CurrentUserView.as_view(), name='current-user'),
     path('change-password/', views.ChangePasswordView.as_view(), name='change-password'),

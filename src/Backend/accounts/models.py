@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 
@@ -41,6 +43,25 @@ class User(AbstractUser):
 
     # Soft delete: history (appointments, payments) must survive for audit.
     deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower('email'),
+                condition=Q(deleted_at__isnull=True),
+                name='accounts_user_unique_active_email_lower',
+            ),
+            models.UniqueConstraint(
+                fields=['phone_number'],
+                condition=Q(deleted_at__isnull=True) & Q(phone_number__isnull=False) & ~Q(phone_number=''),
+                name='accounts_user_unique_active_phone',
+            ),
+            models.UniqueConstraint(
+                fields=['national_id'],
+                condition=Q(deleted_at__isnull=True) & ~Q(national_id=''),
+                name='accounts_user_unique_active_national_id',
+            ),
+        ]
 
     def save(self, *args, **kwargs):
         # Only an active account may sign in.
@@ -145,6 +166,20 @@ class PasswordResetCode(models.Model):
     code_hash = models.CharField(max_length=128)
     created_at = models.DateTimeField(auto_now_add=True)
     verified_at = models.DateTimeField(null=True, blank=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=['user', '-created_at'])]
+
+
+class PhoneLoginOTP(models.Model):
+    """6-digit OTP code sent for phone-number passwordless sign-in."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='phone_otps')
+    phone_number = models.CharField(max_length=20)
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
     used_at = models.DateTimeField(null=True, blank=True)
     attempts = models.PositiveSmallIntegerField(default=0)
 

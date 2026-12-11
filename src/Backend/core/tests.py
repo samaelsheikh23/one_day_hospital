@@ -116,3 +116,99 @@ class NotificationTests(BaseAPITestCase):
         self.assertFalse(Notification.objects.filter(
             recipient=self.patient_user, title='Offline payment received').exists())
         self.assertEqual(Appointment.objects.get(pk=appt).status, 'confirmed')
+
+
+class AssistantChatTests(BaseAPITestCase):
+
+    def test_chat_queries_live_db_and_persists_history(self):
+        c = APIClient()
+        r = c.post('/api/assistant/chat/', {
+            'message': 'What specialties and doctors do you have?',
+            'lang': 'en',
+        }, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        sid = r.data['session_id']
+        self.assertIn('Orthopedics', r.data['reply'])
+
+        # Arabic query for doctor / fees
+        r2 = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'سعر كشف دكتور أحمد كام؟',
+            'lang': 'ar',
+        }, format='json')
+        self.assertEqual(r2.status_code, 201, r2.data)
+        self.assertIn('Ahmed', r2.data['reply'])
+        self.assertTrue(len(r2.data['actions']) >= 1)
+
+        # History endpoint returns persisted messages from PostgreSQL
+        hist = c.get(f'/api/assistant/chat/?session_id={sid}')
+        self.assertEqual(hist.status_code, 200)
+        self.assertEqual(len(hist.data['messages']), 4)
+
+        # Authenticated patient sees their booked appointments
+        self.book(self.patient_user, self.slot())
+        p = self.as_user(self.patient_user)
+        r3 = p.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'مواعيدي القادمة',
+            'lang': 'ar',
+        }, format='json')
+        self.assertEqual(r3.status_code, 201, r3.data)
+        self.assertIn('APT-', r3.data['reply'])
+
+        # Arabic booking instructions suggestion matches booking intent
+        r_book = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'إزاي أحجز موعد؟',
+            'lang': 'ar',
+        }, format='json')
+        self.assertEqual(r_book.status_code, 201, r_book.data)
+        self.assertIn('Pending', r_book.data['reply'])
+
+        # Hospital working hours & contact query
+        r_loc = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'Where is the hospital and what are your working hours?',
+            'lang': 'en',
+        }, format='json')
+        self.assertEqual(r_loc.status_code, 201, r_loc.data)
+        self.assertIn('Damanhour', r_loc.data['reply'])
+
+        # Clear history
+        self.assertEqual(c.delete(f'/api/assistant/chat/?session_id={sid}').status_code, 204)
+        self.assertEqual(len(c.get(f'/api/assistant/chat/?session_id={sid}').data['messages']), 0)
+
+
+class ContactSupportTests(BaseAPITestCase):
+
+    def test_contact_and_it_support_sends_email_to_support(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        c = APIClient()
+        with override_settings(STRICT_AUTH_CONSTRAINTS=True):
+            # Rejects non-gmail or dotted email
+            bad = c.post('/api/contact/', {
+                'name': 'Ali Hassan',
+                'email': 'ali.hassan@gmail.com',
+                'subject': 'Need help',
+                'message': 'Cannot see my appointment.',
+                'source': 'it_support',
+            }, format='json')
+            self.assertEqual(bad.status_code, 400)
+
+            mail.outbox.clear()
+            ok = c.post('/api/contact/', {
+                'name': 'Ali Hassan',
+                'email': 'alihassan@gmail.com',
+                'subject': 'IT Support / Help Request',
+                'message': 'Please help me update my schedule.',
+                'source': 'it_support',
+            }, format='json')
+            self.assertEqual(ok.status_code, 201, ok.data)
+            self.assertEqual(ok.data['emailed_to'], 'samaelsheikh2006@gmail.com')
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, ['samaelsheikh2006@gmail.com'])
+            self.assertEqual(mail.outbox[0].reply_to, ['alihassan@gmail.com'])
+            self.assertIn('IT Support / Help', mail.outbox[0].subject)
+            self.assertIn('Please help me update my schedule.', mail.outbox[0].body)
