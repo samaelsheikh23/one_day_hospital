@@ -130,22 +130,32 @@ class AssistantChatTests(BaseAPITestCase):
         sid = r.data['session_id']
         self.assertIn('Orthopedics', r.data['reply'])
 
-        # Arabic query for doctor / fees
+        # Arabic query for doctor / fees — responds strictly in Arabic without English leaks
         r2 = c.post('/api/assistant/chat/', {
             'session_id': sid,
             'message': 'سعر كشف دكتور أحمد كام؟',
             'lang': 'ar',
         }, format='json')
         self.assertEqual(r2.status_code, 201, r2.data)
-        self.assertIn('Ahmed', r2.data['reply'])
+        self.assertIn('أحمد', r2.data['reply'])
+        self.assertNotIn('Ahmed', r2.data['reply'])
         self.assertTrue(len(r2.data['actions']) >= 1)
+
+        # Follow-up question remembers context from chat history
+        r_follow = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'مواعيده بكرة؟',
+            'lang': 'ar',
+        }, format='json')
+        self.assertEqual(r_follow.status_code, 201, r_follow.data)
+        self.assertIn('أحمد', r_follow.data['reply'])
 
         # History endpoint returns persisted messages from PostgreSQL
         hist = c.get(f'/api/assistant/chat/?session_id={sid}')
         self.assertEqual(hist.status_code, 200)
-        self.assertEqual(len(hist.data['messages']), 4)
+        self.assertEqual(len(hist.data['messages']), 6)
 
-        # Authenticated patient sees their booked appointments
+        # Authenticated patient sees their booked appointments in Arabic
         self.book(self.patient_user, self.slot())
         p = self.as_user(self.patient_user)
         r3 = p.post('/api/assistant/chat/', {
@@ -154,16 +164,44 @@ class AssistantChatTests(BaseAPITestCase):
             'lang': 'ar',
         }, format='json')
         self.assertEqual(r3.status_code, 201, r3.data)
-        self.assertIn('APT-', r3.data['reply'])
+        self.assertIn('أحمد', r3.data['reply'])
+        self.assertNotIn('Pending', r3.data['reply'])
 
-        # Arabic booking instructions suggestion matches booking intent
+        # Arabic booking instructions stay strictly Arabic
         r_book = c.post('/api/assistant/chat/', {
             'session_id': sid,
             'message': 'إزاي أحجز موعد؟',
             'lang': 'ar',
         }, format='json')
         self.assertEqual(r_book.status_code, 201, r_book.data)
-        self.assertIn('Pending', r_book.data['reply'])
+        self.assertIn('احجز', r_book.data['reply'])
+        self.assertNotIn('Pending', r_book.data['reply'])
+
+        # English message replies in English even if UI lang is set to 'ar'
+        r_en = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'I have severe knee pain, which specialty should I visit?',
+            'lang': 'ar',
+        }, format='json')
+        self.assertEqual(r_en.status_code, 201, r_en.data)
+        self.assertIn('Orthopedics', r_en.data['reply'])
+
+        # Arabic symptom message replies in Arabic even if UI lang is set to 'en'
+        r_sym_ar = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'عندي ألم شديد في أسناني',
+            'lang': 'en',
+        }, format='json')
+        self.assertEqual(r_sym_ar.status_code, 201, r_sym_ar.data)
+        self.assertIn('الأسنان', r_sym_ar.data['reply'])
+
+        r_ortho_ar = c.post('/api/assistant/chat/', {
+            'session_id': sid,
+            'message': 'عندي ألم في الركبة والعظام',
+            'lang': 'en',
+        }, format='json')
+        self.assertEqual(r_ortho_ar.status_code, 201, r_ortho_ar.data)
+        self.assertIn('العظام', r_ortho_ar.data['reply'])
 
         # Hospital working hours & contact query
         r_loc = c.post('/api/assistant/chat/', {

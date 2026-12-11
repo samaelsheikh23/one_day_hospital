@@ -103,13 +103,24 @@ class AssistantChatView(APIView):
         lang = request.data.get('lang', 'en')
         user = request.user if request.user.is_authenticated else None
 
+        history = list(
+            ChatMessage.objects.filter(session_id=sid)
+            .order_by('-created_at', '-id')[:10]
+        )
+        history.reverse()
+
         ChatMessage.objects.create(
             session_id=sid,
             user=user,
             sender=ChatMessage.Sender.USER,
             message=message,
         )
-        result = assistant.generate_assistant_reply(message, user=user, lang=lang)
+        result = assistant.generate_assistant_reply(
+            message,
+            user=user,
+            lang=lang,
+            history=history,
+        )
         bot_msg = ChatMessage.objects.create(
             session_id=sid,
             user=user,

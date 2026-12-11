@@ -957,7 +957,50 @@ const AR = {"ID:":"الرقم:",
 "Open Admin Portal":"فتح بوابة الإدارة",
 "Open Doctor Portal":"فتح بوابة الطبيب",
 "Open Reception Portal":"فتح بوابة الاستقبال",
-"Open Dashboard":"فتح لوحة التحكم"};
+"Open Dashboard":"فتح لوحة التحكم",
+"A specialty with this name already exists.":"يوجد تخصص بهذا الاسم بالفعل.",
+"A visit record can be written once the patient has arrived.":"يمكن كتابة تقرير الزيارة بعد تأكيد وصول المريض.",
+"Administrator permissions cannot be changed.":"لا يمكن تعديل صلاحيات مدير النظام.",
+"Custom hours need a start and end time.":"المواعيد المخصصة تتطلب وقت بداية ووقت نهاية.",
+"Custom hours require start_time and end_time.":"المواعيد المخصصة تتطلب وقت بداية ونهاية.",
+"Date of birth cannot be in the future.":"لا يمكن أن يكون تاريخ الميلاد في المستقبل.",
+"Doctors cannot book appointments.":"لا يمكن للأطباء حجز مواعيد لأنفسهم.",
+"End time must be after the start time.":"يجب أن يكون وقت النهاية بعد وقت البداية.",
+"Message is too long (max 1000 characters).":"الرسالة طويلة جداً (الحد الأقصى 1000 حرف).",
+"Message is too long (max 3000 characters).":"الرسالة طويلة جداً (الحد الأقصى 3000 حرف).",
+"Must be a date in YYYY-MM-DD format.":"يجب أن يكون التاريخ بصيغة YYYY-MM-DD.",
+"No appointment exists with this id.":"لا يوجد موعد بهذا الرقم.",
+"No doctor profile exists for this user.":"لا يوجد ملف طبيب لهذا المستخدم.",
+"No doctor profile exists with this id.":"لا يوجد ملف طبيب بهذا الرقم.",
+"No patient profile exists for this user.":"لا يوجد ملف مريض لهذا المستخدم.",
+"Only patients have this profile.":"هذا الملف مخصص للمرضى فقط.",
+"Only reception can confirm appointments.":"الاستقبال فقط يمكنه تأكيد المواعيد.",
+"Only reception can refund a payment.":"الاستقبال فقط يمكنه استرداد المدفوعات.",
+"Only the patient or an administrator can change medical information.":"المريض أو مدير النظام فقط يمكنه تعديل البيانات الطبية.",
+"Only the treating doctor can write the visit record.":"الطبيب المعالج فقط يمكنه كتابة تقرير الزيارة.",
+"Passwords do not match.":"كلمتا المرور غير متطابقتين.",
+"Past appointments cannot be cancelled.":"لا يمكن إلغاء المواعيد السابقة.",
+"Pick today or a future date.":"اختر تاريخ اليوم أو تاريخاً مستقبلياً.",
+"Please enter a message.":"من فضلك اكتب رسالة.",
+"Profile not completed yet.":"لم يكتمل الملف الشخصي بعد.",
+"Reception cannot view medical records.":"لا يمكن للاستقبال الاطلاع على السجلات الطبية.",
+"Select or register a patient first.":"اختر مريضاً أو سجّل مريضاً جديداً أولاً.",
+"Subject is too long (max 200 characters).":"العنوان طويل جداً (الحد الأقصى 200 حرف).",
+"The role of a doctor or patient account cannot be changed.":"لا يمكن تغيير دور حساب الطبيب أو المريض.",
+"This date is beyond the booking window.":"هذا التاريخ خارج نطاق الحجز المتاح.",
+"This doctor is not accepting appointments.":"هذا الطبيب لا يستقبل حجوزات حالياً.",
+"This field is required.":"هذا الحقل مطلوب.",
+"This patient account is not active.":"حساب هذا المريض غير نشط.",
+"This specialty is not active.":"هذا التخصص غير نشط حالياً.",
+"This time has already passed.":"لقد مر هذا الموعد بالفعل.",
+"Too long.":"القيمة طويلة جداً.",
+"Working windows on the same day cannot overlap.":"لا يمكن تداخل فترات العمل في نفس اليوم.",
+"You can only book appointments for yourself.":"يمكنك حجز مواعيد لنفسك فقط.",
+"You cannot do this to this appointment.":"لا يمكن تنفيذ هذا الإجراء على هذا الموعد.",
+"Your new password must be different from the current one.":"كلمة المرور الجديدة يجب أن تختلف عن الحالية.",
+"Your role has no profile form.":"دورك الوظيفي لا يحتوي على نموذج ملف شخصي.",
+"end_time must be after start_time.":"يجب أن يكون وقت الانتهاء بعد وقت البداية.",
+"Could not reach assistant right now.":"تعذر الوصول للمساعد الذكي الآن."};
 const AR_MONTHS = {"Jan": "يناير", "Feb": "فبراير", "Mar": "مارس", "Apr": "أبريل", "May": "مايو", "Jun": "يونيو", "Jul": "يوليو", "Aug": "أغسطس", "Sep": "سبتمبر", "Oct": "أكتوبر", "Nov": "نوفمبر", "Dec": "ديسمبر"};
 const AR_PATTERNS = [
   [/^(Female|Male), (\d+) years$/, (a, b) => `${a}، ${b} سنة`],
@@ -1578,7 +1621,7 @@ function setButtonLoading(btn, isLoading, loadingText = "Please wait...") {
     if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
     btn.disabled = true;
     btn.classList.add("opacity-70", "cursor-not-allowed");
-    btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span><span>${loadingText}</span></span>`;
+    btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span class="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span><span>${escapeHtml(state.lang === "ar" ? trText(loadingText) : loadingText)}</span></span>`;
   } else {
     btn.disabled = false;
     btn.classList.remove("opacity-70", "cursor-not-allowed");
@@ -2268,10 +2311,12 @@ function langButtonHtml(extra = "") {
 function setLanguage(lang) {
   state.lang = lang === "ar" ? "ar" : "en";
   try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+  state.chatbotSuggestions = defaultChatSuggestions();
   applyDirection();
   renderApp();
   renderChatbot();
   translateTree(document.body);
+  if (window.lucide) lucide.createIcons();
 }
 
 // ----- Profile photos -----
@@ -5902,6 +5947,13 @@ function renderApp() {
   const main = document.getElementById("portal-main");
   if (main) main.scrollTop = keepScroll || 0;
   decorateCards();
+  if (state.lang === "ar") {
+    const desk = document.getElementById("header-auth-area");
+    const mob = document.getElementById("mobile-auth-area");
+    if (desk) translateTree(desk);
+    if (mob) translateTree(mob);
+    translateTree(root);
+  }
   bindDynamicEvents();
 }
 
@@ -5918,6 +5970,7 @@ function refreshDoctorsOnly(inPortal = false) {
     grid.innerHTML = renderDoctorsGridHtml(inPortal);
     if (window.lucide) lucide.createIcons();
     decorateCards();
+    if (state.lang === "ar") translateTree(grid);
     bindDoctorGridActions();
   }
 }
@@ -7767,7 +7820,7 @@ async function sendChatbotMessage(rawText) {
     state.chatbotMessages.push({
       id: `err-${Date.now()}`,
       sender: "bot",
-      message: err.message || "Could not reach assistant right now.",
+      message: err.message || (state.lang === "ar" ? "تعذر الوصول للمساعد الذكي الآن." : "Could not reach assistant right now."),
       actions: [],
     });
   } finally {
@@ -7877,11 +7930,11 @@ function renderChatbot() {
           const actions = Array.isArray(m.actions) ? m.actions : [];
           return `
             <div class="flex flex-col ${isUser ? "items-end" : "items-start"} gap-1.5">
-              <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${isUser ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-800"}">
+              <div data-no-i18n class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${isUser ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-800"}">
                 ${formatChatText(m.message)}
               </div>
               ${actions.length ? `
-                <div class="flex flex-wrap gap-1.5 max-w-[90%]">
+                <div data-no-i18n class="flex flex-wrap gap-1.5 max-w-[90%]">
                   ${actions.map((act, aIdx) => `
                     <button type="button" data-chat-msg-idx="${idx}" data-chat-act-idx="${aIdx}"
                       class="chat-action-btn px-2.5 py-1 rounded-lg bg-[#EAF2FC] text-[#0B2C52] border border-blue-200 text-[11px] font-semibold hover:bg-[#1D63B8] hover:text-white transition">
@@ -7903,7 +7956,7 @@ function renderChatbot() {
         ` : ""}
       </div>
 
-      <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto shrink-0">
+      <div data-no-i18n class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto shrink-0">
         ${suggestions.map(s => `
           <button type="button" data-chat-suggest="${escapeHtml(s)}" class="chat-suggest-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#EAF2FC] text-slate-700 hover:text-[#0B2C52] text-[11px] font-medium transition">
             ${escapeHtml(s)}
