@@ -550,9 +550,10 @@ def generate_assistant_reply(message, *, user=None, lang='en', history=None):
     asks_hospital_topic = any(_normalize_ar(k) in norm for k in [
         'hospital', 'working hour', 'open', 'close', 'location', 'address', 'contact',
         'support', 'help', 'email', 'register', 'password', 'my appointment', 'my booking',
-        'cheapest', 'all specialt', 'all doctor',
+        'cheapest', 'lowest', 'least expensive', 'most expensive', 'most experienced',
+        'female doctor', 'male doctor', 'compare', 'all specialt', 'all doctor', 'all fees',
         'مستشفى', 'ساعات العمل', 'عنوان', 'فين المستشفى', 'تواصل', 'دعم', 'تسجيل', 'باسورد',
-        'مواعيدي', 'التخصصات', 'كل الاطباء', 'ارخص', 'اقل سعر',
+        'مواعيدي', 'التخصصات', 'كل الاطباء', 'ارخص', 'اقل سعر', 'اغلى', 'اكثر خبرة', 'دكتورة', 'طبيبة',
     ])
 
     is_followup = (
@@ -640,7 +641,7 @@ def generate_assistant_reply(message, *, user=None, lang='en', history=None):
     if any(_normalize_ar(k) in norm for k in [
         'ارخص', 'اقل سعر', 'الاسعار', 'سعر الكشف', 'اغلى', 'خبرة', 'اكثر خبرة', 'افضل',
         'دكتورة', 'ست', 'سيدة', 'طبيبة',
-        'cheapest', 'lowest fee', 'all fees', 'prices', 'most experienced', 'experience',
+        'cheapest', 'lowest', 'least expensive', 'all fees', 'prices', 'most experienced', 'experience',
         'female doctor', 'male doctor', 'compare',
     ]) and not matched_doc:
         if any(_normalize_ar(k) in norm for k in ['دكتورة', 'ست', 'سيدة', 'طبيبة', 'female']):
