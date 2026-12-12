@@ -1,0 +1,142 @@
+@startuml ClassDiagram
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide circle
+
+abstract class User {
+  - userId: int
+  - username: String
+  - fullName: String
+  - email: String
+  - passwordHash: String
+  - phone: String
+  - gender: String
+  - dateOfBirth: Date
+  - isActive: Boolean
+  + login(email: String, password: String): Boolean
+  + updateProfile(): void
+}
+
+class Patient {
+  - patientId: int
+  - medicalHistory: String
+  - address: String
+  + browseSpecialties(): List<Specialty>
+  + searchAvailableSlots(): List<AppointmentSlot>
+  + bookAppointment(slot: AppointmentSlot): Appointment
+  + viewMyAppointments(): List<Appointment>
+  + cancelAppointment(appointment: Appointment): Boolean
+  + rescheduleAppointment(appointment: Appointment, slot: AppointmentSlot): Boolean
+}
+
+class Doctor {
+  - doctorId: int
+  - specialty: Specialty
+  - licenseNumber: String
+  - bio: String
+  + manageAvailability(): void
+  + viewMyAppointments(): List<Appointment>
+}
+
+class Receptionist {
+  + viewAllAppointments(): List<Appointment>
+  + recordOfflinePayment(appointment: Appointment, amount: Decimal): Payment
+  + confirmAppointment(appointment: Appointment): Boolean
+  + markAppointmentCompleted(appointment: Appointment): Boolean
+  + manageReceptionAppointment(): Appointment
+}
+
+class Admin {
+  + manageUserAccounts(): void
+  + assignRole(user: User, role: String): void
+  + manageDoctors(): void
+  + manageSpecialties(): void
+  + viewBasicSummaries(): void
+}
+
+class Specialty {
+  - specialtyId: int
+  - name: String
+  - description: String
+}
+
+class AppointmentSlot {
+  - slotId: int
+  - startDateTime: DateTime
+  - endDateTime: DateTime
+  - isAvailable: Boolean
+  + checkAvailability(): Boolean
+}
+
+class Appointment {
+  - appointmentId: int
+  - createdAt: DateTime
+  - status: AppointmentStatus
+  - reasonForVisit: String
+  - notes: String
+  + book(): void
+  + cancel(): void
+  + reschedule(newSlot: AppointmentSlot): Boolean
+  + confirm(): Boolean
+  + markCompleted(): void
+}
+
+class Payment {
+  - paymentId: int
+  - amount: Decimal
+  - paymentDate: DateTime
+  - method: PaymentMethod
+  - status: PaymentStatus
+  + recordPayment(): Boolean
+}
+
+enum AppointmentStatus {
+  Pending
+  Confirmed
+  Cancelled
+  Completed
+}
+
+enum PaymentMethod {
+  Cash
+  CardAtReception
+  OtherOffline
+}
+
+enum PaymentStatus {
+  Recorded
+  Failed
+  Refunded
+}
+
+User <|-- Patient
+User <|-- Doctor
+User <|-- Receptionist
+User <|-- Admin
+
+Specialty "1" -- "0..*" Doctor : has
+Doctor "1" -- "0..*" AppointmentSlot : offers
+Patient "1" -- "0..*" Appointment : books
+Doctor "1" -- "0..*" Appointment : attends
+AppointmentSlot "1" -- "0..1" Appointment : reserved for
+Appointment "1" *-- "0..1" Payment : payment
+Receptionist "1" -- "0..*" Payment : records
+
+note right of Appointment
+  New appointments start as Pending.
+  Only Pending appointments can be
+  cancelled or rescheduled.
+  Confirmation requires recorded
+  offline payment.
+end note
+
+note bottom of AppointmentSlot
+  Enforce a unique active booking
+  for each doctor and time slot.
+end note
+
+note bottom of Payment
+  Online payment is outside the MVP.
+end note
+@enduml

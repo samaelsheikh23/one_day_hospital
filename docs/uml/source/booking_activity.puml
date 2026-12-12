@@ -1,0 +1,51 @@
+
+@startuml booking_activity
+title One Day Hospital - Book Appointment Activity Diagram
+
+start
+
+partition Patient {
+  :Log in;
+  :Select medical specialty;
+  :View available doctors;
+  :Choose doctor or search by suitable time;
+  :Select appointment slot;
+}
+
+partition System {
+  :Check slot availability;
+
+  while (Slot is not available?) is (Yes)
+    partition Patient {
+      :Select another appointment slot;
+    }
+    partition System {
+      :Check slot availability again;
+    }
+  endwhile (No)
+
+  :Create appointment;
+  :Set status to Pending;
+  :Display booking details;
+}
+
+partition Patient {
+  :Visit hospital;
+  :Pay offline at reception;
+}
+
+partition Receptionist {
+  :Record offline payment;
+}
+
+partition System {
+  :Confirm appointment;
+  :Update status to Confirmed;
+}
+
+partition Patient {
+  :View updated appointment status;
+}
+
+stop
+@enduml

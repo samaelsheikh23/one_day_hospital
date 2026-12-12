@@ -29,6 +29,7 @@ def frontend_asset(filename, content_type):
 urlpatterns = [
     path('', frontend_index, name='frontend-index'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
+    path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config-js'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
     path('admin/', admin.site.urls),
 

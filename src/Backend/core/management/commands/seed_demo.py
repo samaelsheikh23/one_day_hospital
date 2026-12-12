@@ -67,12 +67,23 @@ def _prev_working_day(base_date, offset_days=2):
 
 
 class Command(BaseCommand):
-    help = 'Create demo specialties, doctors, staff, patients and sample appointments (development only).'
+    help = 'Create demo specialties, doctors, staff and sample schedule (development or initial empty deploy).'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--if-empty',
+            action='store_true',
+            help='Only seed when no users exist yet (safe for initial production boot).',
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError('seed_demo only runs with DEBUG=True.')
+        if_empty = options.get('if_empty', False)
+        if if_empty and User.objects.exists():
+            self.stdout.write('Users already exist; skipping initial seed.')
+            return
+        if not settings.DEBUG and not if_empty:
+            raise CommandError('seed_demo only runs with DEBUG=True (or pass --if-empty on fresh DB).')
 
         specialties = {}
         for order, (name, description) in enumerate(SPECIALTIES):

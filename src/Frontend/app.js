@@ -1251,13 +1251,27 @@ function startTranslator() {
 const API_BASE_URL = (() => {
   try {
     if (typeof window !== "undefined" && window.location) {
+      const params = new URLSearchParams(window.location.search || "");
+      const apiParam = (params.get("api") || "").trim().replace(/\/+$/, "");
+      if (/^https?:\/\/[^/\s]+$/i.test(apiParam)) {
+        localStorage.setItem("odh_api_base", apiParam);
+        return apiParam;
+      }
       const { protocol, port, hostname, origin } = window.location;
       const isStaticDevPort = ["5500", "3000", "5173", "8080"].includes(port);
-      if ((protocol === "http:" || protocol === "https:") && !isStaticDevPort) {
+      if (
+        port === "8000" ||
+        ((protocol === "http:" || protocol === "https:") &&
+          !hostname.endsWith("github.io") &&
+          !isStaticDevPort)
+      ) {
         return origin;
       }
+      if (window.ODH_API_BASE && /^https?:\/\//i.test(window.ODH_API_BASE)) {
+        return String(window.ODH_API_BASE).trim().replace(/\/+$/, "");
+      }
       const stored = localStorage.getItem("odh_api_base");
-      if (stored) return stored;
+      if (stored) return stored.replace(/\/+$/, "");
       if (hostname === "localhost") return "http://localhost:8000";
     }
   } catch (e) {}

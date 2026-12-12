@@ -1,12 +1,4 @@
 # One Day Hospital 🏥
-## Requirements Engineering — Lab 02
-
-**Course:** Software Engineering  
-**Project:** One Day Hospital — Hospital Appointment Booking System  
-**Document:** Software Requirements and User Stories  
-**Version:** 1.0
-
----
 
 ## 1. Project Overview
 
