@@ -66,10 +66,16 @@ if not SECRET_KEY:
         )
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
-# Render sets this automatically for web services.
+# Render and Vercel set their external hostnames automatically.
 _render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if _render_host and _render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_render_host)
+for _vercel_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    _vh = os.environ.get(_vercel_var, '').strip()
+    if _vh and _vh not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_vh)
+if os.environ.get('VERCEL') and '.vercel.app' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('.vercel.app')
 if DEBUG:
     for _dev_host in ('localhost', '127.0.0.1', '[::1]', '.trycloudflare.com'):
         if _dev_host not in ALLOWED_HOSTS:
@@ -80,6 +86,14 @@ if _render_host:
     _render_origin = f'https://{_render_host}'
     if _render_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_render_origin)
+for _vercel_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    _vh = os.environ.get(_vercel_var, '').strip()
+    if _vh:
+        _vo = f'https://{_vh}'
+        if _vo not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_vo)
+if os.environ.get('VERCEL') and 'https://*.vercel.app' not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
 if DEBUG and 'https://*.trycloudflare.com' not in CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS.append('https://*.trycloudflare.com')
 
@@ -160,7 +174,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.config(
-            conn_max_age=600,
+            conn_max_age=0 if os.environ.get('VERCEL') else 600,
             conn_health_checks=True,
         )
     }
