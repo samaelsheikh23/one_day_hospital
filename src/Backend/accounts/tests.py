@@ -295,7 +295,7 @@ class PatientDirectoryTests(BaseAPITestCase):
             f'/api/accounts/patients/{self.patient_user.pk}/', {'phone_number': '011 1111 1111'}, format='json')
         self.assertEqual(r.status_code, 200)
         self.patient_user.refresh_from_db()
-        self.assertEqual(self.patient_user.phone_number, '011 1111 1111')
+        self.assertEqual(self.patient_user.phone_number, '01111111111')
 
     def test_summary(self):
         r = self.as_user(self.reception).get('/api/accounts/patients/summary/')
@@ -358,3 +358,429 @@ class DoctorDirectoryTests(BaseAPITestCase):
         self.book(self.patient_user, self.slot())
         c = self.as_user(self.admin)
         self.assertEqual(c.delete(f'/api/doctors/{self.doctor.pk}/').status_code, 409)
+
+
+class PhoneOTPLoginTests(BaseAPITestCase):
+
+    def test_phone_otp_request_and_verify_returns_jwt(self):
+        self.patient_user.phone_number = '010 1234 5678'
+        self.patient_user.save()
+        c = APIClient()
+
+        # Works with normalized +20 / unspaced format
+        req = c.post('/api/accounts/login-otp/request/', {
+            'phone_number': '+201012345678',
+            'portal': 'patient',
+        }, format='json')
+        self.assertEqual(req.status_code, 200, req.data)
+        self.assertIn('masked_phone', req.data)
+
+        # Wrong OTP fails
+        bad = c.post('/api/accounts/login-otp/verify/', {
+            'phone_number': '01012345678',
+            'code': '000000',
+            'portal': 'patient',
+        }, format='json')
+        self.assertEqual(bad.status_code, 400)
+
+        # Retrieve freshly generated OTP (request again to be certain of code in DEBUG or service)
+        from accounts.services import send_phone_otp
+        _, code = send_phone_otp('01012345678', portal='patient')
+
+        # Portal mismatch fails
+        wrong_portal = c.post('/api/accounts/login-otp/verify/', {
+            'phone_number': '01012345678',
+            'code': code,
+            'portal': 'doctor',
+        }, format='json')
+        self.assertEqual(wrong_portal.status_code, 400)
+
+        # Correct OTP logs in and returns JWT tokens + user
+        ok = c.post('/api/accounts/login-otp/verify/', {
+            'phone_number': '010 1234 5678',
+            'code': code,
+            'portal': 'patient',
+        }, format='json')
+        self.assertEqual(ok.status_code, 200, ok.data)
+        self.assertIn('access', ok.data)
+        self.assertIn('refresh', ok.data)
+        self.assertEqual(ok.data['user']['email'], self.patient_user.email)
+
+        # OTP is single-use
+        reused = c.post('/api/accounts/login-otp/verify/', {
+            'phone_number': '01012345678',
+            'code': code,
+            'portal': 'patient',
+        }, format='json')
+        self.assertEqual(reused.status_code, 400)
+
+    def test_unknown_phone_is_rejected(self):
+        r = APIClient().post('/api/accounts/login-otp/request/', {
+            'phone_number': '01599999999',
+        }, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_arabic_digits_and_duplicate_phone_validation(self):
+        # Duplicate phone number is rejected on registration
+        dup = APIClient().post('/api/accounts/register/', {
+            'email': 'dup.phone@example.test', 'password': 'Strong1pass',
+            'full_name': 'Dup Phone', 'phone_number': '+20 10 1234 5678',
+        }, format='json')
+        self.assertEqual(dup.status_code, 400)
+        self.assertIn('phone_number', dup.data)
+
+        # National ID in complete-profile / me update accepts Arabic digits and rejects invalid length
+        c = self.as_user(self.patient_user)
+        bad_nid = c.patch('/api/accounts/me/', {'national_id': '12345'}, format='json')
+        self.assertEqual(bad_nid.status_code, 400)
+        ok_nid = c.patch('/api/accounts/me/', {'national_id': '٣٠٦٠١٠١١٨٠١٢٣٤'}, format='json')
+        self.assertEqual(ok_nid.status_code, 200, ok_nid.data)
+        self.assertEqual(ok_nid.data['national_id'], '30601011801234')
+
+        # Phone OTP verify works with Arabic-Indic digits too
+        from accounts.services import send_phone_otp
+        _, code = send_phone_otp('٠١٠ ١٢٣٤ ٥٦٧٨', portal='patient')
+        ar_code = code.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+        res = APIClient().post('/api/accounts/login-otp/verify/', {
+            'phone_number': '٠١٠١٢٣٤٥٦٧٨',
+            'code': ar_code,
+            'portal': 'patient',
+        }, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertIn('access', res.data)
+
+    def test_phone_otp_sends_real_sms_without_exposing_dev_otp(self):
+        import json
+        from unittest.mock import MagicMock, patch
+        from django.test import override_settings
+
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps({'sid': 'SM123'}).encode('utf-8')
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.__exit__.return_value = False
+
+        with override_settings(
+            TESTING=False,
+            GREENAPI_ID_INSTANCE='',
+            GREENAPI_API_TOKEN='',
+            TWILIO_ACCOUNT_SID='ACtest',
+            TWILIO_AUTH_TOKEN='tokentest',
+            TWILIO_FROM_NUMBER='+15005550006',
+            HTTPSMS_API_KEY='',
+            HTTPSMS_FROM_NUMBER='',
+            SMSGATE_USERNAME='',
+            SMSGATE_PASSWORD='',
+            SMSMISR_USERNAME='',
+            SMSMISR_PASSWORD='',
+            SMSMISR_SENDER='',
+            SMS_WEBHOOK_URL='',
+        ), patch('urllib.request.urlopen', return_value=fake_resp) as mock_open:
+            r = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertNotIn('dev_otp', r.data)
+        self.assertEqual(mock_open.call_count, 1)
+        sent_req = mock_open.call_args[0][0]
+        body_str = sent_req.data.decode('utf-8')
+        self.assertIn('To=%2B201012345678', body_str)
+        self.assertIn('login+OTP+is+', body_str)
+
+    def test_missing_sms_or_smtp_config_is_rejected_outside_testing(self):
+        from django.test import override_settings
+
+        with override_settings(
+            TESTING=False,
+            GREENAPI_ID_INSTANCE='',
+            GREENAPI_API_TOKEN='',
+            TWILIO_ACCOUNT_SID='',
+            TWILIO_AUTH_TOKEN='',
+            TWILIO_FROM_NUMBER='',
+            HTTPSMS_API_KEY='',
+            HTTPSMS_FROM_NUMBER='',
+            SMSGATE_USERNAME='',
+            SMSGATE_PASSWORD='',
+            SMSMISR_USERNAME='',
+            SMSMISR_PASSWORD='',
+            SMSMISR_SENDER='',
+            SMS_WEBHOOK_URL='',
+        ):
+            sms_err = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+            self.assertEqual(sms_err.status_code, 400)
+            self.assertNotIn('.env', sms_err.data['detail'])
+            self.assertNotIn('TWILIO', sms_err.data['detail'])
+
+        with override_settings(
+            TESTING=False,
+            EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend',
+        ):
+            mail_err = APIClient().post('/api/accounts/password-reset/request/', {
+                'email': 'sama@example.test',
+            }, format='json')
+            self.assertEqual(mail_err.status_code, 400)
+            self.assertNotIn('.env', mail_err.data['detail'])
+            self.assertNotIn('EMAIL_HOST', mail_err.data['detail'])
+
+    def test_phone_otp_sends_via_httpsms_and_smsgate(self):
+        import json
+        from unittest.mock import MagicMock, patch
+        from django.test import override_settings
+
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps({'data': {'id': 'msg-1'}}).encode('utf-8')
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.__exit__.return_value = False
+
+        base_clear = {
+            'TESTING': False,
+            'GREENAPI_ID_INSTANCE': '',
+            'GREENAPI_API_TOKEN': '',
+            'TWILIO_ACCOUNT_SID': '',
+            'TWILIO_AUTH_TOKEN': '',
+            'TWILIO_FROM_NUMBER': '',
+            'HTTPSMS_API_KEY': '',
+            'HTTPSMS_FROM_NUMBER': '',
+            'HTTPSMS_FALLBACK_FROM_NUMBER': '',
+            'SMSGATE_USERNAME': '',
+            'SMSGATE_PASSWORD': '',
+            'SMSMISR_USERNAME': '',
+            'SMSMISR_PASSWORD': '',
+            'SMSMISR_SENDER': '',
+            'SMS_WEBHOOK_URL': '',
+        }
+
+        with override_settings(
+            **{
+                **base_clear,
+                'HTTPSMS_API_KEY': 'hs_test_key',
+                'HTTPSMS_FROM_NUMBER': '01099998888',
+                'HTTPSMS_FALLBACK_FROM_NUMBER': '01299998888',
+            }
+        ), patch('urllib.request.urlopen', return_value=fake_resp) as mock_open:
+            r = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        sent_req = mock_open.call_args[0][0]
+        self.assertEqual(sent_req.full_url, 'https://api.httpsms.com/v1/messages/send')
+        payload = json.loads(sent_req.data.decode('utf-8'))
+        self.assertEqual(payload['from'], '+201099998888')
+        self.assertEqual(payload['to'], '+201012345678')
+
+        # Self-SMS avoids sending from a SIM to itself by picking the fallback SIM
+        with override_settings(
+            **{
+                **base_clear,
+                'HTTPSMS_API_KEY': 'hs_test_key',
+                'HTTPSMS_FROM_NUMBER': '01012345678',
+                'HTTPSMS_FALLBACK_FROM_NUMBER': '01299998888',
+            }
+        ), patch('urllib.request.urlopen', return_value=fake_resp) as mock_open_fb:
+            r_fb = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+        self.assertEqual(r_fb.status_code, 200, r_fb.data)
+        payload_fb = json.loads(mock_open_fb.call_args[0][0].data.decode('utf-8'))
+        self.assertEqual(payload_fb['from'], '+201299998888')
+        self.assertEqual(payload_fb['to'], '+201012345678')
+
+        with override_settings(
+            **{
+                **base_clear,
+                'SMSGATE_USERNAME': 'u1',
+                'SMSGATE_PASSWORD': 'p1',
+            }
+        ), patch('urllib.request.urlopen', return_value=fake_resp) as mock_open2:
+            r2 = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+        self.assertEqual(r2.status_code, 200, r2.data)
+        sent_req2 = mock_open2.call_args[0][0]
+        self.assertEqual(sent_req2.full_url, 'https://api.sms-gate.app/3rdparty/v1/message')
+        payload2 = json.loads(sent_req2.data.decode('utf-8'))
+        self.assertEqual(payload2['phoneNumbers'], ['+201012345678'])
+
+        with override_settings(
+            **{
+                **base_clear,
+                'GREENAPI_URL': 'https://7103.api.green-api.com',
+                'GREENAPI_ID_INSTANCE': '7103123456',
+                'GREENAPI_API_TOKEN': 'tok_green_123',
+            }
+        ), patch('urllib.request.urlopen', return_value=fake_resp) as mock_open3:
+            r3 = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678',
+                'portal': 'patient',
+            }, format='json')
+        self.assertEqual(r3.status_code, 200, r3.data)
+        self.assertEqual(r3.data['channel'], 'whatsapp')
+        sent_req3 = mock_open3.call_args[0][0]
+        self.assertEqual(
+            sent_req3.full_url,
+            'https://7103.api.green-api.com/waInstance7103123456/sendMessage/tok_green_123',
+        )
+        payload3 = json.loads(sent_req3.data.decode('utf-8'))
+        self.assertEqual(payload3['chatId'], '201012345678@c.us')
+        self.assertIn('verification code (OTP)', payload3['message'])
+
+    def test_verify_on_fifth_attempt_still_allows_confirm(self):
+        c = APIClient()
+        c.post('/api/accounts/password-reset/request/', {'email': 'sama@example.test'}, format='json')
+        code = self.last_code()
+        wrong = '000000' if code != '000000' else '111111'
+        for _ in range(4):
+            c.post('/api/accounts/password-reset/verify/', {
+                'email': 'sama@example.test', 'code': wrong}, format='json')
+        ok_verify = c.post('/api/accounts/password-reset/verify/', {
+            'email': 'sama@example.test', 'code': code}, format='json')
+        self.assertEqual(ok_verify.status_code, 200)
+        ok_confirm = c.post('/api/accounts/password-reset/confirm/', {
+            'email': 'sama@example.test', 'code': code, 'new_password': 'FifthAttempt1x'}, format='json')
+        self.assertEqual(ok_confirm.status_code, 200, ok_confirm.data)
+
+
+class StrictConstraintsTests(BaseAPITestCase):
+
+    def test_strict_email_phone_password_and_national_id_constraints(self):
+        from django.test import override_settings
+
+        c = APIClient()
+        with override_settings(STRICT_AUTH_CONSTRAINTS=True):
+            # Rejects non-gmail, dotted gmail, invalid phone prefix/length, weak passwords
+            for bad_email in ('user@yahoo.com', 'user.name@gmail.com', 'a.b@gmail.com'):
+                r = c.post('/api/accounts/register/', {
+                    'email': bad_email,
+                    'password': 'Strong1pass\\',
+                    'full_name': 'Valid Name',
+                    'phone_number': '01099887766',
+                }, format='json')
+                self.assertEqual(r.status_code, 400, f'Expected 400 for {bad_email}')
+
+            for bad_phone in ('01312345678', '0101234567', '010123456789', '+201099887766', 'Ahmed2006', ''):
+                r = c.post('/api/accounts/register/', {
+                    'email': 'validuser@gmail.com',
+                    'password': 'Strong1pass\\',
+                    'full_name': 'Valid Name',
+                    'phone_number': bad_phone,
+                }, format='json')
+                self.assertEqual(r.status_code, 400, f'Expected 400 for phone {bad_phone}')
+
+            for bad_pw in ('Strong1pass', 'strong1\\', 'STRONG1\\', 'StrongPass\\', 'Ab1\\x'):
+                r = c.post('/api/accounts/register/', {
+                    'email': 'validuser@gmail.com',
+                    'password': bad_pw,
+                    'full_name': 'Valid Name',
+                    'phone_number': '01599887766',
+                }, format='json')
+                self.assertEqual(r.status_code, 400, f'Expected 400 for pw {bad_pw}')
+
+            # Valid register with @gmail.com (no dot before @), Egyptian 11-digit phone, and backslash password
+            ok_reg = c.post('/api/accounts/register/', {
+                'email': 'SamaElsheikh@gmail.com',
+                'password': 'Strong1pass\\',
+                'full_name': 'Sama Elsheikh',
+                'phone_number': '01599887766',
+            }, format='json')
+            self.assertEqual(ok_reg.status_code, 201, ok_reg.data)
+            self.assertEqual(ok_reg.data['email'], 'samaelsheikh@gmail.com')
+
+            # Strict login rejects dotted / non-gmail emails & weak password format, allows valid @gmail.com
+            bad_login = c.post('/api/accounts/login/', {
+                'email': 'sama.elsheikh@gmail.com',
+                'password': 'Strong1pass\\',
+            }, format='json')
+            self.assertEqual(bad_login.status_code, 400)
+            bad_pw_login = c.post('/api/accounts/login/', {
+                'email': 'samaelsheikh@gmail.com',
+                'password': 'weakpassword',
+            }, format='json')
+            self.assertEqual(bad_pw_login.status_code, 400)
+            ok_login = c.post('/api/accounts/login/', {
+                'email': 'samaelsheikh@gmail.com',
+                'password': 'Strong1pass\\',
+            }, format='json')
+            self.assertEqual(ok_login.status_code, 200, ok_login.data)
+
+            # Strict profile update rejects bad national ID & invalid phone, accepts valid 14-digit NID & 011 phone
+            authed = APIClient()
+            authed.credentials(HTTP_AUTHORIZATION=f"Bearer {ok_login.data['access']}")
+            bad_nid = authed.patch('/api/accounts/me/', {'national_id': '1234567890123'}, format='json')
+            self.assertEqual(bad_nid.status_code, 400)
+            ok_me = authed.patch('/api/accounts/me/', {
+                'national_id': '30601011801234',
+                'phone_number': '01199887766',
+            }, format='json')
+            self.assertEqual(ok_me.status_code, 200, ok_me.data)
+
+            # Duplicate National ID is rejected for another user
+            dup_nid = self.as_user(self.patient2_user).patch('/api/accounts/me/', {
+                'national_id': '30601011801234',
+            }, format='json')
+            self.assertEqual(dup_nid.status_code, 400)
+
+            # Duplicate email, phone, and national ID are rejected on registration & admin/reception creation
+            dup_reg_email = c.post('/api/accounts/register/', {
+                'email': 'SAMAELSHEIKH@gmail.com',
+                'password': 'Strong1pass\\',
+                'full_name': 'Another User',
+                'phone_number': '01299887700',
+            }, format='json')
+            self.assertEqual(dup_reg_email.status_code, 400)
+
+            dup_reg_phone = c.post('/api/accounts/register/', {
+                'email': 'anotheruser@gmail.com',
+                'password': 'Strong1pass\\',
+                'full_name': 'Another User',
+                'phone_number': '01199887766',
+            }, format='json')
+            self.assertEqual(dup_reg_phone.status_code, 400)
+
+            dup_reg_nid = c.post('/api/accounts/register/', {
+                'email': 'anotheruser2@gmail.com',
+                'password': 'Strong1pass\\',
+                'full_name': 'Another User',
+                'phone_number': '01299887701',
+                'national_id': '30601011801234',
+            }, format='json')
+            self.assertEqual(dup_reg_nid.status_code, 400)
+
+            dup_rec_nid = self.as_user(self.reception).post('/api/accounts/patients/', {
+                'full_name': 'Walkin Dup',
+                'phone_number': '01511223344',
+                'national_id': '30601011801234',
+            }, format='json')
+            self.assertEqual(dup_rec_nid.status_code, 400)
+
+            # Doctor negative consultation fee is rejected cleanly with 400
+            bad_fee = self.as_user(self.doctor_user).patch(
+                f'/api/doctors/{self.doctor.pk}/',
+                {'consultation_fee': '-50'},
+                format='json',
+            )
+            self.assertEqual(bad_fee.status_code, 400)
+
+            # Receptionist walk-in emergency phone is strictly validated
+            bad_emerg = self.as_user(self.reception).post('/api/accounts/patients/', {
+                'full_name': 'Walkin Patient',
+                'phone_number': '01299887766',
+                'emergency_contact_phone': '01912345678',
+            }, format='json')
+            self.assertEqual(bad_emerg.status_code, 400)
+
+            # Strict forgot-password & phone OTP reject invalid formats
+            self.assertEqual(
+                c.post('/api/accounts/password-reset/request/', {'email': 'a.b@gmail.com'}, format='json').status_code,
+                400,
+            )
+            self.assertEqual(
+                c.post('/api/accounts/login-otp/request/', {'phone_number': '01912345678'}, format='json').status_code,
+                400,
+            )

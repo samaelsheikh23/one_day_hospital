@@ -1,3 +1,6 @@
+import logging
+
+from django.conf import settings as dj_settings
 from django.db.models import Count, Max, Q, Value
 from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404
@@ -6,6 +9,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from appointments.models import Appointment
@@ -15,15 +19,18 @@ from core.utils import csv_response, day_bounds, local_today, month_range, date_
 from notifications import services as notifications
 from notifications.models import Notification
 
-from . import services
+from . import services, sms
 from .models import User
+
+logger = logging.getLogger(__name__)
 from .permissions import IsAdmin, IsStaffOrDoctor, IsStaffRole, is_staff_role
 from .serializers import (
     BulkActionSerializer, ChangePasswordSerializer, EmailSerializer,
     EmailTokenObtainPairSerializer, MeSerializer, MeUpdateSerializer,
     PatientListSerializer, PatientProfileSerializer, PatientRegisterSerializer,
-    PatientWriteSerializer, ResetPasswordSerializer, UserDetailSerializer,
-    UserListSerializer, UserWriteSerializer, VerifyCodeSerializer,
+    PatientWriteSerializer, PhoneOTPRequestSerializer, PhoneOTPVerifySerializer,
+    ResetPasswordSerializer, UserDetailSerializer, UserListSerializer, UserWriteSerializer,
+    VerifyCodeSerializer,
 )
 
 
@@ -75,10 +82,36 @@ class PasswordResetRequestView(APIView):
     def post(self, request):
         serializer = EmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if (not getattr(dj_settings, 'TESTING', False)
+                and dj_settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'):
+            logger.warning(
+                'Password reset requested while Email SMTP is not configured in src/Backend/.env.'
+            )
+            return Response(
+                {
+                    'detail': (
+                        'Email verification service is currently unavailable. '
+                        'Please try again later or contact hospital support.'
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         user = User.objects.filter(
             email__iexact=serializer.validated_data['email'], deleted_at__isnull=True).first()
         if user:
-            services.send_reset_code(user)
+            try:
+                services.send_reset_code(user)
+            except Exception:
+                logger.exception('Failed to send password reset email to %s', user.email)
+                return Response(
+                    {
+                        'detail': (
+                            'We could not send the verification email right now. '
+                            'Please verify your email address and try again in a few minutes.'
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         return Response({'detail': 'If the email exists, a verification code was sent.'})
 
 
@@ -101,6 +134,59 @@ class PasswordResetConfirmView(APIView):
         d = serializer.validated_data
         services.reset_password_with_code(d['email'], d['code'], d['new_password'])
         return Response({'detail': 'Your password has been changed.'})
+
+
+class PhoneOTPRequestView(APIView):
+    """Generate and deliver a real 6-digit OTP via SMS to a registered user's phone."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PhoneOTPRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        try:
+            user, _ = services.send_phone_otp(
+                d['phone_number'],
+                portal=d.get('portal') or None,
+            )
+        except sms.SMSDeliveryError as exc:
+            logger.warning('Phone OTP delivery failed: %s', exc)
+            return Response({'detail': exc.user_message}, status=status.HTTP_400_BAD_REQUEST)
+        channel = sms.delivery_channel()
+        detail = (
+            'Verification OTP sent to your WhatsApp.'
+            if channel == 'whatsapp'
+            else 'Verification OTP sent via SMS to your phone number.'
+        )
+        return Response({
+            'detail': detail,
+            'channel': channel,
+            'masked_phone': services.mask_phone(user.phone_number),
+            'expires_in_minutes': dj_settings.PASSWORD_RESET_CODE_TTL_MINUTES,
+        })
+
+
+class PhoneOTPVerifyView(APIView):
+    """Verify the 6-digit OTP against PostgreSQL and return JWT tokens + user."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PhoneOTPVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        user = services.verify_phone_otp(
+            d['phone_number'],
+            d['code'],
+            portal=d.get('portal') or None,
+        )
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': MeSerializer(user).data,
+        })
 
 
 # --------------------------------------------------------------------------

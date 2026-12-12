@@ -1,6 +1,7 @@
 import datetime as dt
 import re
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
@@ -20,19 +21,55 @@ MEDICAL_FIELDS = (
 )
 
 
-def validate_national_id_value(value):
-    if value and not re.fullmatch(r'\d{14}', value):
+def validate_national_id_value(value, *, instance=None, required=False):
+    cleaned = services.to_ascii_digits((value or '').strip())
+    if not cleaned:
+        if required and getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+            raise serializers.ValidationError('National ID must be exactly 14 digits.')
+        return ''
+    if not re.fullmatch(r'[0-9]{14}', cleaned):
         raise serializers.ValidationError('National ID must be exactly 14 digits.')
-    return value
+    qs = User.objects.filter(deleted_at__isnull=True, national_id=cleaned)
+    if instance is not None:
+        qs = qs.exclude(pk=instance.pk)
+    if qs.exists():
+        raise serializers.ValidationError('A user with this National ID already exists.')
+    return cleaned
+
+
+def validate_phone_unique(value, instance=None):
+    if not value:
+        return '' if value == '' else value
+    try:
+        normalized = services.validate_strict_egyptian_phone(value, required=False)
+    except serializers.ValidationError as exc:
+        detail = exc.detail
+        if isinstance(detail, dict) and 'phone_number' in detail:
+            raise serializers.ValidationError(detail['phone_number'])
+        raise
+    qs = User.objects.filter(deleted_at__isnull=True).exclude(phone_number__isnull=True).exclude(phone_number='')
+    if instance is not None:
+        qs = qs.exclude(pk=instance.pk)
+    for existing in qs.only('id', 'phone_number'):
+        if services.normalize_phone(existing.phone_number) == normalized:
+            raise serializers.ValidationError('A user with this phone number already exists.')
+    return normalized
 
 
 def validate_email_unique(value, instance=None):
-    qs = User.objects.filter(email__iexact=value)
+    try:
+        cleaned = services.validate_strict_email(value)
+    except serializers.ValidationError as exc:
+        detail = exc.detail
+        if isinstance(detail, dict) and 'email' in detail:
+            raise serializers.ValidationError(detail['email'])
+        raise
+    qs = User.objects.filter(email__iexact=cleaned)
     if instance is not None:
         qs = qs.exclude(pk=instance.pk)
     if qs.exists():
         raise serializers.ValidationError('A user with this email already exists.')
-    return value.lower()
+    return cleaned
 
 
 # --------------------------------------------------------------------------
@@ -44,18 +81,44 @@ class PatientRegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
     full_name = serializers.CharField(required=False, allow_blank=True, max_length=300)
     phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'password', 'phone_number', 'full_name', 'role']
+        fields = ['id', 'username', 'email', 'password', 'phone_number', 'national_id', 'full_name', 'role']
         read_only_fields = ['id', 'role']
         extra_kwargs = {'username': {'required': False}}
 
     def validate_email(self, value):
         return validate_email_unique(value)
 
+    def validate_phone_number(self, value):
+        if not value and getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+            raise serializers.ValidationError('Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.')
+        return validate_phone_unique(value)
+
+    def validate_national_id(self, value):
+        return validate_national_id_value(value)
+
+    def validate_full_name(self, value):
+        if value or getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+            return services.validate_full_name(value)
+        return value
+
     def validate_password(self, value):
         return services.validate_password_strength(value)
+
+    def validate(self, attrs):
+        if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+            if not attrs.get('phone_number'):
+                raise serializers.ValidationError({
+                    'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
+                })
+            if not attrs.get('full_name'):
+                raise serializers.ValidationError({
+                    'full_name': 'Enter a valid full name (at least 2 letters).'
+                })
+        return attrs
 
     def create(self, validated_data):
         return services.create_user(
@@ -64,6 +127,7 @@ class PatientRegisterSerializer(serializers.ModelSerializer):
             password=validated_data['password'],
             full_name=validated_data.get('full_name', ''),
             phone_number=validated_data.get('phone_number'),
+            national_id=validated_data.get('national_id', ''),
             username=validated_data.get('username'),
         )
 
@@ -74,6 +138,7 @@ class PatientRegisterSerializer(serializers.ModelSerializer):
             'email': instance.email,
             'full_name': instance.display_name,
             'phone_number': instance.phone_number,
+            'national_id': instance.national_id,
             'role': instance.role,
         }
 
@@ -92,10 +157,14 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         email = attrs.get('email')
         if email:
+            email = services.validate_strict_email(email)
             user = User.objects.filter(email__iexact=email).first()
             attrs[self.username_field] = user.username if user else email
         elif not attrs.get(self.username_field):
             raise serializers.ValidationError({'email': 'Email is required.'})
+
+        if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
+            services.validate_password_strength(attrs.get('password', ''))
 
         portal = attrs.get('portal')
         data = super().validate(attrs)
@@ -127,10 +196,16 @@ class ChangePasswordSerializer(serializers.Serializer):
 class EmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
+    def validate_email(self, value):
+        return services.validate_strict_email(value)
+
 
 class VerifyCodeSerializer(serializers.Serializer):
     email = serializers.EmailField()
     code = serializers.RegexField(r'^\d{6}$', error_messages={'invalid': 'Enter the 6-digit code.'})
+
+    def validate_email(self, value):
+        return services.validate_strict_email(value)
 
 
 class ResetPasswordSerializer(VerifyCodeSerializer):
@@ -140,7 +215,31 @@ class ResetPasswordSerializer(VerifyCodeSerializer):
     def validate(self, attrs):
         if attrs.get('confirm_password') not in (None, attrs['new_password']):
             raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
+        services.validate_password_strength(attrs['new_password'], field='new_password')
         return attrs
+
+
+class PhoneOTPRequestSerializer(serializers.Serializer):
+    phone_number = serializers.CharField(max_length=25)
+    portal = serializers.ChoiceField(choices=User.Role.choices, required=False, allow_blank=True)
+
+    def validate_phone_number(self, value):
+        return services.validate_strict_egyptian_phone(value, required=True)
+
+
+class PhoneOTPVerifySerializer(serializers.Serializer):
+    phone_number = serializers.CharField(max_length=25)
+    code = serializers.CharField(max_length=12)
+    portal = serializers.ChoiceField(choices=User.Role.choices, required=False, allow_blank=True)
+
+    def validate_phone_number(self, value):
+        return services.validate_strict_egyptian_phone(value, required=True)
+
+    def validate_code(self, value):
+        cleaned = services.to_ascii_digits((value or '').strip())
+        if not re.fullmatch(r'[0-9]{6}', cleaned):
+            raise serializers.ValidationError('Enter the 6-digit OTP code.')
+        return cleaned
 
 
 # --------------------------------------------------------------------------
@@ -160,6 +259,17 @@ class PatientProfileSerializer(serializers.ModelSerializer):
         if value and value > timezone.localdate():
             raise serializers.ValidationError('Date of birth cannot be in the future.')
         return value
+
+    def validate_emergency_contact_phone(self, value):
+        if not value:
+            return ''
+        try:
+            return services.validate_strict_egyptian_phone(value, required=False)
+        except serializers.ValidationError as exc:
+            detail = exc.detail
+            if isinstance(detail, dict) and 'phone_number' in detail:
+                raise serializers.ValidationError(detail['phone_number'])
+            raise
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -211,10 +321,24 @@ class MeUpdateSerializer(serializers.Serializer):
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
     email = serializers.EmailField(required=False)
     current_password = serializers.CharField(required=False, write_only=True)
+    job_title = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    department = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    work_location = serializers.CharField(required=False, allow_blank=True, max_length=150)
     patient_profile = serializers.DictField(required=False)
 
+    def validate_full_name(self, value):
+        return services.validate_full_name(value)
+
+    def validate_email(self, value):
+        return services.validate_strict_email(value)
+
     def validate_national_id(self, value):
-        return validate_national_id_value(value)
+        user = self.context['request'].user
+        must_keep = user.role == User.Role.PATIENT and bool(user.national_id)
+        return validate_national_id_value(value, instance=user, required=must_keep)
+
+    def validate_phone_number(self, value):
+        return validate_phone_unique(value, self.context['request'].user)
 
     def validate(self, attrs):
         user = self.context['request'].user
@@ -228,8 +352,9 @@ class MeUpdateSerializer(serializers.Serializer):
         if profile is not None:
             if user.role != User.Role.PATIENT:
                 raise serializers.ValidationError({'patient_profile': 'Only patients have this profile.'})
+            patient_profile, _ = PatientProfile.objects.get_or_create(user=user)
             sub = PatientProfileSerializer(
-                user.patient_profile, data=profile, partial=True, context=self.context)
+                patient_profile, data=profile, partial=True, context=self.context)
             sub.is_valid(raise_exception=True)
             attrs['patient_profile'] = sub
         return attrs
@@ -246,6 +371,10 @@ class MeUpdateSerializer(serializers.Serializer):
             user.national_id = data['national_id']
         if 'email' in data:
             user.email = data['email'].lower()
+        if user.role != User.Role.PATIENT:
+            for field in ('job_title', 'department', 'work_location'):
+                if field in data:
+                    setattr(user, field, data[field])
         user.save()
         if 'patient_profile' in data:
             data['patient_profile'].save()
@@ -263,7 +392,8 @@ class UserListSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'display_id', 'full_name', 'username', 'email', 'phone_number',
-            'role', 'status', 'date_joined', 'last_login',
+            'national_id', 'role', 'status', 'job_title', 'department', 'work_location',
+            'date_joined', 'last_login',
         ]
 
 
@@ -289,11 +419,17 @@ class UserWriteSerializer(serializers.Serializer):
     patient_profile = serializers.DictField(required=False)
     doctor = serializers.DictField(required=False)
 
+    def validate_full_name(self, value):
+        return services.validate_full_name(value)
+
     def validate_national_id(self, value):
-        return validate_national_id_value(value)
+        return validate_national_id_value(value, instance=self.instance)
 
     def validate_email(self, value):
         return validate_email_unique(value, self.instance)
+
+    def validate_phone_number(self, value):
+        return validate_phone_unique(value, self.instance)
 
     def validate_password(self, value):
         return services.validate_password_strength(value)
@@ -377,6 +513,7 @@ class PatientListSerializer(serializers.ModelSerializer):
     patient_id = serializers.CharField(source='display_id', read_only=True)
     gender = serializers.CharField(source='patient_profile.gender', read_only=True)
     age = serializers.IntegerField(source='patient_profile.age', read_only=True)
+    governorate = serializers.CharField(source='patient_profile.governorate', read_only=True)
     total_visits = serializers.IntegerField(read_only=True)
     last_appointment = serializers.DateTimeField(read_only=True)
 
@@ -384,7 +521,7 @@ class PatientListSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'patient_id', 'full_name', 'email', 'phone_number', 'status',
-            'gender', 'age', 'total_visits', 'last_appointment', 'date_joined',
+            'gender', 'age', 'governorate', 'total_visits', 'last_appointment', 'date_joined',
         ]
 
 
@@ -397,15 +534,33 @@ class PatientWriteSerializer(serializers.Serializer):
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
     date_of_birth = serializers.DateField(required=False, allow_null=True)
     gender = serializers.ChoiceField(choices=GENDERS, required=False, allow_blank=True)
+    governorate = serializers.CharField(required=False, allow_blank=True, max_length=40)
     address = serializers.CharField(required=False, allow_blank=True)
     emergency_contact_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     emergency_contact_phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
 
-    PROFILE_FIELDS = ('date_of_birth', 'gender', 'address',
+    PROFILE_FIELDS = ('date_of_birth', 'gender', 'governorate', 'address',
                       'emergency_contact_name', 'emergency_contact_phone')
 
+    def validate_full_name(self, value):
+        return services.validate_full_name(value)
+
     def validate_national_id(self, value):
-        return validate_national_id_value(value)
+        return validate_national_id_value(value, instance=self.instance)
+
+    def validate_phone_number(self, value):
+        return validate_phone_unique(value, self.instance)
+
+    def validate_emergency_contact_phone(self, value):
+        if not value:
+            return ''
+        try:
+            return services.validate_strict_egyptian_phone(value, required=False)
+        except serializers.ValidationError as exc:
+            detail = exc.detail
+            if isinstance(detail, dict) and 'phone_number' in detail:
+                raise serializers.ValidationError(detail['phone_number'])
+            raise
 
     def validate_date_of_birth(self, value):
         if value and value > dt.date.today():

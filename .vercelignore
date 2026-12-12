@@ -1,0 +1,13 @@
+.venv/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.zip
+.env
+**/.env
+.idea/
+**/.idea/
+.git/
+docs/
+tests/
+*.bat
