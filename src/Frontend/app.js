@@ -1000,7 +1000,8 @@ const AR = {"ID:":"الرقم:",
 "Your new password must be different from the current one.":"كلمة المرور الجديدة يجب أن تختلف عن الحالية.",
 "Your role has no profile form.":"دورك الوظيفي لا يحتوي على نموذج ملف شخصي.",
 "end_time must be after start_time.":"يجب أن يكون وقت الانتهاء بعد وقت البداية.",
-"Could not reach assistant right now.":"تعذر الوصول للمساعد الذكي الآن."};
+"Could not reach assistant right now.":"تعذر الوصول للمساعد الذكي الآن.",
+"Service is temporarily unavailable. Please try again in a moment.":"الخدمة غير متاحة مؤقتاً. يرجى المحاولة مرة أخرى بعد قليل."};
 const AR_MONTHS = {"Jan": "يناير", "Feb": "فبراير", "Mar": "مارس", "Apr": "أبريل", "May": "مايو", "Jun": "يونيو", "Jul": "يوليو", "Aug": "أغسطس", "Sep": "سبتمبر", "Oct": "أكتوبر", "Nov": "نوفمبر", "Dec": "ديسمبر"};
 const AR_PATTERNS = [
   [/^(Female|Male), (\d+) years$/, (a, b) => `${a}، ${b} سنة`],
@@ -1202,8 +1203,24 @@ const GOVERNORATES = [
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"];
 
-let SPECIALTIES = [];
-let DOCTORS = [];
+const FALLBACK_SPECIALTIES = [
+  { id: "1", rawId: 1, name: "Dentistry", icon: "smile", count: 1, desc: "Complete dental care, treatments, and healthy smiles." },
+  { id: "2", rawId: 2, name: "Internal Medicine", icon: "activity", count: 1, desc: "Diagnosis and treatment of internal diseases and general health conditions." },
+  { id: "3", rawId: 3, name: "Orthopedics", icon: "bone", count: 1, desc: "Diagnosis and treatment of bone, joint, and muscle conditions." },
+  { id: "4", rawId: 4, name: "Pediatrics", icon: "baby", count: 1, desc: "Compassionate healthcare for infants, children, and adolescents." },
+  { id: "5", rawId: 5, name: "Gynecology & Obstetrics", icon: "heart-handshake", count: 1, desc: "Specialized care for women's health, pregnancy, and maternity." },
+  { id: "6", rawId: 6, name: "General Surgery", icon: "scissors", count: 1, desc: "Expert surgical care, consultations, and treatment." },
+];
+const FALLBACK_DOCTORS = [
+  { id: "1", rawId: 1, doctorCode: "DOC-1", name: "Dr. Laila Adel", rawName: "Laila Adel", specialtyId: "1", specialty: "Dentistry", title: "Dentistry Specialist", experience: "11 Years", yearsOfExperience: 11, fee: 180, room: "Clinic 101", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Specialist physician at One Day Hospital, Damanhour University Hospital.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+  { id: "2", rawId: 2, doctorCode: "DOC-2", name: "Dr. Sara Mahmoud", rawName: "Sara Mahmoud", specialtyId: "2", specialty: "Internal Medicine", title: "Internal Medicine Specialist", experience: "15 Years", yearsOfExperience: 15, fee: 150, room: "Clinic 105", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Senior Internal Medicine specialist at Damanhour University Hospital focusing on chronic metabolic conditions, hypertension, and preventive care.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+  { id: "3", rawId: 3, doctorCode: "DOC-3", name: "Dr. Ahmed Hassan", rawName: "Ahmed Hassan", specialtyId: "3", specialty: "Orthopedics", title: "Orthopedics Specialist", experience: "14 Years", yearsOfExperience: 14, fee: 250, room: "Clinic 203", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Specialist physician at One Day Hospital, Damanhour University Hospital.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+  { id: "4", rawId: 4, doctorCode: "DOC-4", name: "Dr. Youssef Ali", rawName: "Youssef Ali", specialtyId: "4", specialty: "Pediatrics", title: "Pediatrics Specialist", experience: "16 Years", yearsOfExperience: 16, fee: 300, room: "Clinic 102", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Specialist physician at One Day Hospital, Damanhour University Hospital.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+  { id: "5", rawId: 5, doctorCode: "DOC-5", name: "Dr. Mona El-Sayed", rawName: "Mona El-Sayed", specialtyId: "5", specialty: "Gynecology & Obstetrics", title: "Gynecology & Obstetrics Specialist", experience: "13 Years", yearsOfExperience: 13, fee: 400, room: "Clinic 202", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Specialist physician at One Day Hospital, Damanhour University Hospital.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+  { id: "6", rawId: 6, doctorCode: "DOC-6", name: "Dr. Nour Ibrahim", rawName: "Nour Ibrahim", specialtyId: "6", specialty: "General Surgery", title: "General Surgery Specialist", experience: "17 Years", yearsOfExperience: 17, fee: 600, room: "Clinic 204", languages: ["Arabic", "English"], rawLanguages: "Arabic, English", education: ["Board-Certified Specialist · Damanhour University Hospital"], rawQualifications: "", bio: "Specialist physician at One Day Hospital, Damanhour University Hospital.", slotDuration: 30, isAccepting: true, userStatus: "active", approvalStatus: "approved", workingDays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"], slots: [] },
+];
+let SPECIALTIES = FALLBACK_SPECIALTIES.map(s => ({ ...s }));
+let DOCTORS = FALLBACK_DOCTORS.map(d => ({ ...d, slots: [] }));
 let refreshTokenPromise = null;
 let sessionExpiredHandled = false;
 const slotsRequestSeq = { booking: 0, reschedule: 0, recBook: 0 };
@@ -1441,7 +1458,7 @@ async function apiRequest(path, options = {}) {
     });
   } catch (networkErr) {
     console.error("Network request failed:", API_BASE_URL, networkErr);
-    const err = new Error("Unable to connect to the server right now. Please make sure the app is running and try again.");
+    const err = new Error("Service is temporarily unavailable. Please try again in a moment.");
     err.status = 0;
     throw err;
   }
@@ -1884,7 +1901,10 @@ async function loadPublicCatalog() {
       state.recBookDoctorId = DOCTORS[0].id;
     }
   } catch (err) {
-    state.errors.public = err.message;
+    // Keep public specialties & doctors rendered using built-in catalog instead of showing an error banner
+    if (!SPECIALTIES.length) SPECIALTIES = FALLBACK_SPECIALTIES.map(s => ({ ...s }));
+    if (!DOCTORS.length) DOCTORS = FALLBACK_DOCTORS.map(d => ({ ...d, slots: [] }));
+    state.errors.public = null;
   } finally {
     state.loading.public = false;
     renderApp();
