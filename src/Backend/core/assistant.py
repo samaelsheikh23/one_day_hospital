@@ -371,8 +371,13 @@ def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
 
 def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg):
     provider = settings.ASSISTANT_PROVIDER
-    if provider not in ('ollama', 'openai', 'gemini'):
+    if provider not in ('ollama', 'openai', 'gemini', 'vercel'):
         return None
+    if provider == 'vercel':
+        # Never forward history, identifiers, credentials or account details to a hosted model.
+        history = []
+        if re.search(r'@|(?:\d[\s-]*){6}|(?:APT|REC|PAT|DOC)-|password|passcode|otp|كلمة (?:المرور|السر)|رقم قومي', text, re.I):
+            return None
     language = (
         'رد بالعربية المصرية بأسلوب بسيط ومهذب. اكتب الأسماء والتخصصات بالعربي والأرقام كما وردت في الدليل. '
         'اذكر العدد المطلوب من المواعيد المتاحة فقط. كلمة معادين أو موعدين تعني موعدَين فقط.'
@@ -404,14 +409,16 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
             'messages': [{'role': 'system', 'content': prompt}, *messages],
             'options': {'temperature': 0.2, 'num_ctx': 4096, 'num_predict': 400},
         }
-    elif provider == 'openai':
-        key = os.getenv('OPENAI_API_KEY', '').strip()
+    elif provider in ('openai', 'vercel'):
+        gateway = provider == 'vercel'
+        key = os.getenv('VERCEL_OIDC_TOKEN' if gateway else 'OPENAI_API_KEY', '').strip()
         if not key:
             return None
         headers['Authorization'] = 'Bearer ' + key
-        url = 'https://api.openai.com/v1/chat/completions'
+        url = ('https://ai-gateway.vercel.sh/v1/chat/completions' if gateway
+               else 'https://api.openai.com/v1/chat/completions')
         payload = {
-            'model': os.getenv('OPENAI_MODEL', 'gpt-4o-mini'),
+            'model': 'nvidia/nemotron-3.5-lightning-free' if gateway else os.getenv('OPENAI_MODEL', 'gpt-4o-mini'),
             'messages': [{'role': 'system', 'content': prompt}, *messages],
             'temperature': 0.2, 'max_tokens': 500,
         }
@@ -432,13 +439,13 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
         }
     try:
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
-        with urllib.request.urlopen(req, timeout=75 if provider == 'ollama' else 12) as response:
+        with urllib.request.urlopen(req, timeout=75 if provider == 'ollama' else 20) as response:
             data = json.load(response)
         if provider == 'ollama':
             reply = data['message']['content']
             if data.get('done_reason') == 'length':
                 return None
-        elif provider == 'openai':
+        elif provider in ('openai', 'vercel'):
             reply = data['choices'][0]['message']['content']
         else:
             reply = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
@@ -470,7 +477,7 @@ def _actions_for_text(text_l, doctors, specialties, ar, user):
     return actions
 
 
-def generate_assistant_reply(message, *, user=None, lang='en', history=None):
+def generate_assistant_reply(message, *, user=None, lang='en', history=None, allow_external=False):
     """Answer using the user’s language, the public catalog and scoped history."""
     text = (message or '').strip()
     ar = _is_arabic(text, lang)
@@ -492,7 +499,8 @@ def generate_assistant_reply(message, *, user=None, lang='en', history=None):
     private_query = any(k in text_l for k in (
         'my appointment', 'my booking', 'my upcoming',
     )) or bool(re.search(r'\b[ولب]?(?:مواعيدي|حجوزاتي|حجزي|موعدي|ميعادي|معادي)\b', text_l))
-    llm_reply = None if private_query else _try_llm_reply(
+    skip_model = private_query or (settings.ASSISTANT_PROVIDER == 'vercel' and not allow_external)
+    llm_reply = None if skip_model else _try_llm_reply(
         text, ar, history, specialties, doctors, target_date, sys_cfg)
     if llm_reply:
         result = {

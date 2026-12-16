@@ -1,6 +1,6 @@
 # One Day Hospital 🏥
 
-[Open the bilingual booking demo](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.onrender.com/api/health/)
+[Open the bilingual booking demo](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.vercel.app/api/health/)
 
 Use fictional details only. Appointments and cash receipts are simulated. If the free service is asleep, the first request can take about a minute. The site works independently of any local computer.
 
@@ -163,9 +163,10 @@ Visit [the local site](http://127.0.0.1:8000/). The optional development dataset
 
 ### Hosted demo
 
-- GitHub Actions publishes `src/Frontend` from `main` to GitHub Pages. `config.js` contains the public Render origin. Never add database credentials to the frontend.
-- Render runs Django from `src/Backend` on the free plan. `build.sh` installs dependencies, collects static assets and applies migrations. `seed_public_demo` initializes only an empty directory and creates no shared passwords. Redeployments preserve data.
-- Supabase hosts PostgreSQL. Django uses a dedicated login with a private `hospital` schema and `hospital, extensions` search path. The `btree_gist` extension is in `extensions`. Keep the schema outside the Data API and deny public access. Use the TLS session pooler URL as `DATABASE_URL` in Render. Keep `DJANGO_SECRET_KEY` in Render as well.
+- GitHub Actions publishes `src/Frontend` from `main` to GitHub Pages. `config.js` contains the public Vercel origin. Never add database credentials to the frontend.
+- The Django API runs on Vercel Hobby with the Django framework preset and `src/Backend` as the project root. Deploy from the repository root with `vercel deploy --prod --project one-day-hospital-sama23`. The backend deployment is independent of the Pages workflow.
+- Apply `python manage.py migrate` with the intended database environment before releasing schema changes. On an empty demonstration database only, `python manage.py seed_public_demo` initializes the directory with sign-in disabled until passwords are set. Redeployments preserve data.
+- Supabase hosts PostgreSQL. Django uses a dedicated login with a private `hospital` schema and `hospital, extensions` search path. The `btree_gist` extension is in `extensions`. Keep the schema outside the Data API and deny public access. Use the TLS session pooler URL as `DATABASE_URL` in Vercel. Keep `DJANGO_SECRET_KEY` in Vercel as well. Set `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=one-day-hospital-sama23.vercel.app` and `CORS_ALLOWED_ORIGINS=https://samaelsheikh23.github.io`.
 - For this demo, the database requires an empty `plain_password` column. New passwords are hashed by Django. Use email and password to sign in. External email, SMS and social sign-in require separate configuration.
 - The hosted assistant uses the directory and appointment data. For local generative replies, install Ollama and run `ollama pull qwen3:4b-instruct`. Set `ASSISTANT_PROVIDER=ollama` in the local `.env`.
 

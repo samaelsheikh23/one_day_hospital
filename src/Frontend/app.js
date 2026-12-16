@@ -2547,6 +2547,7 @@ const state = {
   pendingBooking: null,
   chatbotOpen: false,
   chatbotExpanded: false,
+  chatbotUseAI: false,
   chatbotLoading: false,
   theme: "light",
   chatbotSessionId: (() => { try { return localStorage.getItem("odh_chat_sid") || ""; } catch (e) { return ""; } })(),
@@ -9021,6 +9022,7 @@ document.getElementById("replay-splash-btn").addEventListener("click", () => {
 // =========================================================================
 function resetChatSession() {
   state.chatbotOpen = false;
+  state.chatbotUseAI = false;
   state.chatbotSessionId = "";
   state.chatbotMessages = [];
   state.chatbotSuggestions = defaultChatSuggestions();
@@ -9099,6 +9101,7 @@ async function sendChatbotMessage(rawText) {
       optionalAuth: true,
       body: {
         message: msg,
+        use_ai: state.chatbotUseAI,
         session_id: state.chatbotSessionId || undefined,
         lang: state.lang,
       },
@@ -9134,6 +9137,7 @@ async function clearChatbotHistory() {
   const input = document.getElementById("chatbot-input");
   if (input) input.value = "";
   const sid = state.chatbotSessionId;
+  state.chatbotUseAI = false;
   state.chatbotSessionId = "";
   try { localStorage.removeItem("odh_chat_sid"); } catch (e) {}
   state.chatbotMessages = [];
@@ -9309,6 +9313,11 @@ function renderChatbot() {
         `).join("")}
       </div>
 
+      ${state.publicSettings?.assistant_opt_in ? `
+        <label class="flex items-start gap-2 px-3 pb-2 bg-white text-[11px] text-slate-600 leading-4 cursor-pointer shrink-0">
+          <input type="checkbox" id="chatbot-use-ai" class="mt-0.5 shrink-0 accent-[#1D63B8]" ${state.chatbotUseAI ? "checked" : ""}>
+          <span>${ar ? "استخدام الذكاء الاصطناعي للأسئلة العامة. قد يحتفظ المزوّد بالرسائل، تجنّب مشاركة أي بيانات شخصية أو طبية." : "Use AI for general questions. The provider may retain messages. Leave out personal and medical details."}</span>
+        </label>` : ""}
       <form id="chatbot-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
         <input id="chatbot-input" type="text" dir="auto" value="${escapeHtml(draft)}" maxlength="1000" required
           placeholder="${ar ? "اسأل بالعربي أو بالإنجليزي..." : "Message hospital AI in English or Arabic..."}"
@@ -9335,6 +9344,9 @@ function renderChatbot() {
     renderChatbot();
   });
   document.getElementById("chatbot-clear-btn")?.addEventListener("click", clearChatbotHistory);
+  document.getElementById("chatbot-use-ai")?.addEventListener("change", event => {
+    state.chatbotUseAI = event.target.checked;
+  });
   document.getElementById("chatbot-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const inp = document.getElementById("chatbot-input");

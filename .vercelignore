@@ -1,0 +1,17 @@
+**/.env
+**/.env.*
+**/.venv/
+**/.idea/
+**/venv/
+**/__pycache__/
+**/*.pyc
+**/*.log
+**/*.sql
+**/*.dump
+**/*.bak
+**/*.zip
+**/staticfiles/
+**/dockerignore
+docs/
+src/Backend/docs/
+src/Frontend/

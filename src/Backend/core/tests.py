@@ -161,6 +161,28 @@ class AssistantChatTests(BaseAPITestCase):
         self.assertEqual(doctor['full_name'], 'Ahmed Hassan')
         self.assertEqual(doctor['full_name_ar'], 'أحمد حسن')
 
+    @override_settings(ASSISTANT_PROVIDER='vercel')
+    @patch.dict('os.environ', {'VERCEL_OIDC_TOKEN': 'test-token'})
+    @patch('core.assistant.urllib.request.urlopen')
+    def test_cloud_model_only_receives_opted_in_public_questions(self, request):
+        request.return_value.__enter__.return_value.read.return_value = json.dumps({
+            'choices': [{'message': {'content': 'Dr. Ahmed Hassan is available.'}}],
+        }).encode()
+        client = self.as_user(self.patient_user)
+        chat = '/api/assistant/chat/'
+        sid = client.post(chat, {'message': 'Earlier question'}, format='json').data['session_id']
+        for message in ['My appointments', 'My email is foo@example.org', 'Call 01200000000']:
+            client.post(chat, {'message': message, 'session_id': sid, 'use_ai': True}, format='json')
+        request.assert_not_called()
+        result = client.post(chat, {'message': 'Which doctors are available?', 'session_id': sid,
+                                    'use_ai': True}, format='json').data
+        self.assertEqual(result['source'], 'vercel')
+        payload = json.loads(request.call_args.args[0].data)
+        self.assertTrue(payload['model'].endswith('-free'))
+        self.assertEqual(len(payload['messages']), 2)
+        self.assertNotIn('Earlier question', str(payload))
+        self.assertNotIn(self.patient_user.email, str(payload))
+
     @override_settings(ASSISTANT_PROVIDER='ollama', OLLAMA_MODEL='test-model',
                        OLLAMA_BASE_URL='http://127.0.0.1:11434')
     @patch('core.assistant.urllib.request.urlopen')

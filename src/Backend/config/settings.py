@@ -3,7 +3,7 @@ Django settings for the clinic booking project.
 
 Every value that differs between machines can be overridden with an
 environment variable. Secrets (SECRET_KEY, DB password, e-mail password) have
-NO production defaults: set them in the environment (Render dashboard, .env).
+NO production defaults: set them in the environment (hosting dashboard, .env).
 """
 
 import os
@@ -59,7 +59,7 @@ STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)
 # DJANGO_DEBUG=False.
 DEBUG = env_bool('DJANGO_DEBUG', not os.getenv('DATABASE_URL'))
 LOCAL_DEMO_PASSWORDS = (
-    DEBUG and not os.getenv('DATABASE_URL') and not os.getenv('RENDER')
+    DEBUG and not os.getenv('DATABASE_URL') and not os.getenv('VERCEL')
     and env_bool('LOCAL_DEMO_PASSWORDS', TESTING)
 )
 
@@ -76,21 +76,18 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 if DEBUG and not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['*']
-# Render sets this automatically for web services.
-_render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-if _render_host and _render_host not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(_render_host)
-
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
-if _render_host:
-    _render_origin = f'https://{_render_host}'
-    if _render_origin not in CSRF_TRUSTED_ORIGINS:
-        CSRF_TRUSTED_ORIGINS.append(_render_origin)
+for variable in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    deployment_host = os.environ.get(variable)
+    if deployment_host:
+        if deployment_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(deployment_host)
+        CSRF_TRUSTED_ORIGINS.append(f'https://{deployment_host}')
 
 SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 
 if not DEBUG:
-    # Behind Render's / any reverse proxy's TLS termination.
+    # HTTPS terminates at the hosting provider.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
     SECURE_REDIRECT_EXEMPT = [r'^api/health/$']
@@ -162,12 +159,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # PostgreSQL is required: the double-booking guard is an exclusion constraint
 # (btree_gist), which SQLite cannot enforce.
 #
-# Production: set DATABASE_URL (Render / Railway / Neon provide it).
+# Production: set DATABASE_URL to the TLS session pooler URL.
 # Local development: set DB_NAME / DB_USER / DB_PASSWORD / DB_HOST / DB_PORT.
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.config(
-            conn_max_age=60,
+            conn_max_age=0 if os.getenv('VERCEL') else 60,
             conn_health_checks=True,
         )
     }
@@ -206,7 +203,7 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 # Static files (served by WhiteNoise in production)
 # ---------------------------------------------------------------------------
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STORAGES = {
