@@ -1,208 +1,124 @@
-# One Day Hospital 🏥
+# One Day Hospital
 
-[Open the bilingual booking site](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.vercel.app/api/health/)
+**[Open the website](https://samaelsheikh23.github.io/one_day_hospital/)** · [Figma design](https://www.figma.com/design/t7gxkRsnuK0ZUpGJP5uiXk/SWE_Project?node-id=30-5234&t=Dm5CWPaiUFxR4TWq-1) · [API health](https://one-day-hospital-sama23.vercel.app/api/health/) · [Run locally](#run-locally) · [Project team](TEAM.md)
 
-The published database uses replacement identities. The site records bookings and cash receipts without processing real payments. If the free service is asleep, the first request can take about a minute. The site works independently of any local computer.
+One Day Hospital is a bilingual appointment system for in-person visits at Damanhour University Hospital. Patients can compare doctors, fees and available times. Reception staff manage bookings and receipts, and doctors record the outcome of each visit.
 
-## 1. Project Overview
+<p dir="rtl" lang="ar">يتيح موقع مستشفى اليوم الواحد للمرضى البحث عن طبيب ومعرفة سعر الكشف واختيار موعد في العيادة. يمكن للمريض تعديل الحجز ومتابعة الزيارات السابقة بالعربية أو الإنجليزية.</p>
 
-**One Day Hospital** is a hospital appointment booking system designed to simplify medical appointment booking and help hospital staff manage appointments efficiently.
+| English · Doctor directory | العربية · اختيار موعد |
+| :---: | :---: |
+| [![English doctor directory with specialty filters and consultation fees](docs/screenshots/doctors-en.png)](docs/screenshots/doctors-en.png) | [![Arabic doctor profile with the consultation fee, clinic hours and available times in dark mode](docs/screenshots/booking-ar.png)](docs/screenshots/booking-ar.png) |
 
-The system allows patients to browse medical specialties, explore doctors and their available appointment slots, book appointments, and manage their bookings before confirmation. Doctors manage their availability and view their assigned appointments, while receptionists manage appointments, record offline payments, and confirm bookings. Administrators manage users, roles, specialties, appointments, and system settings.
+## Book a visit
 
-### 1.1 Project Goals
+1. Open **Doctors** and search by name or specialty. Select **View Details** to see the doctor's qualifications, clinic, fee and availability.
+2. Choose a date, time and visit type. Select **New Consultation**, **Follow-up Consultation** or **Walk-in Urgent**, then **Book Appointment**.
+3. Sign in or register as a patient. The site keeps your selection while you sign in. Review the details and select **Confirm Booking** to reserve the slot.
+4. Save the booking reference. Open **My Appointments** to review, reschedule or cancel an upcoming visit.
 
-- Simplify medical appointment booking.
-- Help patients find doctors based on specialty and availability.
-- Prevent multiple patients from booking the same doctor at the same time.
-- Allow patients to cancel or reschedule pending appointments.
-- Help receptionists manage appointments for all doctors.
-- Support offline payment recording and appointment confirmation.
-- Allow doctors to manage their availability and view their own appointments.
-- Provide administrators with full system management capabilities.
-- Protect user and patient information through role-based access control.
+The clinic operates Saturday through Thursday, **9 AM to 10 PM, Cairo time**. Each doctor has an individual schedule. All consultations and payments take place at the clinic.
 
-### 1.2 System Users
+## Who can do what?
 
-#### 1. Patient
+| Portal | Main tasks |
+| --- | --- |
+| Patient | Manage a profile and photo, book visits, read notifications and review completed visit records. |
+| Doctor | Set availability, view assigned appointments, complete visits and enter diagnoses, prescriptions and notes. |
+| Receptionist | Book walk-ins, manage the appointment queue, collect cash and review receipts. |
+| Administrator | Manage accounts, doctors, specialties and clinic settings. Review appointments, payments and reports. |
 
-- Register, log in, and manage their account.
-- Complete and update their profile.
-- Browse medical specialties and doctors.
-- View available appointment slots.
-- Book appointments with a selected doctor or based on suitable available times.
-- View their appointments and track their statuses.
-- Reschedule or cancel pending appointments.
-- Receive notifications about appointment bookings, confirmations, cancellations, and rescheduling.
+Public registration creates a patient account. Staff sign in through **Staff Portal** in the footer using an account created by an administrator. The API enforces access by role and appointment ownership.
 
-#### 2. Doctor
+### Appointment and payment status
 
-- Register, log in, and manage their account without requiring prior Admin approval.
-- Complete and update their professional profile.
-- Manage available appointment slots.
-- View appointments assigned to them only.
-- View relevant patient information and appointment schedules.
-- Update appointment status to Completed after examination.
+| Event | Result |
+| --- | --- |
+| A patient or receptionist books a free slot | The visit is `Pending`. The slot is reserved. |
+| Reception selects **Collect Cash** and then **Confirm Payment** | The visit becomes `Confirmed`. The system records the payment and issues a receipt. |
+| A patient or receptionist reschedules | The time changes. The booking reference and current payment status stay the same. |
+| An upcoming visit is cancelled | The status becomes `Cancelled` and the slot reopens. Only receptionists and administrators can record a refund. |
+| The doctor or authorized staff completes the visit | The confirmed visit becomes `Completed`. |
 
-#### 3. Receptionist
+**Upcoming** groups pending and confirmed visits. PostgreSQL blocks overlapping active appointments for the same doctor, even when two people request the same slot at once.
 
-- Register or log in and manage their account.
-- View appointments for all doctors.
-- Search and filter appointments by doctor, date, or status.
-- Create appointments for patients, including walk-in patients.
-- Record offline payments.
-- Confirm appointments after verifying payment.
-- Update appointment statuses according to their permissions.
-- Assist with appointment management and notify patients of relevant changes.
+## Architecture
 
-#### 4. Admin
+| Component | Implementation | Hosting |
+| --- | --- | --- |
+| [Web interface](src/Frontend) | HTML, JavaScript, Tailwind CSS and Lucide icons. English and right-to-left Arabic with light and dark themes. | GitHub Pages |
+| [REST API](src/Backend) | Django, Django REST Framework and JWT authentication | Vercel |
+| [Scheduling and storage](src/Backend/appointments/models.py) | PostgreSQL with a `btree_gist` exclusion constraint for appointment conflicts | Supabase |
+| [Optional assistant](src/Assistant) | Django answers clinic questions from the directory and schedules. Users can opt in to Llama 3.3 for general questions. | Cloudflare Workers AI |
 
-- Log in to the administrative dashboard.
-- Create, view, update, and deactivate user accounts.
-- Manage user roles and permissions.
-- Manage doctors and medical specialties.
-- View and manage all appointments.
-- Manage system settings.
-- View reports and statistics.
-- Supervise the system and enforce access control policies.
+The published course dataset uses replacement identities. Sign in to those accounts with their assigned passwords. Google sign-in is available for personal accounts. To receive a one-time code, use an email address or phone number linked to your account.
 
-### 1.3 Main Appointment Workflow
+## Run locally
 
-1. The patient logs in or registers a new account.
-2. The patient completes or updates their profile if necessary.
-3. The patient selects a medical specialty.
-4. The system displays doctors in the selected specialty.
-5. The patient chooses a specific doctor or searches for doctors based on suitable available times.
-6. The patient selects an available appointment slot.
-7. The system checks availability and prevents conflicting bookings.
-8. The appointment is created with the status `Pending`.
-9. The patient can reschedule or cancel the appointment while it remains Pending.
-10. The patient visits the clinic and pays offline.
-11. The receptionist records the payment and confirms the appointment.
-12. The patient receives a notification about the appointment confirmation.
-13. After the examination, the receptionist updates the appointment status to `Completed`.
+Use **Python 3.14** and **PostgreSQL**. The following commands use Windows PowerShell. Django serves both the website and the API during local development.
 
-Receptionists can also create appointments for patients. Doctors manage their own available slots, and administrators supervise the overall system.
-
-### 1.4 Appointment Statuses
-
-| Status | Meaning |
-|---|---|
-| `Pending` | The appointment has been booked but has not yet been confirmed by the receptionist. |
-| `Confirmed` | The receptionist has verified and recorded the offline payment and confirmed the appointment. |
-| `Cancelled` | The appointment has been cancelled before confirmation. |
-| `Completed` | The examination has finished and the appointment is marked as completed. |
-
-**Note:** Appointment status and appointment timing are different. For example, a Confirmed appointment may still be scheduled for a future date.
-
-### 1.5 Main Business Rules
-
-- Every user must have a role that determines their permissions.
-- A doctor cannot have two appointments booked for the same time slot.
-- The system must verify slot availability before creating or rescheduling an appointment.
-- A patient can manage or cancel an appointment only while its status is Pending.
-- A receptionist confirms an appointment only after verifying and recording the offline payment.
-- A receptionist is responsible for updating the appointment status to Completed after the examination.
-- Doctors can access only their own appointments and the relevant information of their patients.
-- Patients can view and manage only their own appointments.
-- Receptionists can access and manage appointments for all doctors.
-- Doctors can manage their available appointment slots.
-- Admins have full administrative permissions over users, roles, specialties, appointments, settings, and reports.
-- The system sends notifications for relevant booking, cancellation, rescheduling, and confirmation events.
-- Access permissions must be enforced by the backend, not only by hiding interface elements.
-- Online payment is not included in the initial version.
-
-### 1.6 MVP Scope
-
-The Minimum Viable Product (MVP) includes:
-
-- User registration, login, and logout.
-- Role-based access control for Patient, Doctor, Receptionist, and Admin.
-- Profile management and password changes.
-- Browsing medical specialties and doctors.
-- Doctor availability management.
-- Appointment booking, viewing, cancellation, and rescheduling.
-- Prevention of conflicting appointment bookings.
-- Receptionist appointment management and offline payment recording.
-- Appointment confirmation and status management.
-- Notifications for relevant appointment events.
-- Admin management of users, roles, specialties, appointments, settings, and reports.
-
-Features such as online payment, SMS or WhatsApp reminders, waiting lists, ratings and reviews, and prescriptions are outside the initial MVP scope.
-
----
-## 🎨 UI/UX Design
-
-The complete UI/UX design of One Day Hospital is available on Figma.
-
-[**View One Day Hospital UI/UX Design**]([https://www.figma.com/design/t7gxkRsnuK0ZUpGJP5uiXk/SWE_Project?node-id=30-5234&t=Dm5CWPaiUFxR4TWq-1])
-
-## Running the application
-
-The frontend uses HTML, JavaScript and CSS. Django REST Framework provides the API. PostgreSQL enforces the appointment overlap constraint with `btree_gist`.
-
-### Local development
-
-1. Install Python 3.14 and PostgreSQL. Create a database named `clinic_booking_db` and allow your development user to install `btree_gist`.
-2. Open PowerShell in the repository root and run the commands below. Set the local database credentials in `.env` before migrating.
+### 1. Install the dependencies
 
 ```powershell
-cd src/Backend
+git clone https://github.com/samaelsheikh23/one_day_hospital.git
+Set-Location one_day_hospital\src\Backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+
+### 2. Configure PostgreSQL
+
+Create an empty local database named `clinic_booking_db` in pgAdmin or with `createdb`. Use a local database role that can install the `btree_gist` extension during migrations.
+
+Edit `src/Backend/.env` using the [configuration template](src/Backend/.env.example). Set `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` and `DB_PORT` for your local database. If the shell already defines `DATABASE_URL`, Django uses that connection and skips the local file.
+
+### 3. Start the site
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_demo
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Visit [the local site](http://127.0.0.1:8000/). The optional development dataset uses shared test passwords. Never run `seed_demo` against a hosted database. To run tests, use `.\.venv\Scripts\python.exe manage.py test` with a local PostgreSQL user that can create test databases.
+Open [the local website](http://127.0.0.1:8000/). The [health endpoint](http://127.0.0.1:8000/api/health/) should return `{"status": "ok"}`. A new database starts without doctors. Expand the instructions below to add local accounts.
 
-### Hosted site
+<details>
+<summary>Optional local accounts and automated tests</summary>
 
-- GitHub Actions publishes `src/Frontend` from `main` to GitHub Pages. `config.js` contains the public Vercel origin. Never add database credentials to the frontend.
-- The Django API runs on Vercel Hobby with the Django framework preset and `src/Backend` as the project root. Deploy from the repository root with `vercel deploy --prod --project one-day-hospital-sama23`. The backend deployment is independent of the Pages workflow.
-- Apply `python manage.py migrate` with the intended database environment before releasing schema changes. Redeployments preserve the records in Supabase. The hosted database does not need a seed command.
-- Supabase hosts PostgreSQL. Django uses a dedicated login with a private `hospital` schema and `hospital, extensions` search path. The `btree_gist` extension is in `extensions`. Keep the schema outside the Data API and deny public access. Use the TLS session pooler URL as `DATABASE_URL` in Vercel. Keep `DJANGO_SECRET_KEY` in Vercel as well. Set `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=one-day-hospital-sama23.vercel.app` and `CORS_ALLOWED_ORIGINS=https://samaelsheikh23.github.io`.
-- The database requires an empty `plain_password` column. Django hashes all passwords. Use the assigned passwords for accounts with replacement identities. Google and one-time codes require real, linked contact details.
-- Set the public web OAuth client ID as `GOOGLE_CLIENT_ID` in Vercel. The Google client must allow the JavaScript origin `https://samaelsheikh23.github.io`. For SMTP codes use `OTP_SMTP_ENABLED=True`, the SMTP connection settings and a Gmail app password. Other mail remains disabled on the hosted site. Configure httpSMS credentials in Vercel and keep its Android gateway connected. SMS uses the configured mobile plan.
-- For general questions, users can opt in to Llama 3.3 on Cloudflare Workers AI. The Worker in `src/Assistant` requires a shared secret stored outside Git. Use `wrangler deploy` from that directory for Worker changes. The app falls back to directory and appointment data if generation is unavailable. For local generative replies, install Ollama and run `ollama pull qwen3:4b-instruct`. Set `ASSISTANT_PROVIDER=ollama` in the local `.env`.
+For an empty development database, run the following command after migrations to populate the directory and create accounts for each role. It prints shared development credentials. Use it only with a disposable local database and `DJANGO_DEBUG=True`.
 
-See [API documentation](src/Backend/docs/API.md), [project requirements](docs/requirements.md) and [diagrams](docs/diagrams).
+```powershell
+.\.venv\Scripts\python.exe manage.py seed_demo
+```
 
----
+Run the Django checks and test suite from `src/Backend`. The PostgreSQL user needs permission to create the separate test database.
 
-## 🔮 Future Improvements
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test
+```
 
-- Online payment integration.
-- SMS and WhatsApp appointment reminders.
-- Waiting list management.
-- Patient ratings and reviews.
-- Electronic prescriptions.
-- Enhanced reporting and analytics.
-- Additional hospital management features.
+</details>
 
----
+<details>
+<summary>Optional integrations and deployment</summary>
 
-## 👥 Project Team
+| Feature | Configuration |
+| --- | --- |
+| Google sign-in | Set `GOOGLE_CLIENT_ID` and allow the frontend origin in the OAuth client. |
+| Email codes | Set `OTP_SMTP_ENABLED=True` and supply the SMTP settings on the server. |
+| SMS codes | Configure `HTTPSMS_API_KEY` and `HTTPSMS_FROM_NUMBER`. The Android gateway must stay connected. Carrier charges may apply. |
+| Assistant | Set `ASSISTANT_PROVIDER=rules` for local clinic answers, `ollama` for a local model or `cloudflare` for the hosted worker. The worker and Django share `ASSISTANT_TOKEN`. Set `ASSISTANT_WORKER_URL` in Django. |
 
-Want to know more about the project members and their roles?
+The [Pages workflow](.github/workflows/pages.yml) publishes `src/Frontend` from `main`. [config.js](src/Frontend/config.js) points to the public API. Deploy Django separately on Vercel with `src/Backend` as the project root.
 
-Check out [TEAM.md](./TEAM.md) to see the team members and their responsibilities.
+Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and the TLS database connection in `DATABASE_URL` on the server. Apply migrations when the schema changes. Keep environment files, credentials and database exports out of Git.
 
----
+</details>
 
-## 📄 License
+## Project documentation
 
-To be determined.
+- **Software Engineering course** · [Team and responsibilities](TEAM.md) · [Project requirements](docs/requirements.md)
+- **Design and implementation** · [Architecture decision](docs/adr/ADR-001-layered-architecture.md) · [UML diagrams](docs/diagrams) · [API reference](src/Backend/docs/API.md)
 
----
-
-**Project Name:** One Day Hospital  
-**Project Type:** Hospital Appointment Booking System  
-**Project Status:** In Development  
-**Course:** Software Engineering  
-**Version:** 1.0 (MVP Planning)
+Potential future work includes appointment reminders, waiting lists and online payments.
