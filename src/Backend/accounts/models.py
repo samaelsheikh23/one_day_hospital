@@ -22,7 +22,7 @@ class User(AbstractUser):
         INACTIVE = 'inactive', 'Inactive'      # sign-in blocked
         SUSPENDED = 'suspended', 'Suspended'   # access temporarily restricted
 
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, null=True, blank=True)
 
     phone_number = models.CharField(max_length=20, blank=True, null=True)
 

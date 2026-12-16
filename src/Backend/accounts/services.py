@@ -150,9 +150,13 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
     reset code (that is the "secure invitation" the UI describes).
     """
     first, last = split_full_name(full_name)
+    if not email and (role != User.Role.PATIENT or not (phone_number or extra.get('national_id'))):
+        raise ValidationError({'email': 'Enter an email, national ID or phone number.'})
+    # Never expose a phone number or national ID as a username.
+    base = email.split('@')[0] if email else 'patient_' + secrets.token_hex(12)
     user = User(
-        username=username or unique_username(email.split('@')[0]),
-        email=email.lower(),
+        username=username or unique_username(base),
+        email=email.lower() if email else None,
         first_name=first,
         last_name=last,
         phone_number=phone_number or None,
@@ -175,7 +179,7 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
         create_default_schedule(doctor)
 
     user._invite_email_sent = True
-    if invite and not password:
+    if invite and user.email and not password:
         try:
             send_reset_code(user, invitation=True)
         except Exception as exc:
@@ -281,6 +285,8 @@ def _issue_code(model, user, **fields):
 
 
 def send_reset_code(user, *, invitation=False):
+    if not user.email:
+        raise ValidationError({'email': 'Add an email address to this account first.'})
     record, code = _issue_code(PasswordResetCode, user)
     ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if invitation:

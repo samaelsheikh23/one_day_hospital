@@ -56,9 +56,9 @@ before sending any chat content to an external service.
 ## Auth (`/api/accounts/`)
 | Method & path | Who | Notes |
 |---|---|---|
-| POST `login/` (also `/api/token/`) | public | `{email, password, portal?}` -> `{access, refresh, user}`. `portal` = expected role (patient/doctor/receptionist/admin); mismatch looks like a wrong password. Inactive/suspended/deleted accounts are refused. |
+| POST `login/` (also `/api/token/`) | public | Send `password` and one of `email`, `national_id` or `phone_number`. Numeric identifiers are for patients. Optional `portal` must match the account role. Returns `{access, refresh, user}`. |
 | POST `/api/token/refresh/` | public | `{refresh}` |
-| POST `register/` | public | patient self-signup `{email, password, full_name, phone_number, national_id?}` with any valid email domain |
+| POST `register/` | public | Send `full_name`, `password` and at least one of `email`, `national_id` (14 digits) or `phone_number` (11 Egyptian mobile digits). Each supplied identifier must be unique. Omitted email is stored as NULL. |
 | GET/PATCH `me/` | any | profile + role profile. PATCH: `full_name, phone_number, national_id, profile_photo, preferences, patient_profile{...}, doctor_profile{...}`; changing `email` needs `current_password` |
 | POST `change-password/` | any | `{current_password, new_password, confirm_password}` |
 | POST `password-reset/request/` -> `verify/` -> `confirm/` | public | email a 6-digit code (10 min, 5 attempts); `{email}`, `{email, code}`, `{email, code, new_password}`. Always answers 200 on request. |

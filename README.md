@@ -28,7 +28,9 @@ The clinic operates Saturday through Thursday, **9 AM to 10 PM, Cairo time**. Ea
 | Receptionist | Book walk-ins, manage the appointment queue, collect cash and review receipts. |
 | Administrator | Manage accounts, doctors, specialties and clinic settings. Review appointments, payments and reports. |
 
-Public registration creates a patient account. Staff sign in through **Staff Portal** in the footer using an account created by an administrator. The API enforces access by role and appointment ownership.
+Patients can register with an email address, a 14-digit Egyptian national ID or an Egyptian mobile number. Enter the same identifier and password to sign in. You can add an email later in **Edit Profile** for password recovery.
+
+Staff sign in through **Staff Portal** in the footer using an account created by an administrator. The API enforces access by role and appointment ownership.
 
 ### Appointment and payment status
 

@@ -150,6 +150,10 @@ html.dark .text-slate-600,
 html.dark .text-slate-500 {
   color: #94A3B8 !important;
 }
+html.dark #register-form input[name="register-method"]:checked + span {
+  background: #1D63B8;
+  color: white !important;
+}
 html.dark .text-slate-400 {
   color: #64748B !important;
 }

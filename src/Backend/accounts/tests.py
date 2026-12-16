@@ -739,6 +739,70 @@ class PhoneOTPLoginTests(BaseAPITestCase):
         self.assertEqual(ok_confirm.status_code, 200, ok_confirm.data)
 
 
+class PatientIdentifiersTests(BaseAPITestCase):
+    def setUp(self):
+        super().setUp()
+        self.client = APIClient()
+        self.fields = {'full_name': 'Mariam Amin', 'password': 'SecurePass1!'}
+        self.enterContext(self.settings(STRICT_AUTH_CONSTRAINTS=True, LOCAL_DEMO_PASSWORDS=False))
+
+    def register(self, **identifier):
+        return self.client.post('/api/accounts/register/', {**self.fields, **identifier}, format='json')
+
+    def login(self, **identifier):
+        return self.client.post('/api/accounts/login/', {
+            'password': self.fields['password'], 'portal': 'patient', **identifier,
+        }, format='json')
+
+    def test_independent_registration_and_password_login(self):
+        from accounts.models import User
+        for field, raw, value in [
+            ('email', 'Patient@Example.org', 'patient@example.org'),
+            ('national_id', '٢٩٨٠١٠١١٢٣٤٥٦٧', '29801011234567'),
+            ('phone_number', '٠١١٩٨٧٦٥٤٣٢', '01198765432'),
+        ]:
+            with self.subTest(field=field):
+                response = self.register(**{field: raw})
+                self.assertEqual(response.status_code, 201, response.data)
+                user = User.objects.get(pk=response.data['id'])
+                self.assertEqual(getattr(user, field), value)
+                self.assertEqual(user.role, 'patient')
+                self.assertTrue(user.check_password(self.fields['password']))
+                self.assertFalse(user.plain_password)
+                if field != 'email':
+                    self.assertIsNone(user.email)
+                    self.assertNotIn(value, user.username)
+                self.assertEqual(self.register(**{field: value}).status_code, 400)
+                logged_in = self.login(**{field: raw})
+                self.assertEqual(logged_in.status_code, 200, logged_in.data)
+                self.assertEqual(logged_in.data['user']['id'], user.pk)
+                self.assertEqual(self.login(**{field: value}, portal='admin').status_code, 401)
+                self.assertEqual(self.login(**{field: value}, password='wrong').status_code, 401)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_missing_invalid_and_ambiguous_identifiers(self):
+        for payload in ({}, {'email': '', 'phone_number': ''}, {'national_id': '123'},
+                        {'phone_number': '01312345678'}, {'national_id': '0000000000000a'}):
+            self.assertEqual(self.register(**payload).status_code, 400)
+        self.assertEqual(self.login(national_id='123').status_code, 400)
+        self.assertEqual(self.login(email='a@example.org', phone_number='01090807060').status_code, 400)
+
+    def test_no_last_identifier_removal_and_later_email_link(self):
+        from accounts.models import User
+        phone = '01212345677'
+        account = self.register(phone_number=phone, email='')
+        self.assertEqual(account.status_code, 201, account.data)
+        patient = User.objects.get(pk=account.data['id'])
+        client = self.as_user(patient)
+        self.assertEqual(client.patch('/api/accounts/me/', {'phone_number': ''}, format='json').status_code, 400)
+        data = {'email': 'new@example.org'}
+        self.assertEqual(client.patch('/api/accounts/me/', data, format='json').status_code, 400)
+        data['current_password'] = self.fields['password']
+        self.assertEqual(client.patch('/api/accounts/me/', data, format='json').status_code, 200)
+        self.assertEqual(self.login(email=data['email']).data['user']['id'], patient.pk)
+        self.assertEqual(self.login(phone_number=phone).data['user']['id'], patient.pk)
+
+
 class StrictConstraintsTests(BaseAPITestCase):
 
     def test_strict_email_phone_password_and_national_id_constraints(self):
@@ -756,7 +820,7 @@ class StrictConstraintsTests(BaseAPITestCase):
                 }, format='json')
                 self.assertEqual(r.status_code, 400, f'Expected 400 for {bad_email}')
 
-            for bad_phone in ('01312345678', '0101234567', '010123456789', '+201099887766', 'Ahmed2006', ''):
+            for bad_phone in ('01312345678', '0101234567', '010123456789', '+201099887766', 'Ahmed2006'):
                 r = c.post('/api/accounts/register/', {
                     'email': 'validuser@gmail.com',
                     'password': 'Strong1pass\\',

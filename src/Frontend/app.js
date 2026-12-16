@@ -2,6 +2,16 @@
 // INTERNATIONALIZATION (i18n - ENGLISH / ARABIC)
 // =========================================================================
 const AR = {
+"Register with":"طريقة التسجيل",
+"Email, national ID or phone number":"البريد الإلكتروني أو الرقم القومي أو رقم الموبايل",
+"Enter your email, national ID or phone":"أدخل بريدك الإلكتروني أو رقمك القومي أو رقم الموبايل",
+"Enter an email, national ID or phone number.":"أدخل البريد الإلكتروني أو الرقم القومي أو رقم الموبايل.",
+"An account with these details already exists.":"يوجد حساب بهذه البيانات بالفعل.",
+"Invalid sign-in details.":"بيانات تسجيل الدخول غير صحيحة.",
+"Add an email address to this account first.":"أضف بريدًا إلكترونيًا للحساب أولًا.",
+"Phone Number (optional)":"رقم الموبايل (اختياري)",
+"No email on file":"لم يُضَف بريد إلكتروني",
+"Enter your full name":"أدخل اسمك بالكامل",
 "Message saved. Email delivery is disabled.":"حُفظت رسالتك. إرسال البريد الإلكتروني غير مفعّل.",
 "ID:":"الرقم:",
 "One Day Hospital":"مستشفى اليوم الواحد",
@@ -2074,7 +2084,7 @@ function mapAdminUser(u) {
     rawId: u.id,
     displayId: u.display_id || String(u.id),
     name: u.full_name || u.username,
-    email: u.email,
+    email: u.email || "",
     phone: u.phone_number || "—",
     nationalId: u.national_id || "",
     role: capitalize(u.role),
@@ -2117,7 +2127,7 @@ function applyUserProfile(me) {
       id: me.id,
       name: me.full_name || me.username,
       patientId: me.display_id ? `#${me.display_id}` : `#${me.id}`,
-      email: me.email,
+      email: me.email || "",
       role: "patient",
       phone: me.phone_number || "",
       age: pp.age != null ? `${pp.age} years` : "—",
@@ -2370,7 +2380,7 @@ async function loadPortalDataForRole(role) {
         id: String(p.id),
         patientId: p.patient_id,
         name: p.full_name,
-        email: (p.email && !p.email.endsWith("@no-email.invalid")) ? p.email : "Walk-in (No email)",
+        email: (p.email && !p.email.endsWith("@no-email.invalid")) ? p.email : "No email on file",
         phone: p.phone_number || "—",
         governorate: p.governorate || "Beheira",
         role: "Patient",
@@ -2518,6 +2528,8 @@ const state = {
   sidebarOpen: false,
   loginRole: "patient",
   loginMethod: "email",
+  loginIdentity: "",
+  registerMethod: "email",
   loginEmail: null,
   loginPhone: null,
   loginOtpStep: "request",
@@ -2961,10 +2973,16 @@ function scrollToSection(secId) {
 }
 
 function navigate(route, opts = {}) {
+  if (!["register", "complete-profile"].includes(route)) state.tempReg = null;
+  if (route === "register" && state.route !== "complete-profile") {
+    state.registerMethod = "email";
+    state.tempReg = null;
+  }
   if (opts.specialty !== undefined) state.selectedSpecialty = opts.specialty;
   if (opts.doctorId !== undefined) state.selectedDoctorId = opts.doctorId;
   if (opts.role !== undefined) {
     if (state.loginRole !== opts.role) {
+      state.loginIdentity = "";
       state.loginEmail = null;
       state.loginPhone = null;
       state.loginOtpStep = "request";
@@ -2972,6 +2990,7 @@ function navigate(route, opts = {}) {
     state.loginRole = opts.role;
   }
   if (route === "login" && opts.resetEmail !== false && opts.role !== undefined) {
+    state.loginIdentity = "";
     state.loginEmail = null;
     state.loginPhone = null;
     state.loginOtpStep = "request";
@@ -3653,7 +3672,7 @@ function renderPatientPortal() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
             <div><div class="text-xs text-slate-400">Full Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.name)}</div></div>
             <div><div class="text-xs text-slate-400">Phone Number</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.phone || "—")}</div></div>
-            <div><div class="text-xs text-slate-400">Email Address</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.email)}</div></div>
+            <div><div class="text-xs text-slate-400">Email Address</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.email || "—")}</div></div>
             <div><div class="text-xs text-slate-400">Age</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.age || "—")}</div></div>
             <div><div class="text-xs text-slate-400">Gender</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.gender || "—")}</div></div>
             <div><div class="text-xs text-slate-400">National ID</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.nationalId || "—")}</div></div>
@@ -3694,7 +3713,7 @@ function renderPatientPortal() {
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-              <input id="ep-email" type="email" required placeholder="Enter your email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+              <input id="ep-email" type="email" ${u.email ? "required" : ""} placeholder="Enter your email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
@@ -5212,11 +5231,11 @@ function renderAdminPortal() {
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
-              <input type="email" id="auf-email" required placeholder="Enter email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="email" id="auf-email" ${!isEdit || u.email ? "required" : ""} placeholder="Enter email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label>
-              <input type="tel" id="auf-phone" required maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(u.phone === "—" ? "" : u.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="tel" id="auf-phone" ${!isEdit || u.phone !== "—" ? "required" : ""} maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(u.phone === "—" ? "" : u.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">National ID (14 digits)</label>
@@ -6461,7 +6480,7 @@ function renderLogin() {
   const pendingDoc = state.loginRole === "patient" && state.pendingBooking
     ? DOCTORS.find(d => d.id === state.pendingBooking.doctorId)
     : null;
-  const methods = [{ id: "email", label: "Email & Password", icon: "key-round" }];
+  const methods = [{ id: "email", label: isStaff ? "Email & Password" : "Password", icon: "key-round" }];
   if (state.publicSettings?.email_enabled) methods.push({ id: "email-otp", label: "Email OTP", icon: "mail" });
   if (state.publicSettings?.phone_otp_enabled) methods.push({ id: "phone", label: "SMS OTP", icon: "smartphone" });
   const selected = methods.some(m => m.id === state.loginMethod) ? state.loginMethod : "email";
@@ -6501,8 +6520,8 @@ function renderLogin() {
       ${selected === "email" ? `
         <form id="login-form" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-            <input id="login-email" type="email" autocomplete="email" required value="${escapeHtml(state.loginEmail || "")}" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">${isStaff ? "Email Address" : "Email, national ID or phone number"}</label>
+            <input id="login-email" type="${isStaff ? "email" : "text"}" autocomplete="username" required value="${escapeHtml(state.loginIdentity)}" placeholder="${isStaff ? "Enter your email address" : "Enter your email, national ID or phone"}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
           </div>
           <div>
             <div class="flex justify-between items-center mb-1">
@@ -6566,7 +6585,21 @@ function renderLogin() {
   return authShell("Welcome back.<br/>Your health, within reach.", role.side, rightHtml);
 }
 
+const REGISTER_METHODS = [
+  { key: "email", label: "Email", icon: "mail", id: "reg-email", type: "email", hint: "Enter your email address" },
+  { key: "national_id", label: "National ID", icon: "id-card", id: "reg-nid", type: "text", hint: "14-digit Egyptian National ID" },
+  { key: "phone_number", label: "Phone Number", icon: "smartphone", id: "reg-phone", type: "tel", hint: "01012345678" },
+];
+
+function checkIdentifier(key, value) {
+  if (key === "national_id") return validateNationalId(value, { required: true });
+  if (key === "phone_number") return validateEgyptianPhone(value);
+  return { value: value.trim().toLowerCase(), error: validateEmail(value) };
+}
+
 function renderRegister() {
+  const draft = state.tempReg || {};
+  const values = { email: draft.email, national_id: draft.nationalId, phone_number: draft.phone };
   const rightHtml = `
     <div class="space-y-4">
       <div>
@@ -6575,14 +6608,29 @@ function renderRegister() {
       </div>
       ${renderErrorBanner(state.errors.auth)}
       <form id="register-form" class="space-y-3.5">
+        <fieldset>
+          <legend class="text-xs font-semibold text-slate-700 mb-2">Register with</legend>
+          <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+            ${REGISTER_METHODS.map(m => `
+              <label class="cursor-pointer">
+                <input type="radio" name="register-method" class="peer sr-only" value="${m.key}" ${state.registerMethod === m.key ? "checked" : ""} />
+                <span class="flex flex-col items-center gap-1 py-2 rounded-lg text-xs font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-[#1D63B8] peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500">
+                  <i data-lucide="${m.icon}" class="w-4 h-4"></i>${m.label}
+                </span>
+              </label>`).join("")}
+          </div>
+        </fieldset>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-          <input id="reg-name" type="text" autocomplete="name" required value="${escapeHtml(state.tempReg?.name || "")}" placeholder="e.g. Sama Elshikh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          <input id="reg-name" type="text" autocomplete="name" required value="${escapeHtml(state.tempReg?.name || "")}" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="reg-email" type="email" autocomplete="email" required value="${escapeHtml(state.tempReg?.email || "")}" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
-        </div>
+        ${REGISTER_METHODS.map(m => `
+          <div data-register-field="${m.key}" ${state.registerMethod === m.key ? "" : "hidden"}>
+            <label for="${m.id}" class="block text-xs font-semibold text-slate-700 mb-1">${m.key === "email" ? "Email Address" : m.label}</label>
+            <input id="${m.id}" type="${m.type}" required dir="ltr" ${state.registerMethod === m.key ? "" : "disabled"}
+              ${m.key === "email" ? 'autocomplete="email"' : m.key === "phone_number" ? 'inputmode="numeric" maxlength="11" autocomplete="tel"' : 'inputmode="numeric" maxlength="14" autocomplete="off"'}
+              value="${escapeHtml(values[m.key] || "")}" placeholder="${m.hint}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          </div>`).join("")}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
@@ -6615,6 +6663,8 @@ function renderRegister() {
 function renderCompleteProfile() {
   const tr = state.tempReg || {};
   const isOAuth = Boolean(tr.oauth);
+  const needsPhone = isOAuth || tr.method === "phone_number";
+  const needsId = isOAuth || tr.method === "national_id";
   const selectedBlood = tr.bloodType || "A+";
   const selectedGender = tr.gender || "Female";
   const rightHtml = `
@@ -6627,8 +6677,8 @@ function renderCompleteProfile() {
       <form id="complete-profile-form" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-            <input id="prof-phone" type="tel" autocomplete="tel" required maxlength="11" inputmode="numeric" value="${escapeHtml(tr.phone || "")}" placeholder="01012345678" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">${needsPhone ? "Phone Number" : "Phone Number (optional)"}</label>
+            <input id="prof-phone" type="tel" autocomplete="tel" ${needsPhone ? "required" : ""} maxlength="11" inputmode="numeric" value="${escapeHtml(tr.phone || "")}" placeholder="01012345678" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Governorate</label>
@@ -6639,8 +6689,8 @@ function renderCompleteProfile() {
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">National ID (14 digits)</label>
-          <input id="prof-nid" type="text" required maxlength="14" minlength="14" inputmode="numeric" pattern="\\d{14}" value="${escapeHtml(tr.nationalId || "")}" placeholder="14-digit Egyptian National ID" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">${needsId ? "National ID (14 digits)" : "National ID (optional)"}</label>
+          <input id="prof-nid" type="text" ${needsId ? "required" : ""} maxlength="14" inputmode="numeric" value="${escapeHtml(tr.nationalId || "")}" placeholder="14-digit Egyptian National ID" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">Blood Type</label>
@@ -7072,6 +7122,7 @@ function bindDynamicEvents() {
     clearAuthSession();
     state.sidebarOpen = false;
     clearPendingBooking();
+    state.loginIdentity = "";
     state.loginEmail = null;
     state.loginPhone = null;
     state.loginOtpStep = "request";
@@ -7421,9 +7472,9 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("auf-name").value);
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const emailVal = document.getElementById("auf-email").value.trim();
-    const emailErr = validateEmail(emailVal);
+    const emailErr = (emailVal || mode !== "edit") && validateEmail(emailVal);
     if (emailErr) { showToast(emailErr, "error"); return; }
-    const phoneCheck = validateEgyptianPhone(document.getElementById("auf-phone").value, { required: true });
+    const phoneCheck = validateEgyptianPhone(document.getElementById("auf-phone").value, { required: mode !== "edit" });
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const nidCheck = validateNationalId(document.getElementById("auf-nid")?.value || "", { required: false });
     if (nidCheck.error) { showToast(nidCheck.error, "error"); return; }
@@ -7439,7 +7490,7 @@ function bindDynamicEvents() {
     }
     const payload = {
       full_name: nameCheck.value,
-      email: emailVal.toLowerCase(),
+      ...(emailVal && { email: emailVal.toLowerCase() }),
       phone_number: phoneCheck.value,
       national_id: nidCheck.value,
       role: roleVal,
@@ -8307,6 +8358,7 @@ function bindDynamicEvents() {
   document.querySelectorAll(".role-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.loginRole = btn.dataset.loginRole;
+      state.loginIdentity = "";
       state.loginEmail = null;
       state.loginPhone = null;
       state.loginOtpStep = "request";
@@ -8326,7 +8378,10 @@ function bindDynamicEvents() {
   });
 
   document.getElementById("login-email")?.addEventListener("input", (e) => {
-    state.loginEmail = e.target.value;
+    if (e.target.form.id === "login-form") {
+      state.loginIdentity = e.target.value;
+      state.loginEmail = validateEmail(state.loginIdentity) ? null : state.loginIdentity;
+    } else state.loginEmail = e.target.value;
   });
   document.getElementById("login-phone")?.addEventListener("input", (e) => {
     state.loginPhone = e.target.value;
@@ -8370,6 +8425,7 @@ function bindDynamicEvents() {
     });
     setTokens(data.access, data.refresh);
     const u = applyUserProfile(data.user);
+    state.loginIdentity = "";
     state.loginEmail = null;
     state.loginPhone = null;
     state.loginOtpStep = "request";
@@ -8382,7 +8438,7 @@ function bindDynamicEvents() {
         oauth: true,
         provider: providerLabel,
         name: u.name,
-        email: u.email,
+        email: u.email || "",
         phone: u.phone || "",
         nationalId: u.nationalId || "",
         governorate: u.governorate || "",
@@ -8478,14 +8534,16 @@ function bindDynamicEvents() {
   // Login form -> JWT authentication + hydrate user + load role portal
   document.getElementById("login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = document.getElementById("login-email").value.trim();
+    const raw = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
-    state.loginEmail = email;
-    const emailErr = validateEmail(email);
-    if (emailErr) {
-      state.errors.auth = emailErr;
-      showToast(emailErr, "error");
-      renderApp();
+    const digits = normalizeAsciiDigits(raw);
+    let key = "email";
+    if (state.loginRole === "patient" && !raw.includes("@") && /^[\d ()-]+$/.test(digits)) {
+      key = /^\d{14}$/.test(digits) ? "national_id" : "phone_number";
+    }
+    const identifier = checkIdentifier(key, raw);
+    if (identifier.error) {
+      showToast(identifier.error, "error");
       return;
     }
     if (!password) {
@@ -8502,10 +8560,11 @@ function bindDynamicEvents() {
       const data = await apiRequest("/api/accounts/login/", {
         method: "POST",
         auth: false,
-        body: { email: email.toLowerCase(), password, portal: state.loginRole },
+        body: { [key]: identifier.value, password, portal: state.loginRole },
       });
       setTokens(data.access, data.refresh);
       const u = applyUserProfile(data.user);
+      state.loginIdentity = "";
       state.loginEmail = null;
       if (u.role !== "patient") clearPendingBooking();
       state.sidebarOpen = false;
@@ -8626,6 +8685,7 @@ function bindDynamicEvents() {
       setTokens(data.access, data.refresh);
       const u = applyUserProfile(data.user);
       state.loginPhone = null;
+      state.loginIdentity = "";
       state.loginEmail = null;
       state.loginOtpStep = "request";
       state.loginOtpMaskedPhone = "";
@@ -8646,41 +8706,37 @@ function bindDynamicEvents() {
     }
   });
 
-  // Register form (step 1)
-  document.getElementById("register-form")?.addEventListener("submit", (e) => {
+  // Only the selected identifier belongs to the registration request.
+  document.querySelectorAll('input[name="register-method"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      state.registerMethod = radio.value;
+      document.querySelectorAll("[data-register-field]").forEach(field => {
+        const active = field.dataset.registerField === radio.value;
+        field.hidden = !active;
+        field.querySelector("input").disabled = !active;
+      });
+    });
+  });
+
+  document.getElementById("register-form")?.addEventListener("submit", e => {
     e.preventDefault();
-    const nameCheck = validateFullName(document.getElementById("reg-name").value);
-    const email = document.getElementById("reg-email").value.trim();
-    const pass = document.getElementById("reg-pass").value;
+    const name = validateFullName(document.getElementById("reg-name").value);
+    const method = REGISTER_METHODS.find(m => m.key === state.registerMethod);
+    const identifier = checkIdentifier(method.key, document.getElementById(method.id).value);
+    const password = document.getElementById("reg-pass").value;
     const confirm = document.getElementById("reg-pass-confirm").value;
-    if (nameCheck.error) {
-      state.errors.auth = nameCheck.error;
-      showToast(nameCheck.error, "error");
-      renderApp();
+    const error = name.error || identifier.error || validateStrongPassword(password)
+      || (password !== confirm && "Passwords do not match.");
+    if (error) {
+      showToast(error, "error");
       return;
     }
-    const emailErr = validateEmail(email);
-    if (emailErr) {
-      state.errors.auth = emailErr;
-      showToast(emailErr, "error");
-      renderApp();
-      return;
-    }
-    const pwErr = validateStrongPassword(pass);
-    if (pwErr) {
-      state.errors.auth = pwErr;
-      showToast(pwErr, "error");
-      renderApp();
-      return;
-    }
-    if (pass !== confirm) {
-      state.errors.auth = "Passwords do not match.";
-      showToast("Passwords do not match", "error");
-      renderApp();
-      return;
-    }
-    state.errors.auth = null;
-    state.tempReg = { name: nameCheck.value, email: email.toLowerCase(), password: pass };
+    state.tempReg = {
+      name: name.value, password, method: method.key,
+      email: method.key === "email" ? identifier.value : "",
+      phone: method.key === "phone_number" ? identifier.value : "",
+      nationalId: method.key === "national_id" ? identifier.value : "",
+    };
     navigate("complete-profile");
   });
 
@@ -8698,15 +8754,19 @@ function bindDynamicEvents() {
   document.getElementById("complete-profile-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const isOAuth = Boolean(state.tempReg?.oauth && getAccessToken());
-    if (!isOAuth && (!state.tempReg?.email || !state.tempReg?.password)) {
+    if (!isOAuth && !state.tempReg?.registered && (!state.tempReg?.method || !state.tempReg?.password)) {
       navigate("register");
       return;
     }
     const submitBtn = e.target.querySelector('[type="submit"]');
-    const phoneCheck = validateEgyptianPhone(document.getElementById("prof-phone").value, { required: true });
+    const phoneCheck = validateEgyptianPhone(document.getElementById("prof-phone").value, {
+      required: isOAuth || state.tempReg.method === "phone_number",
+    });
     const phone = phoneCheck.value;
     const governorate = document.getElementById("prof-gov").value;
-    const nidCheck = validateNationalId(document.getElementById("prof-nid").value, { required: true });
+    const nidCheck = validateNationalId(document.getElementById("prof-nid").value, {
+      required: isOAuth || state.tempReg.method === "national_id",
+    });
     const nationalId = nidCheck.value;
     const bloodType = document.querySelector('input[name="bloodType"]:checked')?.value || "A+";
     const gender = document.querySelector('input[name="gender"]:checked')?.value || "Female";
@@ -8727,24 +8787,25 @@ function bindDynamicEvents() {
     setButtonLoading(submitBtn, true, isOAuth ? "Saving..." : "Creating account...");
     try {
       if (!isOAuth && !state.tempReg.registered) {
+        const { name, method, password, email } = state.tempReg;
+        const identifiers = {
+          ...(email && { email }),
+          ...(phone && { phone_number: phone }),
+          ...(nationalId && { national_id: nationalId }),
+        };
         await apiRequest("/api/accounts/register/", {
           method: "POST",
           auth: false,
-          body: {
-            full_name: state.tempReg.name,
-            email: state.tempReg.email,
-            password: state.tempReg.password,
-            phone_number: phone,
-            national_id: nationalId,
-          },
+          body: { full_name: name, password, ...identifiers },
         });
         const loginData = await apiRequest("/api/accounts/login/", {
           method: "POST",
           auth: false,
-          body: { email: state.tempReg.email, password: state.tempReg.password, portal: "patient" },
+          body: { [method]: identifiers[method], password, portal: "patient" },
         });
         setTokens(loginData.access, loginData.refresh);
         state.tempReg.registered = true;
+        delete state.tempReg.password;
       }
       const updatedMe = await apiRequest("/api/accounts/me/", {
         method: "PATCH",
