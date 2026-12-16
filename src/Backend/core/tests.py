@@ -199,12 +199,21 @@ class AssistantChatTests(BaseAPITestCase):
         self.assertEqual(req.get_header('X-goog-api-key'), 'test-gemini-key')
         payload = json.loads(req.data)
         self.assertEqual(payload['contents'], [{'role': 'user', 'parts': [{'text': question}]}])
+        self.assertIn('تأكيد الحجز', payload['systemInstruction']['parts'][0]['text'])
         for value in ['Private history', self.patient_user.email, sid, 'test-gemini-key']:
             self.assertNotIn(value, str(payload) + req.full_url)
         request.side_effect = TimeoutError
         fallback = client.post(url, {'message': 'Clinic working hours', 'use_ai': True}, format='json').data
         self.assertEqual(fallback['source'], 'database')
         self.assertIn('01212100574', fallback['reply'])
+        for message, lang, label in [
+            ('What are the clinic hours?', 'en', '10:00 PM'),
+            ('How do I book?', 'en', 'Confirm Booking'),
+            ('ايه خطوات حجز كشف من الموقع؟', 'ar', 'تأكيد الحجز'),
+        ]:
+            result = client.post(url, {'message': message, 'lang': lang, 'use_ai': False}, format='json').data
+            self.assertEqual(result['source'], 'database')
+            self.assertIn(label, result['reply'])
 
     @override_settings(ASSISTANT_PROVIDER='cloudflare')
     @patch.dict('os.environ', {'ASSISTANT_TOKEN': 'test-token', 'ASSISTANT_WORKER_URL': 'https://example.org/chat'})

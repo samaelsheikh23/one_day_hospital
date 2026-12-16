@@ -342,6 +342,22 @@ def _context_from_history(history, doctors, specialties):
     return None, None
 
 
+def _booking_steps(ar):
+    if ar:
+        return (
+            '1. اختار الدكتور واضغط «حجز موعد». لو لسه مش مسجل، سجل دخولك أو اعمل حساب مريض.\n'
+            '2. اختار التاريخ ووقت متاح ونوع الزيارة، واضغط «مراجعة الموعد» وبعدها «تأكيد الحجز».\n'
+            '3. الكشف في المستشفى. الحجز بيفضل قيد الانتظار لحد ما تدفع كاش أو بالبطاقة في الاستقبال. '
+            'تقدر تعدّل الموعد أو تلغيه من «مواعيدي».'
+        )
+    return (
+        '1. Choose a doctor and select Book Appointment. Sign in or register as a patient if prompted.\n'
+        '2. Choose a date, available time and visit type. Select Review Appointment, then Confirm Booking.\n'
+        '3. All visits are in person. The booking stays pending until you pay cash or card at reception. '
+        'Use My Appointments to reschedule or cancel.'
+    )
+
+
 def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
     """Public directory only. Personal appointments are answered directly from the DB."""
     currency = sys_cfg['currency']
@@ -353,8 +369,7 @@ def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
         f"Hours (Egypt): {sys_cfg['working_hours']}. Friday closed.",
         f"Today: {today}. Booking through {last_date}. "
         f"Requested date: {target_date} ({EN_WEEKDAYS_FULL[target_date.weekday()]}).",
-        "All visits are at the hospital. Pick a specialty, doctor, available time and visit type, then book. "
-        "Pay cash or card at reception to confirm. Use My Appointments to reschedule or cancel.",
+        "Website booking steps:\n" + _booking_steps(ar),
         "Specialties: " + ", ".join(_sp_label(s, ar) for s in specialties),
         "Doctors, consultation fees, clinics and times in Egypt:",
     ]
@@ -395,6 +410,8 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
         "For availability, list the requested number of times for that doctor and date. "
         "If no count is specified give two examples. Use only times in that doctor's open list. "
         "Use only the hospital facts below for names, prices, dates, hours, slots and contact details. "
+        "For booking questions, explain the website steps in order using the button names. "
+        "No phone call is required to book. Mention reception only for payment after booking. "
         "If information is missing, say so and refer to reception. Do not guess. "
         "You cannot book, cancel, take payment, or see private records. Never claim you did. "
         "Do not diagnose, prescribe or give treatment instructions. Help find a department or suggest in-person care. "
@@ -689,7 +706,7 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
 
     # Hospital location / hours / contact
     if any(k in text_l for k in (
-        'address', 'location', 'where is the hospital', 'working hour', 'opening hour', 'contact', 'support', 'phone number', 'call',
+        'address', 'location', 'where is the hospital', 'working hour', 'opening hour', 'clinic hours', 'hospital hours', 'contact', 'support', 'phone number', 'call',
         'تليفون', 'تلفون', 'هاتف', 'رقم المستشفى', 'رقم الاستقبال', 'اتصل', 'أتصل', 'رقمكم', 'أكلم الاستقبال',
         'عنوان', 'مكان المستشفى', 'المستشفى فين', 'تواصل', 'ساعات العمل', 'مواعيد العمل', 'شغالين', 'مفتوح', 'إجازة', 'اجازة',
     )):
@@ -720,22 +737,16 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
     # 5. Booking / Cancel / Reschedule / Payment / How-to-book (explicit instructions take precedence over history context)
     is_booking_howto = any(k in text_l for k in (
         'how to book', 'how do i book', 'booking step', 'cancel', 'reschedul', 'pay', 'cash', 'card', 'receipt',
-        'إزاي أحجز', 'ازاي احجز', 'إزاي احجز', 'ازاي أحجز', 'طريقة الحجز', 'خطوات الحجز',
+        'إزاي أحجز', 'ازاي احجز', 'إزاي احجز', 'ازاي أحجز', 'طريقة الحجز', 'خطوات الحجز', 'خطوات حجز',
         'الغاء', 'إلغاء', 'الغي', 'ألغي', 'تاجيل', 'تأجيل', 'تعديل', 'دفع', 'كاش', 'فيزا', 'ايصال', 'إيصال',
     ))
     explicit_docs = _match_doctors(text_l, doctors)
     explicit_sp = _match_specialty(text_l, specialties)
     if is_booking_howto and not explicit_docs and not explicit_sp:
         reply = (
-            f'طريقة الحجز والدفع في **{hospital_name}**:\n'
-            f'1. اختر التخصص والطبيب والموعد المتاح (حتى {booking_days} يوم قادماً).\n'
-            f'2. الحجز بيكون قيد الانتظار لحد ما تدفع نقداً أو بالبطاقة في الاستقبال لتأكيده.\n'
-            f'3. يمكنك تعديل الموعد أو إلغاؤه من بوابة المريض قبل الموعد.'
-            if ar else
-            f'How booking & payment work at **{hospital_name}**:\n'
-            f'1. Pick a specialty, doctor, and open time slot (up to {booking_days} days ahead).\n'
-            f'2. Your booking starts as Pending; pay offline (cash or card) at Reception to confirm the appointment.\n'
-            f'3. You can reschedule or cancel upcoming bookings anytime from the Patient Portal.'
+            (f'طريقة الحجز والدفع في **{hospital_name}** (حتى {booking_days} يوم قدام):\n' if ar else
+             f'How to book at **{hospital_name}** (up to {booking_days} days ahead):\n')
+            + _booking_steps(ar)
         )
         if not (user and user.is_authenticated):
             actions.append({'label': 'سجّل للحجز' if ar else 'Sign In to Book', 'type': 'route', 'route': 'login'})
@@ -910,15 +921,9 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
     # 9. Booking / Cancel / Reschedule / Payment / How-to-book (with explicit doctor/specialty mentioned)
     if is_booking_howto or any(k in text_l for k in ('حجز', 'احجز', 'أحجز')):
         reply = (
-            f'طريقة الحجز والدفع في **{hospital_name}**:\n'
-            f'1. اختر التخصص والطبيب والموعد المتاح (حتى {booking_days} يوم قادماً).\n'
-            f'2. الحجز بيكون قيد الانتظار لحد ما تدفع نقداً أو بالبطاقة في الاستقبال لتأكيده.\n'
-            f'3. يمكنك تعديل الموعد أو إلغاؤه من بوابة المريض قبل الموعد.'
-            if ar else
-            f'How booking & payment work at **{hospital_name}**:\n'
-            f'1. Pick a specialty, doctor, and open time slot (up to {booking_days} days ahead).\n'
-            f'2. Your booking starts as Pending; pay offline (cash or card) at Reception to confirm the appointment.\n'
-            f'3. You can reschedule or cancel upcoming bookings anytime from the Patient Portal.'
+            (f'طريقة الحجز والدفع في **{hospital_name}** (حتى {booking_days} يوم قدام):\n' if ar else
+             f'How to book at **{hospital_name}** (up to {booking_days} days ahead):\n')
+            + _booking_steps(ar)
         )
         if not (user and user.is_authenticated):
             actions.append({'label': 'سجّل للحجز' if ar else 'Sign In to Book', 'type': 'route', 'route': 'login'})
