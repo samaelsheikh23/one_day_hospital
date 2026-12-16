@@ -29,6 +29,10 @@ def frontend_asset(filename, content_type):
     return view
 
 
+def frontend_script(request, name):
+    return frontend_asset(f'js/{name}.js', 'application/javascript; charset=utf-8')(request)
+
+
 def health(request):
     return JsonResponse({'status': 'ok'})
 
@@ -39,6 +43,7 @@ urlpatterns = [
     path('', frontend_index, name='frontend-index'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
+    path('js/<slug:name>.js', frontend_script, name='frontend-script'),
     path('admin/', admin.site.urls),
 
     path('api/accounts/', include('accounts.urls')),

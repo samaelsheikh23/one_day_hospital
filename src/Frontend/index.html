@@ -162,6 +162,23 @@
   <div id="chatbot-root" data-no-i18n class="fixed bottom-14 sm:bottom-20 left-3 sm:left-4 z-40 max-w-[calc(100vw-1.5rem)]"></div>
 
   <script src="config.js?v=auth5"></script>
-  <script src="app.js?v=gemini9"></script>
+  <!-- Deferred classic scripts share state and run in this order, including on file://. -->
+  <script defer src="js/i18n.js?v=split1"></script>
+  <script defer src="js/utils.js?v=split1"></script>
+  <script defer src="js/state.js?v=split1"></script>
+  <script defer src="js/api.js?v=split1"></script>
+  <script defer src="js/data.js?v=split1"></script>
+  <script defer src="js/ui.js?v=split1"></script>
+  <script defer src="js/navigation.js?v=split1"></script>
+  <script defer src="js/booking.js?v=split1"></script>
+  <script defer src="js/directory.js?v=split1"></script>
+  <script defer src="js/patient.js?v=split1"></script>
+  <script defer src="js/doctor.js?v=split1"></script>
+  <script defer src="js/admin.js?v=split1"></script>
+  <script defer src="js/reception.js?v=split1"></script>
+  <script defer src="js/auth.js?v=split1"></script>
+  <script defer src="js/auth-events.js?v=split1"></script>
+  <script defer src="js/chatbot.js?v=split1"></script>
+  <script defer src="app.js?v=split1"></script>
 </body>
 </html>

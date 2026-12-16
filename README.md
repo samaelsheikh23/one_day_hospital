@@ -55,6 +55,20 @@ Staff sign in through **Staff Portal** in the footer using an account created by
 
 The published course dataset uses replacement identities. Sign in to those accounts with their assigned passwords. Google sign-in is available for personal accounts. To receive a one-time code, use an email address or phone number linked to your account.
 
+### Frontend code map
+
+[index.html](src/Frontend/index.html) loads the scripts in order with `defer`. They share a browser scope. [app.js](src/Frontend/app.js) starts the app, renders the active screen and connects its events. No bundler is required.
+
+| Area | Files in [src/Frontend/js](src/Frontend/js) |
+| --- | --- |
+| Translation, validation and shared state | `i18n.js`, `utils.js`, `state.js` |
+| HTTP requests, token refresh, data mapping and loading | `api.js`, `data.js` |
+| Shared controls, theme, profile photos and navigation | `ui.js`, `navigation.js` |
+| Doctor directory, contact form and booking dialogs | `directory.js`, `booking.js` |
+| Screens and events for each portal | `patient.js`, `doctor.js`, `reception.js`, `admin.js` |
+| Guest selection, registration, login and recovery | `auth.js`, `auth-events.js` |
+| Assistant interface and history | `chatbot.js` |
+
 ## Run locally
 
 Use **Python 3.14** and **PostgreSQL**. The following commands use Windows PowerShell. Django serves both the website and the API during local development.
