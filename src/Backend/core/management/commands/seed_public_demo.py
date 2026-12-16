@@ -11,7 +11,7 @@ from specialties.models import Specialty
 
 DOCTORS = [
     ('Laila Adel', 'Dentistry', 150, 11),
-    ('Amr Abd Elkader', 'Internal Medicine', 200, 14),
+    ('Karim Nabil', 'Internal Medicine', 200, 14),
     ('Ahmed Hassan', 'Orthopedics', 200, 12),
     ('Youssef Ali', 'Pediatrics', 180, 9),
     ('Mona El-Sayed', 'Gynecology & Obstetrics', 220, 13),

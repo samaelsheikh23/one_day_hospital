@@ -1169,9 +1169,6 @@ const AR = {
 "Allergies":"الحساسية",
 "Chronic Conditions":"الأمراض المزمنة",
 "Current Medications":"الأدوية الحالية",
-"Amr Abd Elkader":"عمرو عبد القادر",
-"Basmala Attia":"بسملة عطية",
-"Muhammed Abdo":"محمد عبده",
 "Consultant of Dentist":"استشاري طب الأسنان",
 "Consultant of Pediatrics":"استشاري طب الأطفال",
 "Frinch":"الفرنسية",
@@ -2771,7 +2768,8 @@ try { localStorage.removeItem("odh-photos"); } catch (e) {}
 
 function initialsOf(name) {
   const displayName = state.lang === "ar" ? trText(String(name)) : String(name);
-  return displayName.replace(/^(?:Dr|د)\.\s*/, "").split(" ").filter(Boolean).map(n => n[0]).join("").slice(0, 2).toUpperCase();
+  const cleanName = displayName.trim().replace(/^(?:Dr|د)\.\s*/i, "");
+  return (Array.from(cleanName)[0] || "?").toUpperCase();
 }
 
 function avatarHtml(role, name, cls, photo = state.profilePhoto) {

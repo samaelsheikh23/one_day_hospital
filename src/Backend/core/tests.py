@@ -151,8 +151,8 @@ class AssistantChatTests(BaseAPITestCase):
     def test_arabic_directory_keeps_original_names(self):
         from core.localization import arabic_doctor_name
         names = {
-            'Ahmed Hassan': 'أحمد حسن', 'Basmala Attia': 'بسملة عطية',
-            'Amr Abd Elkader': 'عمرو عبد القادر', 'Muhammed Abdo': 'محمد عبده',
+            'Ahmed Hassan': 'أحمد حسن', 'Laila Adel': 'ليلى عادل',
+            'Karim Nabil': 'كريم نبيل', 'Youssef Ali': 'يوسف علي',
             'Mona El-Sayed': 'منى السيد', 'ليلى أحمد': 'ليلى أحمد',
         }
         for original, translated in names.items():
