@@ -137,14 +137,14 @@ def verify_google_credentials(*, id_token='', access_token='', code='', redirect
     if not client_id:
         raise OAuthError(
             'GOOGLE_CLIENT_ID is not configured in src/Backend/.env.',
-            'Google Sign-In is not configured on the server yet. Set GOOGLE_CLIENT_ID in src/Backend/.env.',
+            'Google sign-in is temporarily unavailable. Please use another sign-in method.',
         )
 
     if code:
         if not client_secret:
             raise OAuthError(
                 'GOOGLE_CLIENT_SECRET is required for authorization code exchange.',
-                'Google authorization code exchange requires GOOGLE_CLIENT_SECRET in src/Backend/.env.',
+                'Google sign-in is temporarily unavailable. Please use another sign-in method.',
             )
         token_payload = _http_json(
             GOOGLE_TOKEN_ENDPOINT,

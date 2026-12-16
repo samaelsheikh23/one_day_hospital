@@ -233,6 +233,8 @@ _default_email_backend = (
 )
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', '').strip() or _default_email_backend
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip() or ('smtp.gmail.com' if EMAIL_HOST_USER else 'localhost')
+if EMAIL_HOST == 'smtp.gmail.com':
+    EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD.replace(' ', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '').strip() or 587)
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '').strip() or 15)
@@ -288,6 +290,10 @@ SIMPLE_JWT = {
 }
 
 # Password reset codes (6 digits, emailed via SMTP).
+# The public demo sends verification codes only. All other mail stays disabled.
+OTP_SMTP_ENABLED = env_bool('OTP_SMTP_ENABLED', False)
+OTP_RATE_LIMITS = not TESTING
+OTP_SMS_DAILY_LIMIT = int(os.environ.get('OTP_SMS_DAILY_LIMIT', '20'))
 PASSWORD_RESET_CODE_TTL_MINUTES = 10
 PASSWORD_RESET_MAX_ATTEMPTS = 5
 

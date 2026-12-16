@@ -257,6 +257,14 @@ class PhoneOTPVerifySerializer(serializers.Serializer):
         return cleaned
 
 
+class EmailOTPRequestSerializer(EmailSerializer):
+    portal = serializers.ChoiceField(choices=User.Role.choices, required=False, allow_blank=True)
+
+
+class EmailOTPVerifySerializer(EmailOTPRequestSerializer):
+    code = serializers.RegexField(r'^\d{6}$', error_messages={'invalid': 'Enter the 6-digit code.'})
+
+
 class GoogleOAuthSerializer(serializers.Serializer):
     id_token = serializers.CharField(required=False, allow_blank=True)
     access_token = serializers.CharField(required=False, allow_blank=True)

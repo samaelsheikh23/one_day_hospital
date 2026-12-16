@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path('login/', views.LoginView.as_view(), name='login'),
+    path('email-otp/request/', views.EmailOTPRequestView.as_view(), name='email-otp-request'),
+    path('email-otp/verify/', views.EmailOTPVerifyView.as_view(), name='email-otp-verify'),
     path('login-otp/request/', views.PhoneOTPRequestView.as_view(), name='login-otp-request'),
     path('login-otp/verify/', views.PhoneOTPVerifyView.as_view(), name='login-otp-verify'),
     path('oauth/google/', views.GoogleOAuthView.as_view(), name='oauth-google'),

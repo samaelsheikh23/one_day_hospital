@@ -267,7 +267,17 @@ const AR = {
 "Continue with Google":"المتابعة باستخدام جوجل",
 "Skip for now":"تخطي الآن",
 "Connecting to Google...":"جاري الاتصال بجوجل...",
-"Google Sign-In is not configured on the server yet. Set GOOGLE_CLIENT_ID in src/Backend/.env and restart the server.":"تسجيل الدخول بجوجل غير مهيأ على السيرفر بعد. أضف GOOGLE_CLIENT_ID في src/Backend/.env وأعد تشغيل السيرفر.",
+"Google sign-in is temporarily unavailable. Please use another sign-in method.":"تسجيل الدخول بجوجل غير متاح مؤقتًا. استخدم طريقة تسجيل دخول أخرى.",
+"Email OTP":"كود الإيميل",
+"SMS OTP":"كود الموبايل",
+"Registered Email Address":"الإيميل المسجّل",
+"Change email address":"تغيير الإيميل",
+"If the account exists, a sign-in code was sent.":"لو الحساب مسجّل، هيوصلك كود تسجيل الدخول على الإيميل.",
+"Email verification is currently unavailable.":"التحقق بالإيميل غير متاح حاليًا.",
+"Could not send the verification email. Please try again later.":"تعذّر إرسال إيميل التحقق. حاول مرة تانية بعد شوية.",
+"Too many code requests. Please wait before trying again.":"طلبت أكواد كتير. استنى شوية قبل ما تحاول تاني.",
+"Enter the 6-digit code sent to your registered email":"اكتب الكود المكوّن من 6 أرقام اللي اتبعت على إيميلك المسجّل",
+"Codes expire after 10 minutes. Wait one minute before requesting another.":"الكود صالح لمدة 10 دقايق. انتظر دقيقة قبل طلب كود جديد.",
 "Google sign-in was cancelled.":"تم إلغاء تسجيل الدخول بجوجل.",
 "Please allow popups for this site to sign in with Google.":"يرجى السماح بالنوافذ المنبثقة لهذا الموقع لتسجيل الدخول بجوجل.",
 "Could not load Google Sign-In. Please check your internet connection and try again.":"تعذر تحميل تسجيل الدخول بجوجل. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.",
@@ -804,7 +814,7 @@ const AR = {
 "Enter the 6-digit OTP sent to":"أدخل كود التحقق المكون من 6 أرقام المرسل إلى",
 "Enter the 6-digit OTP sent via WhatsApp to":"أدخل كود التحقق المكون من 6 أرقام المرسل على واتساب إلى",
 "Enter the 6-digit OTP sent to your phone":"أدخل كود التحقق المكون من 6 أرقام المرسل لموبايلك",
-"Verification OTP sent to your phone":"تم إرسال كود التحقق إلى موبايلك",
+"SMS requested. Delivery may take a moment.":"طلبنا إرسال الكود. الرسالة ممكن تستغرق شوية وقت.",
 "Verification OTP sent to your WhatsApp":"تم إرسال كود التحقق إلى واتساب الخاص بك",
 "A new 6-digit OTP was sent":"تم إرسال كود تحقق جديد مكون من 6 أرقام",
 "Sending OTP...":"جاري إرسال الكود...",
@@ -6345,7 +6355,7 @@ const LOGIN_ROLES = {
 };
 
 function renderSocialAuthSection(portal = "patient") {
-  if (hostedDemo && !state.publicSettings?.google_oauth_enabled) return "";
+  if (!state.publicSettings?.google_oauth_enabled || !state.publicSettings?.google_client_id) return "";
   return `
     <div class="space-y-3.5">
       <div class="relative flex items-center gap-3">
@@ -6480,8 +6490,11 @@ function renderLogin() {
   const pendingDoc = state.loginRole === "patient" && state.pendingBooking
     ? DOCTORS.find(d => d.id === state.pendingBooking.doctorId)
     : null;
-  const phoneEnabled = !hostedDemo || state.publicSettings?.phone_otp_enabled;
-  const isPhoneMethod = phoneEnabled && state.loginMethod === "phone";
+  const methods = [{ id: "email", label: "Email & Password", icon: "key-round" }];
+  if (state.publicSettings?.email_enabled) methods.push({ id: "email-otp", label: "Email OTP", icon: "mail" });
+  if (state.publicSettings?.phone_otp_enabled) methods.push({ id: "phone", label: "SMS OTP", icon: "smartphone" });
+  const selected = methods.some(m => m.id === state.loginMethod) ? state.loginMethod : "email";
+  const emailCode = selected === "email-otp";
 
   const rightHtml = `
     <div class="space-y-4">
@@ -6502,20 +6515,19 @@ function renderLogin() {
         ` : `<p class="text-xs text-slate-500 mt-1">${role.hint}</p>`}
       </div>
 
-      ${phoneEnabled ? `
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
-        <button type="button" data-login-method="email" aria-pressed="${!isPhoneMethod}" class="login-method-tab py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${!isPhoneMethod ? "bg-white text-[#0B2C52] shadow-sm" : "text-slate-500 hover:text-slate-800"}">
-          <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Password
-        </button>
-        <button type="button" data-login-method="phone" aria-pressed="${isPhoneMethod}" class="login-method-tab py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${isPhoneMethod ? "bg-white text-[#0B2C52] shadow-sm" : "text-slate-500 hover:text-slate-800"}">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Phone &amp; OTP
-        </button>
-      </div>
+      ${methods.length > 1 ? `
+        <div class="grid ${methods.length === 3 ? "grid-cols-3" : "grid-cols-2"} gap-1 p-1 bg-slate-100 rounded-xl">
+          ${methods.map(m => `
+            <button type="button" data-login-method="${m.id}" aria-pressed="${selected === m.id}"
+              class="login-method-tab py-2 px-1 rounded-lg text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1 ${selected === m.id ? "bg-white text-[#0B2C52] shadow-sm" : "text-slate-500 hover:text-slate-800"}">
+              <i data-lucide="${m.icon}" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(m.label)}</span>
+            </button>`).join("")}
+        </div>
       ` : ""}
 
       ${renderErrorBanner(state.errors.auth)}
 
-      ${!isPhoneMethod ? `
+      ${selected === "email" ? `
         <form id="login-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
@@ -6535,12 +6547,14 @@ function renderLogin() {
       ` : state.loginOtpStep === "verify" ? `
         <div class="space-y-3.5">
           <div class="bg-[#EAF2FC] border border-blue-200 rounded-xl p-3 text-xs text-slate-700">
-            ${state.loginOtpChannel === "whatsapp" ? "Enter the 6-digit OTP sent via WhatsApp to" : "Enter the 6-digit OTP sent to"} <strong class="text-[#0B2C52]">${escapeHtml(state.loginOtpMaskedPhone || state.loginPhone)}</strong>
+            ${emailCode ? "Enter the 6-digit code sent to your registered email" : state.loginOtpChannel === "whatsapp" ? "Enter the 6-digit OTP sent via WhatsApp to" : "Enter the 6-digit OTP sent to"}
+            <bdi class="font-semibold break-all">${escapeHtml(emailCode ? state.loginEmail : state.loginOtpMaskedPhone || state.loginPhone)}</bdi>
+            <p class="mt-1">Codes expire after 10 minutes. Wait one minute before requesting another.</p>
           </div>
           <form id="login-otp-verify-form" class="space-y-4">
             <div class="flex gap-2 justify-between" dir="ltr">
               ${[0, 1, 2, 3, 4, 5].map(i => `
-                <input type="text" maxlength="1" inputmode="numeric" class="login-otp-input otp-input w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl border border-slate-200 bg-slate-50 text-[#0B2C52]" data-login-otp-idx="${i}" value="" />
+                <input type="text" maxlength="1" inputmode="numeric" aria-label="${state.lang === "ar" ? "رقم" : "Digit"} ${i + 1}" class="login-otp-input otp-input min-w-0 w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl border border-slate-200 bg-slate-50 text-[#0B2C52]" data-login-otp-idx="${i}" value="" />
               `).join("")}
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
@@ -6549,14 +6563,19 @@ function renderLogin() {
           </form>
           <div class="flex items-center justify-between text-xs pt-1">
             <button type="button" id="resend-login-otp-btn" class="font-semibold text-[#1D63B8] hover:underline">Resend OTP</button>
-            <button type="button" id="change-login-phone-btn" class="text-slate-500 hover:text-[#0B2C52]">Change phone number</button>
+            <button type="button" id="change-login-phone-btn" class="text-slate-500 hover:text-[#0B2C52]">${emailCode ? "Change email address" : "Change phone number"}</button>
           </div>
         </div>
       ` : `
         <form id="login-otp-request-form" class="space-y-3.5">
           <div>
+            ${emailCode ? `
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">Registered Email Address</label>
+              <input id="login-email" type="email" autocomplete="email" required value="${escapeHtml(state.loginEmail || "")}" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ` : `
             <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Phone Number</label>
             <input id="login-phone" type="tel" autocomplete="tel" required value="${escapeHtml(state.loginPhone || "")}" placeholder="Enter your phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            `}
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
             Send OTP Code
@@ -8323,7 +8342,7 @@ function bindDynamicEvents() {
     });
   });
 
-  // Login method switcher (Email & Password vs Phone & OTP)
+  // Switch between password, email code and SMS code
   document.querySelectorAll(".login-method-tab").forEach(btn => {
     btn.addEventListener("click", () => {
       state.loginMethod = btn.dataset.loginMethod;
@@ -8427,7 +8446,7 @@ function bindDynamicEvents() {
 
       const clientId = state.publicSettings?.google_client_id || "";
       if (!clientId) {
-        throw new Error("Google Sign-In is not configured on the server yet. Set GOOGLE_CLIENT_ID in src/Backend/.env and restart the server.");
+        throw new Error("Google sign-in is temporarily unavailable. Please use another sign-in method.");
       }
       const oauth2 = await ensureGoogleOAuth2();
       if (!oauth2) {
@@ -8532,38 +8551,51 @@ function bindDynamicEvents() {
     }
   });
 
-  // Phone OTP login: step 1 (request OTP)
+  function otpRequestData() {
+    return state.loginMethod === "email-otp"
+      ? { path: "email-otp", body: { email: state.loginEmail, portal: state.loginRole } }
+      : { path: "login-otp", body: { phone_number: state.loginPhone, portal: state.loginRole } };
+  }
+
+  async function requestLoginCode(button) {
+    const { path, body } = otpRequestData();
+    state.errors.auth = null;
+    setButtonLoading(button, true, "Sending OTP...");
+    try {
+      const res = await apiRequest(`/api/accounts/${path}/request/`, { method: "POST", auth: false, body });
+      if (!button.isConnected) return;
+      state.loginOtpMaskedPhone = res.masked_phone || "";
+      state.loginOtpChannel = res.channel;
+      state.loginOtpStep = "verify";
+      showToast(res.channel === "email" ? "If the account exists, a sign-in code was sent."
+        : res.channel === "whatsapp" ? "Verification OTP sent to your WhatsApp" : "SMS requested. Delivery may take a moment.", "info");
+    } catch (err) {
+      if (!button.isConnected) return;
+      state.errors.auth = err.message;
+      showToast(err.message, "error");
+    }
+    renderApp();
+  }
+
   document.getElementById("login-otp-request-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const rawPhone = document.getElementById("login-phone").value.trim();
-    const phoneCheck = validateEgyptianPhone(rawPhone, { required: true });
-    state.loginPhone = phoneCheck.value || rawPhone;
-    if (phoneCheck.error) {
-      state.errors.auth = phoneCheck.error;
-      showToast(phoneCheck.error, "error");
+    let error;
+    if (state.loginMethod === "email-otp") {
+      state.loginEmail = document.getElementById("login-email").value.trim().toLowerCase();
+      error = validateEmail(state.loginEmail);
+    } else {
+      const raw = document.getElementById("login-phone").value.trim();
+      const phone = validateEgyptianPhone(raw, { required: true });
+      state.loginPhone = phone.value || raw;
+      error = phone.error;
+    }
+    if (error) {
+      state.errors.auth = error;
+      showToast(error, "error");
       renderApp();
       return;
     }
-    const phone = phoneCheck.value;
-    const submitBtn = e.target.querySelector('[type="submit"]');
-    state.errors.auth = null;
-    setButtonLoading(submitBtn, true, "Sending OTP...");
-    try {
-      const res = await apiRequest("/api/accounts/login-otp/request/", {
-        method: "POST",
-        auth: false,
-        body: { phone_number: phone, portal: state.loginRole },
-      });
-      state.loginOtpMaskedPhone = res.masked_phone || phone;
-      state.loginOtpChannel = res.channel || "sms";
-      state.loginOtpStep = "verify";
-      showToast(state.loginOtpChannel === "whatsapp" ? "Verification OTP sent to your WhatsApp" : "Verification OTP sent to your phone", "info");
-      renderApp();
-    } catch (err) {
-      state.errors.auth = err.message;
-      showToast(err.message, "error");
-      renderApp();
-    }
+    await requestLoginCode(e.target.querySelector('[type="submit"]'));
   });
 
   function bindOtpInputs(selector, shouldFocus) {
@@ -8591,7 +8623,7 @@ function bindDynamicEvents() {
     });
   }
 
-  // Phone OTP input boxes behavior (auto-advance, backspace, paste)
+  // Sign-in code input behavior (auto-advance, backspace, paste)
   bindOtpInputs(".login-otp-input", state.loginOtpStep === "verify");
 
   document.getElementById("change-login-phone-btn")?.addEventListener("click", () => {
@@ -8600,26 +8632,8 @@ function bindDynamicEvents() {
     renderApp();
   });
 
-  document.getElementById("resend-login-otp-btn")?.addEventListener("click", async () => {
-    state.errors.auth = null;
-    try {
-      const res = await apiRequest("/api/accounts/login-otp/request/", {
-        method: "POST",
-        auth: false,
-        body: { phone_number: state.loginPhone, portal: state.loginRole },
-      });
-      state.loginOtpMaskedPhone = res.masked_phone || state.loginPhone;
-      if (res.channel) state.loginOtpChannel = res.channel;
-      showToast("A new 6-digit OTP was sent", "info");
-      renderApp();
-    } catch (err) {
-      state.errors.auth = err.message;
-      showToast(err.message, "error");
-      renderApp();
-    }
-  });
+  document.getElementById("resend-login-otp-btn")?.addEventListener("click", e => requestLoginCode(e.currentTarget));
 
-  // Phone OTP login: step 2 (verify OTP -> instant JWT login)
   document.getElementById("login-otp-verify-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = Array.from(document.querySelectorAll(".login-otp-input")).map(i => i.value.trim()).join("");
@@ -8631,14 +8645,15 @@ function bindDynamicEvents() {
     state.errors.auth = null;
     setButtonLoading(submitBtn, true, "Verifying...");
     try {
-      const data = await apiRequest("/api/accounts/login-otp/verify/", {
-        method: "POST",
-        auth: false,
-        body: { phone_number: state.loginPhone, code, portal: state.loginRole },
+      const { path, body } = otpRequestData();
+      const data = await apiRequest(`/api/accounts/${path}/verify/`, {
+        method: "POST", auth: false, body: { ...body, code },
       });
+      if (!submitBtn.isConnected) return;
       setTokens(data.access, data.refresh);
       const u = applyUserProfile(data.user);
       state.loginPhone = null;
+      state.loginEmail = null;
       state.loginOtpStep = "request";
       state.loginOtpMaskedPhone = "";
       if (u.role !== "patient") clearPendingBooking();

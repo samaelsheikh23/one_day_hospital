@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 from .permissions import IsAdmin, IsStaffOrDoctor, IsStaffRole, is_staff_role
 from .serializers import (
     AppleOAuthSerializer, BulkActionSerializer, ChangePasswordSerializer, EmailSerializer,
-    EmailTokenObtainPairSerializer, GoogleOAuthSerializer, MeSerializer, MeUpdateSerializer,
+    EmailOTPRequestSerializer, EmailOTPVerifySerializer, EmailTokenObtainPairSerializer, GoogleOAuthSerializer, MeSerializer, MeUpdateSerializer,
     PatientListSerializer, PatientProfileSerializer, PatientRegisterSerializer,
     PatientWriteSerializer, PhoneOTPRequestSerializer, PhoneOTPVerifySerializer,
     ResetPasswordSerializer, UserDetailSerializer, UserListSerializer, UserWriteSerializer,
@@ -86,11 +86,7 @@ class PasswordResetRequestView(APIView):
     def post(self, request):
         serializer = EmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        if (not getattr(dj_settings, 'TESTING', False)
-                and dj_settings.EMAIL_BACKEND in {
-                    'django.core.mail.backends.console.EmailBackend',
-                    'django.core.mail.backends.dummy.EmailBackend',
-                }):
+        if not dj_settings.TESTING and not services.otp_mail_available():
             logger.warning(
                 'Password reset requested while Email SMTP is not configured in src/Backend/.env.'
             )
@@ -108,6 +104,8 @@ class PasswordResetRequestView(APIView):
         if user:
             try:
                 services.send_reset_code(user)
+            except ValidationError:
+                raise
             except Exception:
                 logger.exception('Failed to send password reset email to %s', user.email)
                 return Response(
@@ -143,6 +141,30 @@ class PasswordResetConfirmView(APIView):
         return Response({'detail': 'Your password has been changed.'})
 
 
+class EmailOTPRequestView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = EmailOTPRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.send_email_otp(**serializer.validated_data)
+        return Response({
+            'channel': 'email',
+            'detail': 'If the account exists, a sign-in code was sent.',
+            'expires_in_minutes': dj_settings.PASSWORD_RESET_CODE_TTL_MINUTES,
+        })
+
+
+class EmailOTPVerifyView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = EmailOTPVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = services.verify_email_otp(**serializer.validated_data)
+        return _oauth_token_response(user, False)
+
+
 class PhoneOTPRequestView(APIView):
     """Generate and deliver a real 6-digit OTP via SMS to a registered user's phone."""
 
@@ -158,7 +180,7 @@ class PhoneOTPRequestView(APIView):
                 portal=d.get('portal') or None,
             )
         except sms.SMSDeliveryError as exc:
-            logger.warning('Phone OTP delivery failed: %s', exc)
+            logger.warning('Phone OTP delivery failed via %s', sms.active_sms_provider())
             return Response({'detail': exc.user_message}, status=status.HTTP_400_BAD_REQUEST)
         channel = sms.delivery_channel()
         detail = (

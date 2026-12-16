@@ -20,6 +20,16 @@ Env overrides: `DB_NAME DB_USER DB_PASSWORD DB_HOST DB_PORT DJANGO_SECRET_KEY DJ
 DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS EMAIL_BACKEND`. Emails (reset codes, invitations,
 booking notices) print to the console until `EMAIL_BACKEND` points at SMTP.
 
+## Login methods
+
+The public settings endpoint exposes `email_enabled`, `phone_otp_enabled` and `google_oauth_enabled`. Sender credentials stay on the server.
+
+- `POST /api/accounts/email-otp/request/` accepts `email` and optionally `portal`. Only an active account in the selected portal receives an email.
+- `POST /api/accounts/login-otp/request/` accepts `phone_number` and optionally `portal`. The gateway can queue the SMS before the device sends it.
+- Replace `request/` with `verify/` and send the same fields plus `code` to get access and refresh tokens. Login and password recovery use separate single-use codes. Codes expire after ten minutes and five failed attempts.
+- Allow one minute between requests. Each account can request up to five SMS codes and ten email login codes in 24 hours. The installation caps SMS requests at `OTP_SMS_DAILY_LIMIT` (default 20) for the same period.
+- `POST /api/accounts/oauth/google/` accepts the Google access token and selected portal. The server verifies the application and email before assigning a session.
+
 ## Hospital assistant
 
 The default provider is local Ollama. Install Ollama on the Django host and run

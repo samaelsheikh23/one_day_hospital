@@ -201,6 +201,20 @@ class PhoneLoginOTP(models.Model):
         indexes = [models.Index(fields=['user', '-created_at'])]
 
 
+class EmailLoginOTP(models.Model):
+    """Login codes are independent of password reset and SMS verification."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='email_otps')
+    email = models.EmailField()
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=['user', '-created_at'])]
+
+
 class SocialAccount(models.Model):
     """Links an external OAuth provider identity (Google / Apple) to a User."""
 

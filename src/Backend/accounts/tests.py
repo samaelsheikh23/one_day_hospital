@@ -389,6 +389,69 @@ class DoctorDirectoryTests(BaseAPITestCase):
         self.assertEqual(c.delete(f'/api/doctors/{self.doctor.pk}/').status_code, 409)
 
 
+class EmailOTPLoginTests(BaseAPITestCase):
+    url = '/api/accounts/email-otp/'
+    account = {'email': 'sama@example.test', 'portal': 'patient'}
+
+    def test_email_code_is_single_use_and_separate_from_reset_and_staff_portals(self):
+        c = APIClient()
+        response = c.post(self.url + 'request/', self.account, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        code = self.last_code()
+        self.assertNotIn(code, str(response.data))
+        payload = {**self.account, 'code': code}
+        self.assertEqual(c.post('/api/accounts/password-reset/verify/', payload, format='json').status_code, 400)
+        self.assertEqual(c.post(self.url + 'verify/', {**payload, 'portal': 'admin'}, format='json').status_code, 400)
+        login = c.post(self.url + 'verify/', payload, format='json')
+        self.assertEqual(login.status_code, 200, login.data)
+        self.assertIn('access', login.data)
+        self.assertEqual(c.post(self.url + 'verify/', payload, format='json').status_code, 400)
+
+    def test_unknown_email_and_wrong_portal_do_not_dispatch_mail(self):
+        c = APIClient()
+        for payload in [{'email': 'missing@example.org'}, {**self.account, 'portal': 'doctor'}]:
+            r = c.post(self.url + 'request/', payload, format='json')
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.data['channel'], 'email')
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_email_and_sms_resend_limit(self):
+        c = APIClient()
+        with self.settings(OTP_RATE_LIMITS=True):
+            for path, data in [(self.url, self.account), ('/api/accounts/login-otp/', {'phone_number': '01012345678'})]:
+                self.assertEqual(c.post(path + 'request/', data, format='json').status_code, 200)
+                second = c.post(path + 'request/', data, format='json')
+                self.assertEqual(second.status_code, 400)
+                self.assertIn('Too many', str(second.data))
+
+    def test_expiry_and_failed_attempts(self):
+        from accounts.models import EmailLoginOTP
+        c = APIClient()
+        c.post(self.url + 'request/', self.account, format='json')
+        code = self.last_code()
+        bad = '000000' if code != '000000' else '999999'
+        with self.settings(PASSWORD_RESET_MAX_ATTEMPTS=1):
+            for attempt in [bad, code]:
+                res = c.post(self.url + 'verify/', {**self.account, 'code': attempt}, format='json')
+                self.assertEqual(res.status_code, 400)
+        EmailLoginOTP.objects.update(created_at=timezone.now() - dt.timedelta(minutes=12))
+        r = c.post(self.url + 'verify/', {**self.account, 'code': code}, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_dedicated_smtp_transport_even_when_other_mail_is_disabled(self):
+        from unittest.mock import patch
+        from django.core.mail.backends.locmem import EmailBackend
+        c = APIClient()
+        with self.settings(OTP_SMTP_ENABLED=True, EMAIL_HOST_USER='sender@example.org',
+                           EMAIL_HOST_PASSWORD='placeholder', EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend'), \
+             patch('accounts.services.get_connection', return_value=EmailBackend()) as smtp:
+            self.assertTrue(c.get('/api/settings/public/').data['email_enabled'])
+            for path in [self.url, '/api/accounts/password-reset/']:
+                self.assertEqual(c.post(path + 'request/', self.account, format='json').status_code, 200)
+            self.assertEqual(len(mail.outbox), 2)
+            smtp.assert_called_with(backend='django.core.mail.backends.smtp.EmailBackend')
+
+
 class PhoneOTPLoginTests(BaseAPITestCase):
 
     def test_phone_otp_request_and_verify_returns_jwt(self):

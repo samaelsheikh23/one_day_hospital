@@ -8,9 +8,9 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.mail import send_mail
+from django.core.mail import get_connection, send_mail
 from django.core.validators import validate_email
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -18,7 +18,7 @@ from core.exceptions import Conflict
 from core.services import get_setting
 
 from .models import (
-    DoctorProfile, PasswordResetCode, PatientProfile, PhoneLoginOTP,
+    DoctorProfile, EmailLoginOTP, PasswordResetCode, PatientProfile, PhoneLoginOTP,
     SocialAccount, User,
 )
 
@@ -242,12 +242,46 @@ def ensure_admin_remains(user, *, new_status=None, new_role=None):
 # reset codes
 # --------------------------------------------------------------------------
 
-def send_reset_code(user, *, invitation=False):
-    if settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
+def otp_mail_available():
+    if settings.OTP_SMTP_ENABLED:
+        return bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
+    return settings.EMAIL_BACKEND not in {
+        'django.core.mail.backends.console.EmailBackend', 'django.core.mail.backends.dummy.EmailBackend',
+    }
+
+
+def _mail_code(subject, body, user):
+    options = {}
+    if settings.OTP_SMTP_ENABLED:
+        options['connection'] = get_connection(backend='django.core.mail.backends.smtp.EmailBackend')
+    elif settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
         raise RuntimeError('Email delivery is disabled.')
+    if not send_mail(subject, body, None, [user.email], fail_silently=False, **options):
+        raise RuntimeError('Verification email was not accepted.')
+
+
+@transaction.atomic
+def _issue_code(model, user, **fields):
+    # Serialize reservations across serverless instances, before any external I/O.
+    now = timezone.now()
+    if settings.OTP_RATE_LIMITS:
+        is_sms = model is PhoneLoginOTP
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT pg_advisory_xact_lock(%s)', [920031 if is_sms else 920032])
+        recent = model.objects.filter(created_at__gte=now - timedelta(days=1))
+        personal = recent.filter(user=user)
+        if (personal.filter(created_at__gte=now - timedelta(seconds=60)).exists()
+                or personal.count() >= (5 if is_sms else 10)
+                or recent.count() >= (settings.OTP_SMS_DAILY_LIMIT if is_sms else 80)):
+            raise ValidationError({'detail': 'Too many code requests. Please wait before trying again.'})
     code = f'{secrets.randbelow(1_000_000):06d}'
-    PasswordResetCode.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
-    PasswordResetCode.objects.create(user=user, code_hash=make_password(code))
+    model.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
+    record = model.objects.create(user=user, code_hash=make_password(code), **fields)
+    return record, code
+
+
+def send_reset_code(user, *, invitation=False):
+    record, code = _issue_code(PasswordResetCode, user)
     ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if invitation:
         subject = 'Your One Day Hospital account invitation'
@@ -258,8 +292,11 @@ def send_reset_code(user, *, invitation=False):
         subject = 'Your One Day Hospital verification code'
         body = (f'Your verification code is {code}.\n'
                 f'It expires in {ttl} minutes. If you did not ask for it, ignore this email.\n')
-    is_smtp = settings.EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
-    send_mail(subject, body, None, [user.email], fail_silently=not is_smtp)
+    try:
+        _mail_code(subject, body, user)
+    except Exception:
+        PasswordResetCode.objects.filter(pk=record.pk).update(used_at=timezone.now())
+        raise
     return code  # returned for tests; never put it in an API response
 
 
@@ -360,13 +397,7 @@ def send_phone_otp(phone_number, *, portal=None):
     from . import sms
 
     user = find_user_by_phone(phone_number, portal=portal)
-    code = f'{secrets.randbelow(1_000_000):06d}'
-    PhoneLoginOTP.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
-    PhoneLoginOTP.objects.create(
-        user=user,
-        phone_number=normalize_phone(phone_number),
-        code_hash=make_password(code),
-    )
+    record, code = _issue_code(PhoneLoginOTP, user, phone_number=normalize_phone(phone_number))
     ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if not getattr(settings, 'TESTING', False):
         if sms.is_sms_configured():
@@ -378,8 +409,13 @@ def send_phone_otp(phone_number, *, portal=None):
                 )
             else:
                 otp_text = f'Your One Day Hospital login OTP is {code}. Valid for {ttl} minutes.'
-            sms.send_sms(user.phone_number, otp_text)
+            try:
+                sms.send_sms(user.phone_number, otp_text)
+            except sms.SMSDeliveryError:
+                PhoneLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
+                raise
         else:
+            PhoneLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
             raise sms.SMSDeliveryError(
                 'WhatsApp / SMS gateway is not configured. Set GREENAPI_ID_INSTANCE / '
                 'GREENAPI_API_TOKEN (or SMS credentials) in src/Backend/.env.',
@@ -391,23 +427,59 @@ def send_phone_otp(phone_number, *, portal=None):
     return user, code
 
 
-def verify_phone_otp(phone_number, code, *, portal=None):
-    user = find_user_by_phone(phone_number, portal=portal)
-    clean_code = to_ascii_digits(code).strip()
-    record = PhoneLoginOTP.objects.filter(user=user, used_at__isnull=True).order_by('-created_at').first()
+def _consume_login_code(model, user, code, **fields):
     ttl = timedelta(minutes=settings.PASSWORD_RESET_CODE_TTL_MINUTES)
-    if (record is None or timezone.now() - record.created_at > ttl
-            or record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS):
-        raise ValidationError({'code': 'The OTP code has expired. Request a new one.'})
-    record.attempts += 1
-    record.save(update_fields=['attempts'])
-    if not check_password(clean_code, record.code_hash):
+    with transaction.atomic():
+        record = (model.objects.select_for_update()
+                  .filter(user=user, used_at__isnull=True, **fields).order_by('-created_at').first())
+        if (record is None or timezone.now() - record.created_at > ttl
+                or record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS):
+            raise ValidationError({'code': 'The OTP code has expired. Request a new one.'})
+        record.attempts += 1
+        correct = check_password(to_ascii_digits(code).strip(), record.code_hash)
+        if correct:
+            record.used_at = timezone.now()
+        record.save(update_fields=['attempts', 'used_at'])
+    # Keep the failed attempt even when DRF returns a validation error.
+    if not correct:
         raise ValidationError({'code': 'The OTP code is incorrect.'})
-    record.used_at = timezone.now()
-    record.save(update_fields=['used_at'])
     user.last_login = timezone.now()
     user.save(update_fields=['last_login'])
     return user
+
+
+def verify_phone_otp(phone_number, code, *, portal=None):
+    user = find_user_by_phone(phone_number, portal=portal)
+    return _consume_login_code(PhoneLoginOTP, user, code, phone_number=normalize_phone(phone_number))
+
+
+def _active_email_user(email, portal):
+    users = User.objects.filter(email__iexact=normalize_email(email), deleted_at__isnull=True,
+                                status=User.Status.ACTIVE, is_active=True)
+    return (users.filter(role=portal) if portal else users).first()
+
+
+def send_email_otp(email, *, portal=None):
+    if not otp_mail_available():
+        raise ValidationError({'detail': 'Email verification is currently unavailable.'})
+    user = _active_email_user(email, portal)
+    if user is None:
+        return
+    record, code = _issue_code(EmailLoginOTP, user, email=user.email.lower())
+    try:
+        _mail_code('One Day Hospital sign-in code',
+                   f'Your sign-in code is {code}. It expires in {settings.PASSWORD_RESET_CODE_TTL_MINUTES} '
+                   'minutes. Do not share it. Ignore this message if you did not request it.', user)
+    except Exception:
+        EmailLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
+        raise ValidationError({'detail': 'Could not send the verification email. Please try again later.'})
+
+
+def verify_email_otp(email, code, *, portal=None):
+    user = _active_email_user(email, portal)
+    if not user:
+        raise ValidationError({'code': 'The OTP code is incorrect.'})
+    return _consume_login_code(EmailLoginOTP, user, code, email=user.email.lower())
 
 
 # --------------------------------------------------------------------------

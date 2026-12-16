@@ -26,10 +26,7 @@ class PublicSettingsView(APIView):
         data['time_zone'] = dj_settings.TIME_ZONE
         data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
         data['phone_otp_enabled'] = sms.is_sms_configured()
-        data['email_enabled'] = dj_settings.EMAIL_BACKEND not in {
-            'django.core.mail.backends.console.EmailBackend',
-            'django.core.mail.backends.dummy.EmailBackend',
-        }
+        data['email_enabled'] = account_services.otp_mail_available()
         data['google_client_id'] = getattr(dj_settings, 'GOOGLE_CLIENT_ID', '')
         data['google_oauth_enabled'] = bool(data['google_client_id'])
         data['apple_client_id'] = getattr(dj_settings, 'APPLE_CLIENT_ID', '')
