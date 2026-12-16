@@ -30,7 +30,7 @@ _LETTERS = str.maketrans(dict(zip('abcdefghijklmnopqrstuvwxyz', [
 ])))
 
 
-def arabic_doctor_name(name):
+def arabic_display_name(name):
     """Transliterate for display only. Never change an account or a search identifier."""
     def phonetic(match):
         word = match.group()
@@ -41,6 +41,10 @@ def arabic_doctor_name(name):
             word = word.replace(pair, sound)
         return word.translate(_LETTERS)
 
-    clean = re.sub(r'^dr\.?\s+', '', name.strip().lower())
+    clean = name.strip().lower()
     known = _NAME_PARTS.sub(lambda m: _NAMES[m.group()], clean)
     return re.sub('[a-z]+', phonetic, known)
+
+
+def arabic_doctor_name(name):
+    return arabic_display_name(re.sub(r'^dr\.?\s+', '', name.strip(), flags=re.I))

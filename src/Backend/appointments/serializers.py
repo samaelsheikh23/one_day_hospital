@@ -51,6 +51,7 @@ class AppointmentListSerializer(serializers.ModelSerializer):
     def get_patient(self, appt):
         user = appt.patient.user
         data = {'id': user.pk, 'patient_id': user.display_id, 'full_name': user.display_name,
+                'full_name_ar': user.full_name_ar,
                 'phone_number': user.phone_number}
         request = self.context.get('request')
         if request is not None and request.user.role in (

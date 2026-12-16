@@ -238,8 +238,8 @@ if EMAIL_HOST == 'smtp.gmail.com':
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '').strip() or 587)
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '').strip() or 15)
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER or 'samaelsheikh2006@gmail.com'
-SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip() or 'samaelsheikh2006@gmail.com'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER or 'no-reply@example.org'
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip() or EMAIL_HOST_USER
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -290,7 +290,7 @@ SIMPLE_JWT = {
 }
 
 # Password reset codes (6 digits, emailed via SMTP).
-# The public demo sends verification codes only. All other mail stays disabled.
+# The hosted site sends verification codes only. All other mail stays disabled.
 OTP_SMTP_ENABLED = env_bool('OTP_SMTP_ENABLED', False)
 OTP_RATE_LIMITS = not TESTING
 OTP_SMS_DAILY_LIMIT = int(os.environ.get('OTP_SMS_DAILY_LIMIT', '20'))

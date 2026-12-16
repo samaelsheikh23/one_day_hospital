@@ -6,6 +6,8 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
 
+from core.localization import arabic_display_name
+
 
 class User(AbstractUser):
 
@@ -94,6 +96,10 @@ class User(AbstractUser):
     @property
     def display_name(self):
         return self.get_full_name() or self.username
+
+    @property
+    def full_name_ar(self):
+        return arabic_display_name(self.get_full_name())
 
     def __str__(self):
         return f"{self.username} - {self.role}"

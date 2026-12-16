@@ -147,6 +147,6 @@ Offline only: payments are created by `confirm/`. Receipt number = `REC-<year>-<
   editing the matrix does not change what a role can do yet.
 * The profile endpoint stores preferences and a JPEG, PNG or WebP data URL. Send an empty
   string as `profile_photo` to remove the photo.
-* Hosted accounts use Django password hashes. The demo database requires an empty
+* Hosted accounts use Django password hashes. The hosted database requires an empty
   `plain_password` column. The legacy plaintext option is restricted to isolated local development and tests.
 * Visit-report PDF downloads, medical attachments and online payments are unavailable.

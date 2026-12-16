@@ -183,7 +183,8 @@ class ContactMessageView(APIView):
             raise ValidationError({'message': 'Message is too long (max 3000 characters).'})
 
         user = request.user if request.user.is_authenticated else None
-        support_email = getattr(dj_settings, 'SUPPORT_EMAIL', 'samaelsheikh2006@gmail.com')
+        support_email = dj_settings.SUPPORT_EMAIL
+        deliver = bool(support_email) and dj_settings.EMAIL_BACKEND != 'django.core.mail.backends.dummy.EmailBackend'
 
         record = ContactMessage.objects.create(
             name=name,
@@ -192,13 +193,13 @@ class ContactMessageView(APIView):
             message=message,
             source=source,
             user=user,
-            emailed_to=support_email,
+            emailed_to=support_email if deliver else '',
         )
 
-        if dj_settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
+        if not deliver:
             return Response({
                 'id': record.pk,
-                'detail': 'Message saved in the demo. Email delivery is disabled.',
+                'detail': 'Message saved. Email delivery is disabled.',
             }, status=status.HTTP_201_CREATED)
 
         source_label = 'IT Support / Help' if source == ContactMessage.Source.IT_SUPPORT else 'Contact Us'
@@ -235,7 +236,6 @@ class ContactMessageView(APIView):
             {
                 'id': record.pk,
                 'detail': 'Message sent! Our support team will reply shortly.',
-                'emailed_to': support_email,
             },
             status=status.HTTP_201_CREATED,
         )

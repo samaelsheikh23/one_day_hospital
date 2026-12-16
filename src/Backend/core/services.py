@@ -7,7 +7,7 @@ from .models import SystemSetting
 SETTING_DEFINITIONS = {
     'hospital_name': {'default': 'Damanhour University Hospital', 'type': str, 'max_length': 150},
     'display_name': {'default': 'One Day Hospital', 'type': str, 'max_length': 150},
-    'support_email': {'default': 'samaelsheikh2006@gmail.com', 'type': str, 'max_length': 150},
+    'support_email': {'default': '', 'type': str, 'max_length': 150},
     'support_phone': {'default': '01212100574', 'type': str, 'max_length': 40},
     'working_hours': {'default': 'Saturday – Thursday · 09:00 AM – 10:00 PM', 'type': str, 'max_length': 150},
     'currency': {'default': 'EGP', 'type': str, 'choices': ['EGP', 'USD', 'EUR']},
@@ -88,6 +88,8 @@ def all_settings():
 
 def validate_setting(key, value):
     d = SETTING_DEFINITIONS[key]
+    if key == "support_email" and value == "":
+        return value
     if d['type'] is bool:
         if not isinstance(value, bool):
             raise ValidationError({key: 'Must be true or false.'})

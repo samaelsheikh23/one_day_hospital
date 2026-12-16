@@ -342,7 +342,7 @@ class MeSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'display_id', 'username', 'email', 'phone_number', 'role', 'status',
-            'first_name', 'last_name', 'full_name', 'national_id', 'job_title', 'department',
+            'first_name', 'last_name', 'full_name', 'full_name_ar', 'national_id', 'job_title', 'department',
             'work_location', 'date_joined', 'last_login', 'has_password',
             'profile_photo', 'preferences',
             'patient_profile', 'doctor_profile',
@@ -477,7 +477,7 @@ class UserListSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id', 'display_id', 'full_name', 'username', 'email', 'phone_number',
+            'id', 'display_id', 'full_name', 'full_name_ar', 'username', 'email', 'phone_number',
             'national_id', 'role', 'status', 'job_title', 'department', 'work_location', 'governorate',
             'date_joined', 'last_login',
         ]
@@ -643,7 +643,7 @@ class PatientListSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id', 'patient_id', 'full_name', 'email', 'phone_number', 'status',
+            'id', 'patient_id', 'full_name', 'full_name_ar', 'email', 'phone_number', 'status',
             'gender', 'age', 'governorate', 'total_visits', 'last_appointment', 'date_joined',
         ]
 

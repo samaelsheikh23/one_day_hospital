@@ -1,8 +1,8 @@
 # One Day Hospital 🏥
 
-[Open the bilingual booking demo](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.vercel.app/api/health/)
+[Open the bilingual booking site](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.vercel.app/api/health/)
 
-Use fictional details only. Appointments and cash receipts are simulated. If the free service is asleep, the first request can take about a minute. The site works independently of any local computer.
+The published database uses replacement identities. The site records bookings and cash receipts without processing real payments. If the free service is asleep, the first request can take about a minute. The site works independently of any local computer.
 
 ## 1. Project Overview
 
@@ -161,14 +161,14 @@ Copy-Item .env.example .env
 
 Visit [the local site](http://127.0.0.1:8000/). The optional development dataset uses shared test passwords. Never run `seed_demo` against a hosted database. To run tests, use `.\.venv\Scripts\python.exe manage.py test` with a local PostgreSQL user that can create test databases.
 
-### Hosted demo
+### Hosted site
 
 - GitHub Actions publishes `src/Frontend` from `main` to GitHub Pages. `config.js` contains the public Vercel origin. Never add database credentials to the frontend.
 - The Django API runs on Vercel Hobby with the Django framework preset and `src/Backend` as the project root. Deploy from the repository root with `vercel deploy --prod --project one-day-hospital-sama23`. The backend deployment is independent of the Pages workflow.
-- Apply `python manage.py migrate` with the intended database environment before releasing schema changes. On an empty demonstration database only, `python manage.py seed_public_demo` initializes the directory with sign-in disabled until passwords are set. Redeployments preserve data.
+- Apply `python manage.py migrate` with the intended database environment before releasing schema changes. Redeployments preserve the records in Supabase. The hosted database does not need a seed command.
 - Supabase hosts PostgreSQL. Django uses a dedicated login with a private `hospital` schema and `hospital, extensions` search path. The `btree_gist` extension is in `extensions`. Keep the schema outside the Data API and deny public access. Use the TLS session pooler URL as `DATABASE_URL` in Vercel. Keep `DJANGO_SECRET_KEY` in Vercel as well. Set `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=one-day-hospital-sama23.vercel.app` and `CORS_ALLOWED_ORIGINS=https://samaelsheikh23.github.io`.
-- For this demo, the database requires an empty `plain_password` column. New passwords are hashed by Django. The demo supports passwords, Google sign-in and one-time codes for registered email addresses and phone numbers. The demo accounts use fictional addresses. Use their passwords instead of requesting delivery to a fictional destination.
-- Set the public web OAuth client ID as `GOOGLE_CLIENT_ID` in Vercel. The Google client must allow the JavaScript origin `https://samaelsheikh23.github.io`. For SMTP codes use `OTP_SMTP_ENABLED=True`, the SMTP connection settings and a Gmail app password. Other mail remains disabled in the hosted demo. Configure httpSMS credentials in Vercel and keep its Android gateway connected. SMS uses the configured mobile plan.
+- The database requires an empty `plain_password` column. Django hashes all passwords. Use the assigned passwords for accounts with replacement identities. Google and one-time codes require real, linked contact details.
+- Set the public web OAuth client ID as `GOOGLE_CLIENT_ID` in Vercel. The Google client must allow the JavaScript origin `https://samaelsheikh23.github.io`. For SMTP codes use `OTP_SMTP_ENABLED=True`, the SMTP connection settings and a Gmail app password. Other mail remains disabled on the hosted site. Configure httpSMS credentials in Vercel and keep its Android gateway connected. SMS uses the configured mobile plan.
 - For general questions, users can opt in to Llama 3.3 on Cloudflare Workers AI. The Worker in `src/Assistant` requires a shared secret stored outside Git. Use `wrangler deploy` from that directory for Worker changes. The app falls back to directory and appointment data if generation is unavailable. For local generative replies, install Ollama and run `ollama pull qwen3:4b-instruct`. Set `ASSISTANT_PROVIDER=ollama` in the local `.env`.
 
 See [API documentation](src/Backend/docs/API.md), [project requirements](docs/requirements.md) and [diagrams](docs/diagrams).

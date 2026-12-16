@@ -148,6 +148,15 @@ class NotificationTests(BaseAPITestCase):
 
 class AssistantChatTests(BaseAPITestCase):
 
+    def test_arabic_names_follow_the_current_account(self):
+        client = self.as_user(self.patient_user)
+        self.patient_user.first_name = 'Reem'
+        self.patient_user.last_name = 'Farouk'
+        self.patient_user.save()
+        me = client.get('/api/accounts/me/').data
+        self.assertEqual(me['full_name'], 'Reem Farouk')
+        self.assertEqual(me['full_name_ar'], 'ريم فاروق')
+
     def test_arabic_directory_keeps_original_names(self):
         from core.localization import arabic_doctor_name
         names = {
@@ -339,6 +348,21 @@ class AssistantChatTests(BaseAPITestCase):
 
 class ContactSupportTests(BaseAPITestCase):
 
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend', SUPPORT_EMAIL='inbox@example.org')
+    def test_disabled_mail_does_not_publish_or_store_a_private_inbox(self):
+        from core.models import ContactMessage
+
+        self.assertEqual(APIClient().get('/api/settings/public/').data['support_email'], '')
+        result = APIClient().post('/api/contact/', {
+            'name': 'Ali Hassan', 'email': 'ali@example.org',
+            'subject': 'Clinic hours', 'message': 'When does the clinic open?',
+        }, format='json')
+        self.assertEqual(result.status_code, 201)
+        self.assertNotIn('emailed_to', result.data)
+        self.assertNotIn('demo', result.data['detail'].lower())
+        self.assertEqual(ContactMessage.objects.get(pk=result.data['id']).emailed_to, '')
+
+    @override_settings(SUPPORT_EMAIL='inbox@example.org')
     def test_contact_and_it_support_sends_email_to_support(self):
         from django.core import mail
         from django.test import override_settings
@@ -364,9 +388,9 @@ class ContactSupportTests(BaseAPITestCase):
                 'source': 'it_support',
             }, format='json')
             self.assertEqual(ok.status_code, 201, ok.data)
-            self.assertEqual(ok.data['emailed_to'], 'samaelsheikh2006@gmail.com')
+            self.assertNotIn('emailed_to', ok.data)
             self.assertEqual(len(mail.outbox), 1)
-            self.assertEqual(mail.outbox[0].to, ['samaelsheikh2006@gmail.com'])
+            self.assertEqual(mail.outbox[0].to, ['inbox@example.org'])
             self.assertEqual(mail.outbox[0].reply_to, ['ali.hassan@example.org'])
             self.assertIn('IT Support / Help', mail.outbox[0].subject)
             self.assertIn('Please help me update my schedule.', mail.outbox[0].body)

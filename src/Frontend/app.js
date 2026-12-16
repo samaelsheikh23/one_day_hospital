@@ -2,9 +2,7 @@
 // INTERNATIONALIZATION (i18n - ENGLISH / ARABIC)
 // =========================================================================
 const AR = {
-"Message saved in the demo. Email delivery is disabled.":"اتحفظت رسالتك في النسخة التجريبية. إرسال البريد الإلكتروني غير مفعّل.",
-"Demo only. Please use fictional data.":"نسخة تجريبية فقط. يُرجى استخدام بيانات وهمية.",
-"Connecting to the clinic. The first visit may take about a minute.":"جارٍ الاتصال بالعيادة. قد يستغرق الفتح الأول حوالي دقيقة.",
+"Message saved. Email delivery is disabled.":"حُفظت رسالتك. إرسال البريد الإلكتروني غير مفعّل.",
 "ID:":"الرقم:",
 "One Day Hospital":"مستشفى اليوم الواحد",
 "Damanhour University Hospital":"مستشفى دمنهور الجامعي",
@@ -125,42 +123,6 @@ const AR = {
 "Dedicated care for infants, children, and adolescents including vaccinations.":"رعاية متخصصة للرضع والأطفال والمراهقين وتشمل التطعيمات.",
 "Women's health, prenatal monitoring, and specialized outpatient care.":"صحة المرأة ومتابعة الحمل ورعاية متخصصة بالعيادات الخارجية.",
 "Minimally invasive same-day procedures and surgical consultations.":"عمليات اليوم الواحد بأقل تدخل جراحي واستشارات جراحية.",
-"Dr. Laila Adel":"د. ليلى عادل",
-"Laila Adel":"ليلى عادل",
-"Dr. Karim Nabil":"د. كريم نبيل",
-"Karim Nabil":"كريم نبيل",
-"Dr. Sara Mahmoud":"د. سارة محمود",
-"Sara Mahmoud":"سارة محمود",
-"Dr. Ahmed Hassan":"د. أحمد حسن",
-"Ahmed Hassan":"أحمد حسن",
-"Dr. Omar Farouk":"د. عمر فاروق",
-"Omar Farouk":"عمر فاروق",
-"Dr. Youssef Ali":"د. يوسف علي",
-"Youssef Ali":"يوسف علي",
-"Dr. Mona El-Sayed":"د. منى السيد",
-"Mona El-Sayed":"منى السيد",
-"Dr. Nour Ibrahim":"د. نور إبراهيم",
-"Nour Ibrahim":"نور إبراهيم",
-"Dr. Nadia Youssef":"د. نادية يوسف",
-"Dr. Karim Adel":"د. كريم عادل",
-"Dr. Hany Soliman":"د. هاني سليمان",
-"Dr. Mona El-Masry":"د. منى المصري",
-"Dr. Tarek Mansour":"د. طارق منصور",
-"Dr. Salma Nabil":"د. سلمى نبيل",
-"Dr. Dina Khalil":"د. دينا خليل",
-"Dr. Sherif Gamal":"د. شريف جمال",
-"Dr. Walid Samy":"د. وليد سامي",
-"Mariam Hassan":"مريم حسن",
-"Nour Ahmed":"نور أحمد",
-"Hana Mostafa":"هنا مصطفى",
-"Sama Elsheikh":"سما الشيخ",
-"Sama Elshikh":"سما الشيخ",
-"Sama":"سما",
-"Youssef Adel":"يوسف عادل",
-"Mariam Tarek":"مريم طارق",
-"Khaled Mansour":"خالد منصور",
-"Nourhan Samy":"نورهان سامي",
-"Mona Adel":"منى عادل",
 "System Admin":"مدير النظام",
 "Senior Consultant of Internal Medicine":"استشاري أول الباطنة",
 "Consultant of Restorative Dentistry":"استشاري العلاج التحفظي للأسنان",
@@ -445,7 +407,6 @@ const AR = {
 "Mark all as read":"تحديد الكل كمقروء",
 "Appointment Confirmed":"تم تأكيد الموعد",
 "Medical Report Ready":"التقرير الطبي جاهز",
-"Dr. Sara Mahmoud uploaded your Dentistry visit report.":"د. سارة محمود رفعت تقرير زيارة الأسنان.",
 "Profile Verified":"تم توثيق الملف",
 "Your One Day Hospital patient profile has been verified.":"تم توثيق ملفك في مستشفى اليوم الواحد.",
 "Manage your notification preferences and account security.":"إدارة الإشعارات وأمان الحساب.",
@@ -732,7 +693,6 @@ const AR = {
 "Patient Arrived":"وصل مريض",
 "Pending Cash Invoice":"فاتورة نقدية معلقة",
 "Walk-in Request":"طلب بدون حجز",
-"New walk-in inquiry for Dentistry clinic (Dr. Sara Mahmoud).":"استفسار جديد بدون حجز لعيادة الأسنان (د. سارة محمود).",
 "Your photo and contact details.":"صورتك وبيانات التواصل.",
 "Desk Location":"مكان المكتب",
 "Desk alerts, language and account security.":"تنبيهات المكتب واللغة وأمان الحساب.",
@@ -1364,14 +1324,16 @@ const AR_PATTERNS = [
 const arCache = new WeakMap(); // node -> { en, ar } so switching back is exact
 
 // Keep names and their search forms separate from values sent back to the API.
-const doctorNamesAr = new Map();
+const namesAr = new Map();
 
-function rememberDoctorName(doctor) {
-  if (!doctor?.full_name || !doctor.full_name_ar) return;
-  const english = doctor.full_name.trim().replace(/^Dr\.?\s+/i, "");
-  const arabic = doctor.full_name_ar.trim();
-  doctorNamesAr.set(english.toLowerCase(), arabic);
-  doctorNamesAr.set(`dr. ${english.split(/\s+/)[0].toLowerCase()}`, `د. ${arabic.split(/\s+/)[0]}`);
+function rememberDisplayName(person, isDoctor = false) {
+  if (!person?.full_name || !person.full_name_ar) return;
+  const english = person.full_name.trim().replace(/^Dr\.?\s+/i, "");
+  const arabic = person.full_name_ar.trim();
+  namesAr.set(english.toLowerCase(), arabic);
+  if (isDoctor) {
+    namesAr.set("dr. " + english.split(/\s+/)[0].toLowerCase(), "د. " + arabic.split(/\s+/)[0]);
+  }
 }
 
 function normalizeSearch(value) {
@@ -1386,8 +1348,8 @@ function matchesDisplayText(query, ...values) {
 
 function trCore(t) {
   if (Object.prototype.hasOwnProperty.call(AR, t)) return AR[t];
-  const doctorName = doctorNamesAr.get(t.toLowerCase());
-  if (doctorName) return doctorName;
+  const displayName = namesAr.get(t.toLowerCase());
+  if (displayName) return displayName;
   if (/^(?:Arabic|English|French|Frinch|German|Spanish)(?:\s*(?:[,،&]|and)\s*(?:Arabic|English|French|Frinch|German|Spanish))+$/i.test(t)) {
     return t.split(/\s*(?:[,،&]|and)\s*/i).map(trText).join("، ");
   }
@@ -1460,9 +1422,9 @@ function startTranslator() {
 // =========================================================================
 // API CONFIGURATION, JWT AUTH & DATA MAPPERS
 // =========================================================================
-const hostedDemo = location.hostname.endsWith(".github.io");
+const onGitHubPages = location.hostname.endsWith(".github.io");
 const API_BASE_URL = (() => {
-  if (hostedDemo) return window.ODH_API_BASE;
+  if (onGitHubPages) return window.ODH_API_BASE;
   if (document.querySelector('meta[name="odh-api-origin"]')) return location.origin;
   if (location.protocol === "file:") return "http://127.0.0.1:8000";
   if (["localhost", "127.0.0.1"].includes(location.hostname)) {
@@ -1963,7 +1925,7 @@ function mapSpecialty(s) {
 }
 
 function mapDoctor(d) {
-  rememberDoctorName(d);
+  rememberDisplayName(d, true);
   const langs = (d.languages || "Arabic, English")
     .split(/,| and /i)
     .map(x => x.trim())
@@ -2041,6 +2003,7 @@ function mapPatientAppointment(a) {
 }
 
 function mapStaffAppointment(a) {
+  rememberDisplayName(a.patient);
   const uiStatus = ["pending", "confirmed"].includes(a.status) ? "upcoming" : a.status;
   return {
     id: a.code || String(a.id),
@@ -2086,6 +2049,7 @@ function mapNotification(n) {
 }
 
 function mapPaymentRow(p) {
+  rememberDisplayName(p.patient);
   const payStatus = p.payment_status === "unpaid" ? "Pending" : capitalize(p.payment_status);
   return {
     id: p.receipt_number || p.code || `APT-${p.id}`,
@@ -2104,6 +2068,7 @@ function mapPaymentRow(p) {
 }
 
 function mapAdminUser(u) {
+  rememberDisplayName(u);
   return {
     id: String(u.id),
     rawId: u.id,
@@ -2125,7 +2090,10 @@ function applyUserProfile(me) {
   if (state.user?.id !== me.id && state.chatbotMessages.length) resetChatSession();
   const pp = me.patient_profile || {};
   const dp = me.doctor_profile || null;
-  rememberDoctorName(dp);
+  rememberDisplayName(me, me.role === "doctor");
+  if (me.first_name && me.full_name_ar) {
+    namesAr.set(me.first_name.toLowerCase(), me.full_name_ar.split(/\s+/)[0]);
+  }
   const prefs = (me.preferences && typeof me.preferences === "object") ? me.preferences : {};
   state.profilePhoto = me.profile_photo || "";
   if (["dark", "light"].includes(prefs.theme)) {
@@ -2235,7 +2203,7 @@ function applyUserProfile(me) {
 async function loadPublicCatalog() {
   state.loading.public = true;
   state.errors.public = null;
-  if (hostedDemo) renderApp();
+  if (onGitHubPages) renderApp();
   try {
     const [pubSettings, specsRes, docsRes] = await Promise.all([
       apiRequest("/api/settings/public/", { auth: false }).catch(() => null),
@@ -2396,7 +2364,9 @@ async function loadPortalDataForRole(role) {
       ]);
       state.recDashboard = dashRes;
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
-      state.recPatients = (patRes?.results || []).map(p => ({
+      const patients = patRes?.results || [];
+      patients.forEach(p => rememberDisplayName(p));
+      state.recPatients = patients.map(p => ({
         id: String(p.id),
         patientId: p.patient_id,
         name: p.full_name,
@@ -2443,7 +2413,7 @@ async function loadPortalDataForRole(role) {
         state.adminSystemSettings = {
           hospitalName: sysRes.hospital_name || "Damanhour University Hospital",
           displayName: sysRes.display_name || "One Day Hospital",
-          supportEmail: sysRes.support_email || "samaelsheikh2006@gmail.com",
+          supportEmail: sysRes.support_email || "",
           supportPhone: sysRes.support_phone || "01212100574",
           workingHours: sysRes.working_hours || "Saturday – Thursday · 09:00 AM – 10:00 PM",
           currency: sysRes.currency || "EGP",
@@ -2619,7 +2589,7 @@ const state = {
   adminSystemSettings: {
     hospitalName: "Damanhour University Hospital",
     displayName: "One Day Hospital",
-    supportEmail: "samaelsheikh2006@gmail.com",
+    supportEmail: "",
     supportPhone: "01212100574",
     workingHours: "Saturday – Thursday · 09:00 AM – 10:00 PM",
     currency: "EGP",
@@ -2934,7 +2904,7 @@ function portalShell({ role, roleLabel, name, subtitle, items, tabAttr, tabClass
             <div class="hover-card p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div class="text-xs font-bold text-slate-800">IT Support &amp; Help</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Need help with the system?</div>
-              <div class="text-[10px] text-slate-400 mt-1 truncate">samaelsheikh2006@gmail.com</div>
+              <div class="text-[10px] text-slate-400 mt-1 truncate">${escapeHtml(state.publicSettings?.support_email || "")}</div>
               <button type="button" data-scroll-sec="contact" data-support-contact="1" class="scroll-nav-btn text-[11px] font-semibold text-[#1D63B8] hover:underline mt-1.5 inline-block"><span>Contact Support</span> <span class="rtl-flip inline-block">→</span></button>
             </div>
             <button id="${logoutId}" type="button" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
@@ -3469,10 +3439,10 @@ function renderLanding() {
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Address</div>
                   <div class="text-blue-50 mt-0.5">Damanhour University Hospital<br />Damanhour, Beheira, Egypt</div>
                 </div>
-                <div>
+                ${state.publicSettings?.support_email ? `<div>
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Email</div>
-                  <a href="mailto:samaelsheikh2006@gmail.com" class="text-blue-50 mt-0.5 inline-block hover:underline">samaelsheikh2006@gmail.com</a>
-                </div>
+                  <a href="mailto:${escapeHtml(state.publicSettings.support_email)}" class="text-blue-50 mt-0.5 inline-block hover:underline">${escapeHtml(state.publicSettings.support_email)}</a>
+                </div>` : ""}
                 <div>
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Working Hours</div>
                   <div class="text-blue-50 mt-0.5">${escapeHtml(state.publicSettings?.working_hours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}</div>
@@ -3571,7 +3541,7 @@ function renderPatientPortal() {
     contentHtml = `
       <div class="space-y-6 fade-in">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">Welcome back, ${u.name.split(" ")[0]}</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">Welcome back, ${escapeHtml(u.name.split(" ")[0])}</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Here is an overview of your upcoming care and recent activity.</p>
         </div>
 
@@ -4379,7 +4349,7 @@ function renderDoctorPortal() {
         <div class="bg-[#0B2C52] rounded-2xl p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
           <div>
             <span class="inline-block px-2.5 py-1 rounded-full bg-white/10 text-blue-100 text-[11px] font-semibold mb-2">${d.specialty} · ${d.room}</span>
-            <h1 class="text-2xl sm:text-3xl font-bold">Welcome back, ${d.name.split(" ").slice(0, 2).join(" ")}</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold">Welcome back, ${escapeHtml(d.name.split(" ").slice(0, 2).join(" "))}</h1>
             <p class="text-sm text-blue-100/85 mt-1">You have ${todayAppts.length} appointments scheduled for today (${todayDate}).</p>
           </div>
           <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -5624,7 +5594,7 @@ function renderAdminPortal() {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
               <div><div class="text-xs text-slate-400">Hospital Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.hospitalName)}</div></div>
               <div><div class="text-xs text-slate-400">Website / Display Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.displayName)}</div></div>
-              <div><div class="text-xs text-slate-400">Support Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportEmail || "samaelsheikh2006@gmail.com")}</div></div>
+              <div><div class="text-xs text-slate-400">Support Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportEmail || "—")}</div></div>
               <div><div class="text-xs text-slate-400">Support Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportPhone || "01212100574")}</div></div>
               <div><div class="text-xs text-slate-400">Working Hours</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}</div></div>
               <div><div class="text-xs text-slate-400">Currency</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.currency)}</div></div>
@@ -5661,7 +5631,7 @@ function renderAdminPortal() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital Name</label><input type="text" id="ass-name" required value="${escapeHtml(ss.hospitalName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Website / Display Name</label><input type="text" id="ass-display" required value="${escapeHtml(ss.displayName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Email</label><input type="email" id="ass-email" required value="${escapeHtml(ss.supportEmail || "samaelsheikh2006@gmail.com")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Email</label><input type="email" id="ass-email" value="${escapeHtml(ss.supportEmail || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Phone</label><input type="text" id="ass-phone" required value="${escapeHtml(ss.supportPhone || "01212100574")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Working Hours</label><input type="text" id="ass-hours" required value="${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div>
@@ -6534,7 +6504,7 @@ function renderLogin() {
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="text-xs font-semibold text-slate-700">Password</label>
-              ${(!hostedDemo || state.publicSettings?.email_enabled) ? `<button type="button" data-route="forgot-password" class="nav-route text-xs font-semibold text-[#1D63B8] hover:underline">Forgot password?</button>` : ""}
+              ${(!onGitHubPages || state.publicSettings?.email_enabled) ? `<button type="button" data-route="forgot-password" class="nav-route text-xs font-semibold text-[#1D63B8] hover:underline">Forgot password?</button>` : ""}
             </div>
             ${passwordInputHtml({ id: "login-password", attrs: 'autocomplete="current-password" required', placeholder: "Enter your password", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
           </div>
@@ -6811,14 +6781,15 @@ function renderPasswordUpdated() {
 let lastViewKey = "";
 
 function renderApp() {
-  if (hostedDemo) {
-    const notice = document.getElementById("demo-notice");
-    notice.hidden = false;
-    notice.textContent = state.loading.public
-      ? "Connecting to the clinic. The first visit may take about a minute."
-      : "Demo only. Please use fictional data.";
-  }
   renderHeaderAuth();
+  const emailLink = document.getElementById("support-email");
+  if (emailLink) {
+    const email = state.publicSettings?.support_email || "";
+    emailLink.classList.toggle("lg:inline-flex", Boolean(email));
+    emailLink.querySelector("bdi").textContent = email;
+    if (email) emailLink.href = "mailto:" + email;
+    else emailLink.removeAttribute("href");
+  }
   const supportLink = document.getElementById("support-phone");
   if (supportLink) {
     const phone = state.publicSettings?.support_phone || "01212100574";
@@ -8292,7 +8263,7 @@ function bindDynamicEvents() {
     }
   });
 
-  // Contact / IT Support / Help form -> saves to DB & emails samaelsheikh2006@gmail.com
+  // Contact / IT Support / Help form
   document.getElementById("contact-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nameCheck = validateFullName(document.getElementById("contact-name")?.value || "");
