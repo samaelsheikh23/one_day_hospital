@@ -131,18 +131,18 @@
 
   <!-- Fixed Non-Scrolling Footer -->
   <footer id="main-footer" class="shrink-0 z-30 bg-[#0B2C52] text-white border-t border-white/10 w-full">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-12 sm:h-16 flex items-center justify-between gap-2 text-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-12 sm:min-h-16 py-1.5 grid grid-cols-[minmax(0,1fr)_auto] md:flex items-center justify-between gap-x-2 gap-y-0.5 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="font-bold text-white flex items-center gap-1.5 truncate">
           <i data-lucide="cross" class="w-3.5 h-3.5 text-blue-300 shrink-0"></i> <span class="truncate">One Day Hospital</span>
         </span>
-        <span class="hidden sm:inline text-blue-200/60">·</span>
-        <span class="hidden md:inline text-blue-100/80 truncate">Damanhour University Hospital</span>
+        <span class="hidden lg:inline text-blue-200/60">·</span>
+        <span class="hidden lg:inline text-blue-100/80 truncate">Damanhour University Hospital</span>
       </div>
 
-      <div class="flex items-center gap-4 text-blue-100/80 shrink-0">
+      <div class="order-last col-span-2 md:order-none flex items-center justify-center flex-wrap gap-x-3 sm:gap-x-4 text-[10px] sm:text-xs text-blue-100/80">
         <a id="support-phone" href="tel:01212100574" class="text-[11px] sm:text-xs inline-flex items-center gap-1 hover:text-white transition"><i data-lucide="phone" class="w-3.5 h-3.5 text-blue-300"></i> <bdi dir="ltr" data-no-i18n>01212100574</bdi></a>
-        <a id="support-email" class="hidden items-center gap-1 hover:text-white transition"><i data-lucide="mail" class="w-3.5 h-3.5 text-blue-300"></i> <bdi dir="ltr" data-no-i18n></bdi></a>
+        <a id="support-email" class="hidden items-center gap-1 hover:text-white transition break-all"><i data-lucide="mail" class="w-3.5 h-3.5 text-blue-300"></i> <bdi dir="ltr" data-no-i18n></bdi></a>
         <span class="hidden xl:inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-300"></i> Damanhour, Beheira, Egypt</span>
       </div>
 
@@ -162,6 +162,6 @@
   <div id="chatbot-root" data-no-i18n class="fixed bottom-14 sm:bottom-20 left-3 sm:left-4 z-40 max-w-[calc(100vw-1.5rem)]"></div>
 
   <script src="config.js?v=auth5"></script>
-  <script src="app.js?v=clinic6"></script>
+  <script src="app.js?v=contact7"></script>
 </body>
 </html>

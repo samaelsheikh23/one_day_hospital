@@ -2904,7 +2904,10 @@ function portalShell({ role, roleLabel, name, subtitle, items, tabAttr, tabClass
             <div class="hover-card p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div class="text-xs font-bold text-slate-800">IT Support &amp; Help</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Need help with the system?</div>
-              <div class="text-[10px] text-slate-400 mt-1 truncate">${escapeHtml(state.publicSettings?.support_email || "")}</div>
+              ${state.publicSettings?.support_email ? `
+                <a href="mailto:${escapeHtml(state.publicSettings.support_email)}" class="block text-[11px] text-[#1D63B8] mt-1 break-all hover:underline">
+                  <bdi dir="ltr" data-no-i18n>${escapeHtml(state.publicSettings.support_email)}</bdi>
+                </a>` : ""}
               <button type="button" data-scroll-sec="contact" data-support-contact="1" class="scroll-nav-btn text-[11px] font-semibold text-[#1D63B8] hover:underline mt-1.5 inline-block"><span>Contact Support</span> <span class="rtl-flip inline-block">→</span></button>
             </div>
             <button id="${logoutId}" type="button" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
@@ -3441,7 +3444,7 @@ function renderLanding() {
                 </div>
                 ${state.publicSettings?.support_email ? `<div>
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Email</div>
-                  <a href="mailto:${escapeHtml(state.publicSettings.support_email)}" class="text-blue-50 mt-0.5 inline-block hover:underline">${escapeHtml(state.publicSettings.support_email)}</a>
+                  <a href="mailto:${escapeHtml(state.publicSettings.support_email)}" dir="ltr" data-no-i18n class="text-blue-50 mt-0.5 inline-block break-all hover:underline">${escapeHtml(state.publicSettings.support_email)}</a>
                 </div>` : ""}
                 <div>
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Working Hours</div>
@@ -6785,7 +6788,8 @@ function renderApp() {
   const emailLink = document.getElementById("support-email");
   if (emailLink) {
     const email = state.publicSettings?.support_email || "";
-    emailLink.classList.toggle("lg:inline-flex", Boolean(email));
+    emailLink.classList.toggle("hidden", !email);
+    emailLink.classList.toggle("inline-flex", Boolean(email));
     emailLink.querySelector("bdi").textContent = email;
     if (email) emailLink.href = "mailto:" + email;
     else emailLink.removeAttribute("href");
