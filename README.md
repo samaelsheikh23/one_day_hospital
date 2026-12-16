@@ -4,12 +4,6 @@
 
 One Day Hospital is a bilingual appointment system for in-person visits at Damanhour University Hospital. Patients can compare doctors, fees and available times. Reception staff manage bookings and receipts, and doctors record the outcome of each visit.
 
-<p dir="rtl" lang="ar">يتيح موقع مستشفى اليوم الواحد للمرضى البحث عن طبيب ومعرفة سعر الكشف واختيار موعد في العيادة. يمكن للمريض تعديل الحجز ومتابعة الزيارات السابقة بالعربية أو الإنجليزية.</p>
-
-| English · Doctor directory | العربية · اختيار موعد |
-| :---: | :---: |
-| [![English doctor directory with specialty filters and consultation fees](docs/screenshots/doctors-en.png)](docs/screenshots/doctors-en.png) | [![Arabic doctor profile with the consultation fee, clinic hours and available times in dark mode](docs/screenshots/booking-ar.png)](docs/screenshots/booking-ar.png) |
-
 ## Book a visit
 
 1. Open **Doctors** and search by name or specialty. Select **View Details** to see the doctor's qualifications, clinic, fee and availability.
