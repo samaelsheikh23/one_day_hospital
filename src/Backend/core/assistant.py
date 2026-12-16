@@ -371,9 +371,9 @@ def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
 
 def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg):
     provider = settings.ASSISTANT_PROVIDER
-    if provider not in ('ollama', 'openai', 'gemini', 'vercel'):
+    if provider not in ('ollama', 'openai', 'gemini', 'cloudflare'):
         return None
-    if provider == 'vercel':
+    if provider == 'cloudflare':
         # Never forward history, identifiers, credentials or account details to a hosted model.
         history = []
         if re.search(r'@|(?:\d[\s-]*){6}|(?:APT|REC|PAT|DOC)-|password|passcode|otp|كلمة (?:المرور|السر)|رقم قومي', text, re.I):
@@ -409,16 +409,22 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
             'messages': [{'role': 'system', 'content': prompt}, *messages],
             'options': {'temperature': 0.2, 'num_ctx': 4096, 'num_predict': 400},
         }
-    elif provider in ('openai', 'vercel'):
-        gateway = provider == 'vercel'
-        key = os.getenv('VERCEL_OIDC_TOKEN' if gateway else 'OPENAI_API_KEY', '').strip()
+    elif provider == 'cloudflare':
+        url = os.getenv('ASSISTANT_WORKER_URL', '')
+        token = os.getenv('ASSISTANT_TOKEN', '')
+        if not url.startswith('https://') or not token:
+            return None
+        headers['Authorization'] = 'Bearer ' + token
+        headers['User-Agent'] = 'OneDayHospital/1.0 (+https://samaelsheikh23.github.io/one_day_hospital/)'
+        payload = {'context': prompt, 'question': text}
+    elif provider == 'openai':
+        key = os.getenv('OPENAI_API_KEY', '').strip()
         if not key:
             return None
         headers['Authorization'] = 'Bearer ' + key
-        url = ('https://ai-gateway.vercel.sh/v1/chat/completions' if gateway
-               else 'https://api.openai.com/v1/chat/completions')
+        url = 'https://api.openai.com/v1/chat/completions'
         payload = {
-            'model': 'nvidia/nemotron-3.5-lightning-free' if gateway else os.getenv('OPENAI_MODEL', 'gpt-4o-mini'),
+            'model': os.getenv('OPENAI_MODEL', 'gpt-4o-mini'),
             'messages': [{'role': 'system', 'content': prompt}, *messages],
             'temperature': 0.2, 'max_tokens': 500,
         }
@@ -445,7 +451,9 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
             reply = data['message']['content']
             if data.get('done_reason') == 'length':
                 return None
-        elif provider in ('openai', 'vercel'):
+        elif provider == 'cloudflare':
+            reply = data['reply']
+        elif provider == 'openai':
             reply = data['choices'][0]['message']['content']
         else:
             reply = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
@@ -499,7 +507,7 @@ def generate_assistant_reply(message, *, user=None, lang='en', history=None, all
     private_query = any(k in text_l for k in (
         'my appointment', 'my booking', 'my upcoming',
     )) or bool(re.search(r'\b[ولب]?(?:مواعيدي|حجوزاتي|حجزي|موعدي|ميعادي|معادي)\b', text_l))
-    skip_model = private_query or (settings.ASSISTANT_PROVIDER == 'vercel' and not allow_external)
+    skip_model = private_query or (settings.ASSISTANT_PROVIDER == 'cloudflare' and not allow_external)
     llm_reply = None if skip_model else _try_llm_reply(
         text, ar, history, specialties, doctors, target_date, sys_cfg)
     if llm_reply:

@@ -161,12 +161,12 @@ class AssistantChatTests(BaseAPITestCase):
         self.assertEqual(doctor['full_name'], 'Ahmed Hassan')
         self.assertEqual(doctor['full_name_ar'], 'أحمد حسن')
 
-    @override_settings(ASSISTANT_PROVIDER='vercel')
-    @patch.dict('os.environ', {'VERCEL_OIDC_TOKEN': 'test-token'})
+    @override_settings(ASSISTANT_PROVIDER='cloudflare')
+    @patch.dict('os.environ', {'ASSISTANT_TOKEN': 'test-token', 'ASSISTANT_WORKER_URL': 'https://example.org/chat'})
     @patch('core.assistant.urllib.request.urlopen')
     def test_cloud_model_only_receives_opted_in_public_questions(self, request):
         request.return_value.__enter__.return_value.read.return_value = json.dumps({
-            'choices': [{'message': {'content': 'Dr. Ahmed Hassan is available.'}}],
+            'reply': 'Dr. Ahmed Hassan is available.',
         }).encode()
         client = self.as_user(self.patient_user)
         chat = '/api/assistant/chat/'
@@ -176,10 +176,11 @@ class AssistantChatTests(BaseAPITestCase):
         request.assert_not_called()
         result = client.post(chat, {'message': 'Which doctors are available?', 'session_id': sid,
                                     'use_ai': True}, format='json').data
-        self.assertEqual(result['source'], 'vercel')
+        self.assertEqual(result['source'], 'cloudflare')
         payload = json.loads(request.call_args.args[0].data)
-        self.assertTrue(payload['model'].endswith('-free'))
-        self.assertEqual(len(payload['messages']), 2)
+        self.assertTrue(request.call_args.args[0].get_header('User-agent').startswith('OneDayHospital/'))
+        self.assertEqual(set(payload), {'question', 'context'})
+        self.assertEqual(payload['question'], 'Which doctors are available?')
         self.assertNotIn('Earlier question', str(payload))
         self.assertNotIn(self.patient_user.email, str(payload))
 

@@ -230,3 +230,6 @@ staticfiles/
 *.dump
 *.bak
 src/Backend/dockerignore
+.wrangler/
+node_modules/
+.dev.vars*

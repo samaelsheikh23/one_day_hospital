@@ -9,7 +9,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts import services as account_services
+from accounts import services as account_services, sms
 from accounts.permissions import IsAdmin
 
 from . import assistant, services
@@ -24,7 +24,12 @@ class PublicSettingsView(APIView):
     def get(self, request):
         data = {k: v for k, v in services.all_settings().items() if k in services.PUBLIC_SETTING_KEYS}
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'vercel'
+        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
+        data['phone_otp_enabled'] = sms.is_sms_configured()
+        data['email_enabled'] = dj_settings.EMAIL_BACKEND not in {
+            'django.core.mail.backends.console.EmailBackend',
+            'django.core.mail.backends.dummy.EmailBackend',
+        }
         data['google_client_id'] = getattr(dj_settings, 'GOOGLE_CLIENT_ID', '')
         data['google_oauth_enabled'] = bool(data['google_client_id'])
         data['apple_client_id'] = getattr(dj_settings, 'APPLE_CLIENT_ID', '')
@@ -39,13 +44,13 @@ class SystemSettingsView(APIView):
     def get(self, request):
         data = services.all_settings()
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'vercel'
+        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
         return Response(data)
 
     def put(self, request):
         data = services.update_settings(request.data, request.user)
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'vercel'
+        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
         return Response(data)
 
     patch = put
@@ -192,6 +197,12 @@ class ContactMessageView(APIView):
             user=user,
             emailed_to=support_email,
         )
+
+        if dj_settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
+            return Response({
+                'id': record.pk,
+                'detail': 'Message saved in the demo. Email delivery is disabled.',
+            }, status=status.HTTP_201_CREATED)
 
         source_label = 'IT Support / Help' if source == ContactMessage.Source.IT_SUPPORT else 'Contact Us'
         sender_info = f'{name} <{email}>'

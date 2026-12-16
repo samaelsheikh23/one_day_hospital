@@ -12,7 +12,7 @@ pip install -r requirements.txt
 # PostgreSQL is required (the double-booking guard is an exclusion constraint).
 # The DB user must be able to CREATE EXTENSION btree_gist (the postgres superuser can).
 python manage.py migrate
-python manage.py seed_demo        # optional demo data, password Demo12345
+python manage.py seed_demo        # optional local demo data only
 python manage.py runserver
 python manage.py test             # requires a test PostgreSQL database
 ```
@@ -30,9 +30,11 @@ Keep this service on the backend. The browser only calls Django.
 `POST /api/assistant/chat/` accepts `message`, optional `session_id` and `lang` (`ar` or `en`).
 The result includes `reply`, `source`, `actions`, `suggestions` and `session_id`.
 Use `GET` or `DELETE` with `?session_id=...` to read or clear the current account's conversation.
-The server keeps a transcript until cleared. The model receives a short conversation history and public clinic information.
+The server keeps a transcript until cleared. Local Ollama receives a short conversation history and public clinic information.
 Personal appointment lookups use authenticated database queries (`source=appointments`) and the resulting records are omitted from model history.
 If inference is unavailable, built-in booking help responds with `source=database`.
+
+The hosted demo uses `ASSISTANT_PROVIDER=cloudflare`. An explicit `use_ai: true` opts the current general question into Cloudflare Workers AI. Django sends the current question and the public directory to the Worker. Conversation history and private appointment lookups stay in Django. The API marks generated replies with `source=cloudflare`. Keep `ASSISTANT_WORKER_URL` and the shared `ASSISTANT_TOKEN` in the server environment. Set the same secret in the Worker.
 
 `ASSISTANT_PROVIDER=rules` disables model calls. External services require explicitly selecting
 `openai` or `gemini` and providing the corresponding server-side API key. Review privacy requirements
@@ -135,6 +137,6 @@ Offline only: payments are created by `confirm/`. Receipt number = `REC-<year>-<
   editing the matrix does not change what a role can do yet.
 * The profile endpoint stores preferences and a JPEG, PNG or WebP data URL. Send an empty
   string as `profile_photo` to remove the photo.
-* The project stores a readable copy of passwords in `plain_password`. Use test credentials
-  only. The API does not return this field.
+* Hosted accounts use Django password hashes. The demo database requires an empty
+  `plain_password` column. The legacy plaintext option is restricted to isolated local development and tests.
 * Visit-report PDF downloads, medical attachments and online payments are unavailable.

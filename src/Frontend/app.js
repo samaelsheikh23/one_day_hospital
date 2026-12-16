@@ -2,6 +2,7 @@
 // INTERNATIONALIZATION (i18n - ENGLISH / ARABIC)
 // =========================================================================
 const AR = {
+"Message saved in the demo. Email delivery is disabled.":"اتحفظت رسالتك في النسخة التجريبية. إرسال البريد الإلكتروني غير مفعّل.",
 "Demo only. Please use fictional data.":"نسخة تجريبية فقط. يُرجى استخدام بيانات وهمية.",
 "Connecting to the clinic. The first visit may take about a minute.":"جارٍ الاتصال بالعيادة. قد يستغرق الفتح الأول حوالي دقيقة.",
 "ID:":"الرقم:",
@@ -6344,6 +6345,7 @@ const LOGIN_ROLES = {
 };
 
 function renderSocialAuthSection(portal = "patient") {
+  if (hostedDemo && !state.publicSettings?.google_oauth_enabled) return "";
   return `
     <div class="space-y-3.5">
       <div class="relative flex items-center gap-3">
@@ -6478,7 +6480,8 @@ function renderLogin() {
   const pendingDoc = state.loginRole === "patient" && state.pendingBooking
     ? DOCTORS.find(d => d.id === state.pendingBooking.doctorId)
     : null;
-  const isPhoneMethod = state.loginMethod === "phone";
+  const phoneEnabled = !hostedDemo || state.publicSettings?.phone_otp_enabled;
+  const isPhoneMethod = phoneEnabled && state.loginMethod === "phone";
 
   const rightHtml = `
     <div class="space-y-4">
@@ -6499,6 +6502,7 @@ function renderLogin() {
         ` : `<p class="text-xs text-slate-500 mt-1">${role.hint}</p>`}
       </div>
 
+      ${phoneEnabled ? `
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
         <button type="button" data-login-method="email" aria-pressed="${!isPhoneMethod}" class="login-method-tab py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 ${!isPhoneMethod ? "bg-white text-[#0B2C52] shadow-sm" : "text-slate-500 hover:text-slate-800"}">
           <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email &amp; Password
@@ -6507,6 +6511,7 @@ function renderLogin() {
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Phone &amp; OTP
         </button>
       </div>
+      ` : ""}
 
       ${renderErrorBanner(state.errors.auth)}
 
@@ -6519,7 +6524,7 @@ function renderLogin() {
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="text-xs font-semibold text-slate-700">Password</label>
-              <button type="button" data-route="forgot-password" class="nav-route text-xs font-semibold text-[#1D63B8] hover:underline">Forgot password?</button>
+              ${(!hostedDemo || state.publicSettings?.email_enabled) ? `<button type="button" data-route="forgot-password" class="nav-route text-xs font-semibold text-[#1D63B8] hover:underline">Forgot password?</button>` : ""}
             </div>
             ${passwordInputHtml({ id: "login-password", attrs: 'autocomplete="current-password" required', placeholder: "Enter your password", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
           </div>
@@ -8285,7 +8290,7 @@ function bindDynamicEvents() {
     const submitBtn = e.target.querySelector('[type="submit"]');
     setButtonLoading(submitBtn, true, "Sending...");
     try {
-      await apiRequest("/api/contact/", {
+      const contactResponse = await apiRequest("/api/contact/", {
         method: "POST",
         optionalAuth: true,
         body: {
@@ -8297,7 +8302,7 @@ function bindDynamicEvents() {
         },
       });
       state.contactSource = "contact";
-      showToast("Message sent! Our support team will reply shortly.");
+      showToast(contactResponse?.detail || "Message sent! Our support team will reply shortly.");
       e.target.reset();
     } catch (err) {
       showToast(err.message, "error");
