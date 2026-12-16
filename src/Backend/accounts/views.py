@@ -7,6 +7,7 @@ from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,17 +23,17 @@ from notifications.models import Notification
 
 from . import oauth, services, sms
 from .models import SocialAccount, User
-
-logger = logging.getLogger(__name__)
 from .permissions import IsAdmin, IsStaffOrDoctor, IsStaffRole, is_staff_role
 from .serializers import (
     AppleOAuthSerializer, BulkActionSerializer, ChangePasswordSerializer, EmailSerializer,
     EmailOTPRequestSerializer, EmailOTPVerifySerializer, EmailTokenObtainPairSerializer, GoogleOAuthSerializer, MeSerializer, MeUpdateSerializer,
     PatientListSerializer, PatientProfileSerializer, PatientRegisterSerializer,
     PatientWriteSerializer, PhoneOTPRequestSerializer, PhoneOTPVerifySerializer,
-    ResetPasswordSerializer, UserDetailSerializer, UserListSerializer, UserWriteSerializer,
+    ResetPasswordSerializer, UserListSerializer, UserWriteSerializer,
     VerifyCodeSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------
@@ -79,7 +80,7 @@ class ChangePasswordView(APIView):
 
 
 class PasswordResetRequestView(APIView):
-    """Always answers 200 so the endpoint can't be used to discover which emails exist."""
+    """Return the same success message for existing and unknown accounts."""
 
     permission_classes = [AllowAny]
 
@@ -107,7 +108,7 @@ class PasswordResetRequestView(APIView):
             except ValidationError:
                 raise
             except Exception:
-                logger.exception('Failed to send password reset email to %s', user.email)
+                logger.exception('Failed to send password reset email')
                 return Response(
                     {
                         'detail': (
@@ -346,7 +347,7 @@ class UserListCreateView(APIView):
             notifications.staff_recipients(), Notification.Kind.SYSTEM,
             f'New {user.role} account created', f'{user.display_name} was added by '
             f'{request.user.display_name}.')
-        data = UserDetailSerializer(user).data
+        data = MeSerializer(user).data
         data['invitation_email_sent'] = getattr(user, '_invite_email_sent', True)
         return Response(data, status=status.HTTP_201_CREATED)
 
@@ -358,7 +359,7 @@ class UserDetailView(APIView):
         return get_object_or_404(User, pk=pk, deleted_at__isnull=True)
 
     def get(self, request, pk):
-        return Response(UserDetailSerializer(self._get(pk)).data)
+        return Response(MeSerializer(self._get(pk)).data)
 
     def patch(self, request, pk):
         user = self._get(pk)
@@ -366,7 +367,7 @@ class UserDetailView(APIView):
             user, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response(UserDetailSerializer(user).data)
+        return Response(MeSerializer(user).data)
 
     put = patch
 

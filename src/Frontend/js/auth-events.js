@@ -96,15 +96,7 @@ function bindAuthEvents() {
     }
 
     state.tempReg = null;
-    state.sidebarOpen = false;
-    showToast(`Welcome back, ${u.name}`);
-    if (u.role === "doctor") goDoctorTab("dashboard");
-    else if (u.role === "admin") goAdminTab("dashboard");
-    else if (u.role === "receptionist") goRecTab("dashboard");
-    else openPatientHome();
-    await loadPortalDataForRole(u.role);
-    state.chatbotSuggestions = defaultChatSuggestions();
-    renderChatbot();
+    await finishSignIn(u);
   }
 
   async function handleSocialAuthClick(btn) {
@@ -212,15 +204,7 @@ function bindAuthEvents() {
       state.loginIdentity = "";
       state.loginEmail = null;
       if (u.role !== "patient") clearPendingBooking();
-      state.sidebarOpen = false;
-      showToast(`Welcome back, ${u.name}`);
-      if (u.role === "doctor") goDoctorTab("dashboard");
-      else if (u.role === "admin") goAdminTab("dashboard");
-      else if (u.role === "receptionist") goRecTab("dashboard");
-      else openPatientHome();
-      await loadPortalDataForRole(u.role);
-      state.chatbotSuggestions = defaultChatSuggestions();
-      renderChatbot();
+      await finishSignIn(u);
     } catch (err) {
       state.errors.auth = err.message;
       showToast(err.message, "error");
@@ -335,15 +319,7 @@ function bindAuthEvents() {
       state.loginOtpStep = "request";
       state.loginOtpMaskedPhone = "";
       if (u.role !== "patient") clearPendingBooking();
-      state.sidebarOpen = false;
-      showToast(`Welcome back, ${u.name}`);
-      if (u.role === "doctor") goDoctorTab("dashboard");
-      else if (u.role === "admin") goAdminTab("dashboard");
-      else if (u.role === "receptionist") goRecTab("dashboard");
-      else openPatientHome();
-      await loadPortalDataForRole(u.role);
-      state.chatbotSuggestions = defaultChatSuggestions();
-      renderChatbot();
+      await finishSignIn(u);
     } catch (err) {
       state.errors.auth = err.message;
       showToast(err.message, "error");
@@ -599,6 +575,37 @@ function bindAuthEvents() {
       state.errors.auth = err.message;
       showToast(err.message, "error");
       renderApp();
+    }
+  });
+}
+
+async function finishSignIn(u) {
+  state.sidebarOpen = false;
+  showToast(`Welcome back, ${u.name}`);
+  await openRoleHome(u.role);
+  state.chatbotSuggestions = defaultChatSuggestions();
+  renderChatbot();
+}
+
+// The patient form omits current_password when setting a first password.
+function bindPasswordChange(formId, onSuccess) {
+  document.getElementById(formId)?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    const error = validateStrongPassword(body.new_password);
+    if (error) return showToast(error, "error");
+    if (body.new_password !== body.confirm_password) {
+      return showToast("Passwords do not match", "error");
+    }
+    const button = form.querySelector('[type="submit"]');
+    setButtonLoading(button, true, "Updating...");
+    try {
+      await apiRequest("/api/accounts/change-password/", { method: "POST", body });
+      onSuccess(Object.hasOwn(body, "current_password"));
+    } catch (err) {
+      showToast(err.message, "error");
+      setButtonLoading(button, false);
     }
   });
 }

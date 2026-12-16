@@ -9,7 +9,6 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from core.services import get_setting
-from specialties.models import Specialty
 
 from . import services
 from .models import DoctorProfile, PatientProfile, User
@@ -494,10 +493,6 @@ class UserListSerializer(serializers.ModelSerializer):
             'national_id', 'role', 'status', 'job_title', 'department', 'work_location', 'governorate',
             'date_joined', 'last_login',
         ]
-
-
-class UserDetailSerializer(MeSerializer):
-    pass
 
 
 class UserWriteSerializer(serializers.Serializer):

@@ -637,16 +637,16 @@ function renderPatientPortal() {
           ${hasPw ? `
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
-              ${passwordInputHtml({ id: "pt-current-pass", attrs: "required", placeholder: "••••••••" })}
+              ${passwordInputHtml({ id: "pt-current-pass", attrs: 'name="current_password" required', placeholder: "••••••••" })}
             </div>
           ` : ""}
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-            ${passwordInputHtml({ id: "pt-new-pass", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
+            ${passwordInputHtml({ id: "pt-new-pass", attrs: 'name="new_password" autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
-            ${passwordInputHtml({ id: "pt-confirm-pass", attrs: 'required minlength="8"', placeholder: "Repeat new password" })}
+            ${passwordInputHtml({ id: "pt-confirm-pass", attrs: 'name="confirm_password" required minlength="8"', placeholder: "Repeat new password" })}
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">${hasPw ? "Update Password" : "Save Password"}</button>
         </form>
@@ -852,34 +852,10 @@ function bindPatientEvents() {
       setButtonLoading(btn, false);
     }
   });
-  document.getElementById("pt-change-pass-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const hasPw = state.user?.hasPassword !== false;
-    const cp = document.getElementById("pt-current-pass")?.value || "";
-    const p1 = document.getElementById("pt-new-pass").value;
-    const p2 = document.getElementById("pt-confirm-pass").value;
-    const pwErr = validateStrongPassword(p1);
-    if (pwErr) { showToast(pwErr, "error"); return; }
-    if (p1 !== p2) {
-      showToast("Passwords do not match", "error");
-      return;
-    }
-    const submitBtn = e.target.querySelector('[type="submit"]');
-    setButtonLoading(submitBtn, true, "Updating...");
-    try {
-      const payload = { new_password: p1, confirm_password: p2 };
-      if (hasPw) payload.current_password = cp;
-      await apiRequest("/api/accounts/change-password/", {
-        method: "POST",
-        body: payload,
-      });
-      if (state.user) state.user.hasPassword = true;
-      showToast(hasPw ? "Password updated successfully!" : "Password set successfully!");
-      goPatientTab("settings");
-    } catch (err) {
-      showToast(err.message, "error");
-      setButtonLoading(submitBtn, false);
-    }
+  bindPasswordChange("pt-change-pass-form", hadPassword => {
+    if (state.user) state.user.hasPassword = true;
+    showToast(hadPassword ? "Password updated successfully!" : "Password set successfully!");
+    goPatientTab("settings");
   });
 
 }

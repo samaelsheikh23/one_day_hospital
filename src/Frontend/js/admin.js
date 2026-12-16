@@ -812,9 +812,9 @@ function renderAdminPortal() {
           </div>
         </div>
         <form id="adm-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "acp-current", attrs: "required" })}</div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "acp-new", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "acp-confirm", attrs: 'required minlength="8"' })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "acp-current", attrs: 'name="current_password" required' })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "acp-new", attrs: 'name="new_password" autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "acp-confirm", attrs: 'name="confirm_password" required minlength="8"' })}</div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-adm-tab="admin-profile" class="adm-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Update Password</button>
@@ -1165,30 +1165,9 @@ function bindAdminEvents() {
       setButtonLoading(submitBtn, false);
     }
   });
-  document.getElementById("adm-change-pass-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const cp = document.getElementById("acp-current").value;
-    const np = document.getElementById("acp-new").value;
-    const conf = document.getElementById("acp-confirm").value;
-    const pwErr = validateStrongPassword(np);
-    if (pwErr) { showToast(pwErr, "error"); return; }
-    if (np !== conf) {
-      showToast("Passwords do not match", "error");
-      return;
-    }
-    const submitBtn = e.target.querySelector('[type="submit"]');
-    setButtonLoading(submitBtn, true, "Updating...");
-    try {
-      await apiRequest("/api/accounts/change-password/", {
-        method: "POST",
-        body: { current_password: cp, new_password: np, confirm_password: conf },
-      });
-      showToast("Admin password updated");
-      goAdminTab("admin-profile");
-    } catch (err) {
-      showToast(err.message, "error");
-      setButtonLoading(submitBtn, false);
-    }
+  bindPasswordChange("adm-change-pass-form", () => {
+    showToast("Admin password updated");
+    goAdminTab("admin-profile");
   });
 
 }

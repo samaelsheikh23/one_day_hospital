@@ -637,12 +637,12 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
             f'• أعرضلك المواعيد الفاضية بالساعة وأسعار الكشف الدقيقة.\n'
             f'• أساعدك في الحجز أو متابعة مواعيدك الحالية.'
             if ar else
-            f'I am the **One Day Hospital** AI Assistant (Damanhour University Hospital) 🤖💙\n'
-            f'I am connected live to the hospital database so I can:\n'
-            f'• Understand and reply in both English and Arabic.\n'
-            f'• Match symptoms to the right medical specialty.\n'
-            f'• Show live doctor schedules, exact open time slots, and consultation fees.\n'
-            f'• Help you book or track your upcoming appointments.'
+            'I am the **One Day Hospital** AI Assistant (Damanhour University Hospital) 🤖💙\n'
+            'I am connected live to the hospital database so I can:\n'
+            '• Understand and reply in both English and Arabic.\n'
+            '• Match symptoms to the right medical specialty.\n'
+            '• Show live doctor schedules, exact open time slots, and consultation fees.\n'
+            '• Help you book or track your upcoming appointments.'
         )
         return {'reply': reply, 'actions': actions, 'suggestions': suggestions}
 
@@ -740,9 +740,8 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
         'إزاي أحجز', 'ازاي احجز', 'إزاي احجز', 'ازاي أحجز', 'طريقة الحجز', 'خطوات الحجز', 'خطوات حجز',
         'الغاء', 'إلغاء', 'الغي', 'ألغي', 'تاجيل', 'تأجيل', 'تعديل', 'دفع', 'كاش', 'فيزا', 'ايصال', 'إيصال',
     ))
-    explicit_docs = _match_doctors(text_l, doctors)
-    explicit_sp = _match_specialty(text_l, specialties)
-    if is_booking_howto and not explicit_docs and not explicit_sp:
+
+    def booking_help():
         reply = (
             (f'طريقة الحجز والدفع في **{hospital_name}** (حتى {booking_days} يوم قدام):\n' if ar else
              f'How to book at **{hospital_name}** (up to {booking_days} days ahead):\n')
@@ -754,8 +753,12 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
             actions.append({'label': 'استعراض الأطباء' if ar else 'Browse Doctors', 'type': 'portal_tab', 'tab': 'doctors'})
         return {'reply': reply, 'actions': actions, 'suggestions': suggestions}
 
+    matched_docs = _match_doctors(text_l, doctors)
+    explicit_sp = _match_specialty(text_l, specialties)
+    if is_booking_howto and not matched_docs and not explicit_sp:
+        return booking_help()
+
     # 6. Specific Doctor matched (or follow-up referencing previous doctor)
-    matched_docs = explicit_docs
     hist_doc, hist_sp = _context_from_history(history, doctors, specialties)
     is_followup = (
         not is_booking_howto
@@ -853,7 +856,7 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
         return {'reply': reply, 'actions': actions, 'suggestions': suggestions}
 
     # 7. Specific Specialty matched (or follow-up referencing previous specialty)
-    matched_sp = _match_specialty(text_l, specialties)
+    matched_sp = explicit_sp
     if not matched_sp and is_followup and hist_sp and explicit_date:
         matched_sp = hist_sp
 
@@ -920,16 +923,7 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
 
     # 9. Booking / Cancel / Reschedule / Payment / How-to-book (with explicit doctor/specialty mentioned)
     if is_booking_howto or any(k in text_l for k in ('حجز', 'احجز', 'أحجز')):
-        reply = (
-            (f'طريقة الحجز والدفع في **{hospital_name}** (حتى {booking_days} يوم قدام):\n' if ar else
-             f'How to book at **{hospital_name}** (up to {booking_days} days ahead):\n')
-            + _booking_steps(ar)
-        )
-        if not (user and user.is_authenticated):
-            actions.append({'label': 'سجّل للحجز' if ar else 'Sign In to Book', 'type': 'route', 'route': 'login'})
-        elif user.role == User.Role.PATIENT:
-            actions.append({'label': 'استعراض الأطباء' if ar else 'Browse Doctors', 'type': 'portal_tab', 'tab': 'doctors'})
-        return {'reply': reply, 'actions': actions, 'suggestions': suggestions}
+        return booking_help()
 
     # 10. Specialties list
     if any(k in text_l for k in ('specialt', 'department', 'تخصص', 'قسم', 'اقسام', 'أقسام', 'عيادات')):

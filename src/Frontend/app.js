@@ -187,11 +187,7 @@ async function restoreSessionAndBoot() {
       const me = await apiRequest("/api/accounts/me/", { silentAuthFail: true });
       const u = applyUserProfile(me);
       if (u.role !== "patient") clearPendingBooking();
-      if (u.role === "doctor") goDoctorTab("dashboard");
-      else if (u.role === "admin") goAdminTab("dashboard");
-      else if (u.role === "receptionist") goRecTab("dashboard");
-      else openPatientHome();
-      await loadPortalDataForRole(u.role);
+      await openRoleHome(u.role);
     } catch (err) {
       clearAuthSession();
       renderApp();

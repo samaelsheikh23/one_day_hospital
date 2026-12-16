@@ -9,15 +9,13 @@ from core.views import AssistantChatView, ContactMessageView
 
 
 def frontend_index(request):
-    frontend_dir = settings.BASE_DIR.parent / 'Frontend'
-    for candidate in ('index.html', 'one_day_hospital_damanhour_university_hospital.html'):
-        html_path = frontend_dir / candidate
-        if html_path.is_file():
-            html = html_path.read_text(encoding='utf-8')
-            if '<meta name="odh-api-origin"' not in html and '</head>' in html:
-                html = html.replace('</head>', '  <meta name="odh-api-origin" content="same-origin" />\n</head>', 1)
-            return HttpResponse(html, content_type='text/html; charset=utf-8')
-    return JsonResponse({'status': 'ok', 'service': 'One Day Hospital API'})
+    html_path = settings.BASE_DIR.parent / 'Frontend' / 'index.html'
+    if not html_path.is_file():
+        return JsonResponse({'status': 'ok', 'service': 'One Day Hospital API'})
+    html = html_path.read_text(encoding='utf-8')
+    if '<meta name="odh-api-origin"' not in html:
+        html = html.replace('</head>', '  <meta name="odh-api-origin" content="same-origin" />\n</head>', 1)
+    return HttpResponse(html, content_type='text/html; charset=utf-8')
 
 
 def frontend_asset(filename, content_type):

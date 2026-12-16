@@ -8,7 +8,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts import services
-from accounts.models import DoctorProfile, User
 from schedules.models import DoctorSchedule
 from specialties.models import Specialty
 

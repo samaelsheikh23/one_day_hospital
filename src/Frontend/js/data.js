@@ -326,7 +326,6 @@ async function loadDoctorSlots(doctorId, date, target = "booking", requestedSlot
       state.selectedSlotIso = "";
     } else if (target === "recBook") {
       state.recBookSlots = [];
-      state.recBookSlot = "";
       state.recBookSlotIso = "";
     } else {
       state.availableSlots = [];
@@ -363,7 +362,6 @@ async function loadDoctorSlots(doctorId, date, target = "booking", requestedSlot
     } else if (target === "recBook") {
       state.recBookSlots = mapped;
       if (!mapped.some(s => s.start_at === state.recBookSlotIso && s.status === "available")) {
-        state.recBookSlot = firstAvail ? firstAvail.label : "";
         state.recBookSlotIso = firstAvail ? firstAvail.start_at : "";
       }
     } else {
@@ -417,13 +415,11 @@ async function loadPortalDataForRole(role) {
       state.notifications = (notifRes?.results || []).map(mapNotification);
     } else if (role === "doctor") {
       const docId = state.doctorProfile.rawId;
-      const [dashRes, apptRes, schedRes, notifRes] = await Promise.all([
-        apiRequest("/api/dashboard/").catch(() => null),
+      const [apptRes, schedRes, notifRes] = await Promise.all([
         apiRequest("/api/appointments/?page_size=200"),
         apiRequest(`/api/doctors/${docId}/schedule/`),
         apiRequest("/api/notifications/?page_size=100"),
       ]);
-      state.doctorDashboard = dashRes;
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       const windows = Array.isArray(schedRes) ? schedRes : [];
       const durLabel = `${state.doctorProfile.slotDuration || 30} mins`;
@@ -441,15 +437,13 @@ async function loadPortalDataForRole(role) {
       state.doctorNotifications = (notifRes?.results || []).map(mapNotification);
     } else if (role === "receptionist") {
       const today = getTodayIso();
-      const [dashRes, apptRes, patRes, payRes, notifRes, schedRes] = await Promise.all([
-        apiRequest("/api/dashboard/").catch(() => null),
+      const [apptRes, patRes, payRes, notifRes, schedRes] = await Promise.all([
         apiRequest("/api/appointments/?page_size=200"),
         apiRequest("/api/accounts/patients/?page_size=200"),
         apiRequest("/api/payments/?page_size=200"),
         apiRequest("/api/notifications/?page_size=100"),
         apiRequest(`/api/doctors/schedules/overview/?date=${today}&include_slots=1`).catch(() => null),
       ]);
-      state.recDashboard = dashRes;
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       const patients = patRes?.results || [];
       patients.forEach(p => rememberDisplayName(p));

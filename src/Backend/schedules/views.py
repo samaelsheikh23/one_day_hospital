@@ -1,4 +1,3 @@
-import datetime as dt
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404

@@ -28,7 +28,7 @@ const state = {
   route: "landing", // landing, all-doctors, patient-portal, doctor-details, login, register, complete-profile, forgot-password, verify-email, reset-password, password-updated
   activeSection: "home",
   timeZone: "Africa/Cairo",
-  loading: { public: true, slots: false, portal: false, submitting: false, reports: false, detail: false },
+  loading: { public: true, slots: false, portal: false, reports: false, detail: false },
   errors: { public: null, slots: null, portal: null, auth: null, reports: null, detail: null },
   publicSettings: null,
   patientTab: "dashboard",
@@ -88,7 +88,6 @@ const state = {
   selectedDocApptId: null,
   editingScheduleDay: null,
   editingDocReport: false,
-  doctorDashboard: null,
   doctorProfile: {
     id: "", rawId: null, name: "", rawName: "", specialty: "", title: "",
     experience: "", room: "", fee: 0, phone: "", email: "", bio: "", education: "", languages: ""
@@ -104,7 +103,6 @@ const state = {
   adminApptFilter: "all",
   adminApptDoctorId: null,
   adminApptSearch: "",
-  selectedAdminApptId: null,
   adminPayFilter: "all",
   adminPaySearch: "",
   adminReportTab: "departments",
@@ -146,12 +144,10 @@ const state = {
   recBookNotes: "",
   recBookDoctorId: "",
   recBookDate: "",
-  recBookSlot: "",
   recBookSlotIso: "",
   recBookSlots: [],
   recPatients: [],
   recScheduleOverview: [],
-  recDashboard: null,
   recProfile: {
     id: "", rawId: null, name: "", title: "", email: "", phone: "", desk: "", shift: ""
   },

@@ -146,6 +146,21 @@ class AuthTests(BaseAPITestCase):
             'email': 'sama@example.test', 'code': code}, format='json')
         self.assertEqual(locked.status_code, 400)
 
+    def test_reset_request_handles_validation_and_delivery_errors(self):
+        from unittest.mock import patch
+        from rest_framework.exceptions import ValidationError
+
+        client = APIClient()
+        for error, message in (
+            (ValidationError({'detail': 'Please wait.'}), 'Please wait.'),
+            (RuntimeError('SMTP offline'), 'We could not send the verification email'),
+        ):
+            with self.subTest(error=type(error)), patch('accounts.services.send_reset_code', side_effect=error):
+                result = client.post('/api/accounts/password-reset/request/',
+                                     {'email': self.patient_user.email}, format='json')
+                self.assertEqual(result.status_code, 400)
+                self.assertIn(message, result.data['detail'])
+
 
 class UserAdminTests(BaseAPITestCase):
 
@@ -968,7 +983,7 @@ class SocialOAuthTests(BaseAPITestCase):
         import time
         from unittest.mock import MagicMock, patch
         from django.test import override_settings
-        from accounts.models import SocialAccount, User
+        from accounts.models import SocialAccount
 
         def fake_urlopen(req, timeout=10):
             url = req.full_url

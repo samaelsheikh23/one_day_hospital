@@ -42,7 +42,6 @@ class DashboardAndReportTests(BaseAPITestCase):
             self.assertEqual(self.as_user(user).get('/api/reports/doctors/').status_code, 403)
 
     def test_payment_report_counts_only_received_money(self):
-        import datetime as dt
         from django.utils import timezone
         month = timezone.localdate().strftime('%Y-%m')
         r = self.as_user(self.admin).get(f'/api/reports/payments/?month={month}').data

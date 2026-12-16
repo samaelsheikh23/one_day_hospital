@@ -106,7 +106,6 @@ function goAdminTab(tab, opts = {}) {
   if (opts.userRoleFilter !== undefined) state.adminUserRoleFilter = opts.userRoleFilter;
   if (opts.defaultUserRole !== undefined) state.adminUserDefaultRole = opts.defaultUserRole;
   else if (tab === "add-user" && opts.defaultUserRole === undefined) state.adminUserDefaultRole = "Patient";
-  if (opts.apptId !== undefined) state.selectedAdminApptId = opts.apptId;
   if (opts.apptDoctorId !== undefined) state.adminApptDoctorId = opts.apptDoctorId || null;
   else if (tab === "appointments" && !opts.preserveDoctorFilter) state.adminApptDoctorId = null;
   if (opts.apptFilter !== undefined) state.adminApptFilter = opts.apptFilter;
@@ -296,4 +295,12 @@ function bindNavigationEvents() {
   document.getElementById("header-portal-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("dashboard") : state.user?.role === "receptionist" ? goRecTab("dashboard") : state.user?.role === "doctor" ? goDoctorTab("dashboard") : goPatientTab("dashboard"));
   document.getElementById("mobile-portal-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("dashboard") : state.user?.role === "receptionist" ? goRecTab("dashboard") : state.user?.role === "doctor" ? goDoctorTab("dashboard") : goPatientTab("dashboard"));
   document.getElementById("header-bell-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("notifications") : state.user?.role === "receptionist" ? goRecTab("notifications") : state.user?.role === "doctor" ? goDoctorTab("notifications") : goPatientTab("notifications"));
+}
+
+async function openRoleHome(role) {
+  if (role === "doctor") goDoctorTab("dashboard");
+  else if (role === "admin") goAdminTab("dashboard");
+  else if (role === "receptionist") goRecTab("dashboard");
+  else openPatientHome();
+  await loadPortalDataForRole(role);
 }

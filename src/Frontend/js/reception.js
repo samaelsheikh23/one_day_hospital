@@ -532,9 +532,9 @@ function renderReceptionistPortal() {
           <div><h1 class="text-2xl font-bold text-[#0B2C52]">Change Password</h1><p class="text-sm text-slate-500">Update your Receptionist Portal password.</p></div>
         </div>
         <form id="rec-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "rcp-current", attrs: "required" })}</div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "rcp-new", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "rcp-confirm", attrs: 'required minlength="8"' })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "rcp-current", attrs: 'name="current_password" required' })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "rcp-new", attrs: 'name="new_password" autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "rcp-confirm", attrs: 'name="confirm_password" required minlength="8"' })}</div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-rec-tab="settings" class="rec-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Update Password</button>
@@ -590,7 +590,6 @@ function bindReceptionEvents() {
   });
   document.querySelectorAll(".rec-slot-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.recBookSlot = btn.dataset.slot;
       state.recBookSlotIso = btn.dataset.slotIso;
       renderApp();
     });
@@ -621,7 +620,6 @@ function bindReceptionEvents() {
       showToast(`Booked ${created.code} successfully`);
       state.recBookVisitType = "new";
       state.recBookNotes = "";
-      state.recBookSlot = "";
       state.recBookSlotIso = "";
       await loadPortalDataForRole("receptionist");
       goRecTab("appointments", { apptFilter: "upcoming" });
@@ -782,30 +780,9 @@ function bindReceptionEvents() {
       setButtonLoading(submitBtn, false);
     }
   });
-  document.getElementById("rec-change-pass-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const cp = document.getElementById("rcp-current").value;
-    const np = document.getElementById("rcp-new").value;
-    const conf = document.getElementById("rcp-confirm").value;
-    const pwErr = validateStrongPassword(np);
-    if (pwErr) { showToast(pwErr, "error"); return; }
-    if (np !== conf) {
-      showToast("Passwords do not match", "error");
-      return;
-    }
-    const submitBtn = e.target.querySelector('[type="submit"]');
-    setButtonLoading(submitBtn, true, "Updating...");
-    try {
-      await apiRequest("/api/accounts/change-password/", {
-        method: "POST",
-        body: { current_password: cp, new_password: np, confirm_password: conf },
-      });
-      showToast("Password updated");
-      goRecTab("settings");
-    } catch (err) {
-      showToast(err.message, "error");
-      setButtonLoading(submitBtn, false);
-    }
+  bindPasswordChange("rec-change-pass-form", () => {
+    showToast("Password updated");
+    goRecTab("settings");
   });
 
   document.querySelectorAll("[data-rec-setting]").forEach(chk => {
