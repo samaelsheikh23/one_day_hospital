@@ -17,6 +17,18 @@ from core.exceptions import SlotUnavailable
 from .models import BlockedSlot, DoctorSchedule, ScheduleOverride
 
 
+OPENING_TIME = dt.time(9)
+CLOSING_TIME = dt.time(22)
+WORKING_WEEKDAYS = (5, 6, 0, 1, 2, 3)  # Saturday to Thursday
+
+
+def create_default_schedule(doctor):
+    DoctorSchedule.objects.bulk_create([
+        DoctorSchedule(doctor=doctor, weekday=day, start_time=OPENING_TIME, end_time=CLOSING_TIME)
+        for day in WORKING_WEEKDAYS
+    ])
+
+
 def _aware(date, time):
     return timezone.make_aware(dt.datetime.combine(date, time))
 
@@ -27,11 +39,16 @@ def windows_for_date(doctor, date):
     if override is not None:
         if override.kind == ScheduleOverride.Kind.DAY_OFF:
             return []
-        return [(_aware(date, override.start_time), _aware(date, override.end_time))]
-    weekly = DoctorSchedule.objects.filter(
-        doctor=doctor, weekday=date.weekday(), is_active=True
-    ).order_by('start_time')
-    return [(_aware(date, w.start_time), _aware(date, w.end_time)) for w in weekly]
+        windows = [override]
+    else:
+        windows = DoctorSchedule.objects.filter(
+            doctor=doctor, weekday=date.weekday(), is_active=True
+        ).order_by('start_time')
+    # Also bound any legacy or admin-entered hours outside clinic hours.
+    return [
+        (_aware(date, max(w.start_time, OPENING_TIME)), _aware(date, min(w.end_time, CLOSING_TIME)))
+        for w in windows if w.start_time < CLOSING_TIME and w.end_time > OPENING_TIME
+    ]
 
 
 def generate_slots(doctor, date, *, exclude_appointment_id=None):

@@ -1,6 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
+from core.localization import arabic_doctor_name
 from core.services import get_setting
 from specialties.models import Specialty
 
@@ -15,6 +16,7 @@ class DoctorSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source='user_id', read_only=True)
     doctor_id = serializers.CharField(source='user.display_id', read_only=True)
     full_name = serializers.CharField(source='user.display_name', read_only=True)
+    full_name_ar = serializers.SerializerMethodField()
     email = serializers.EmailField(source='user.email', read_only=True)
     phone_number = serializers.CharField(source='user.phone_number', read_only=True)
     national_id = serializers.CharField(source='user.national_id', read_only=True)
@@ -25,11 +27,14 @@ class DoctorSerializer(serializers.ModelSerializer):
     class Meta:
         model = DoctorProfile
         fields = [
-            'id', 'doctor_id', 'full_name', 'email', 'phone_number', 'national_id', 'user_status',
+            'id', 'doctor_id', 'full_name', 'full_name_ar', 'email', 'phone_number', 'national_id', 'user_status',
             'specialty', 'consultation_fee', 'slot_duration_minutes', 'clinic',
             'years_of_experience', 'qualifications', 'languages', 'bio', 'clinical_interests',
             'approval_status', 'is_accepting_appointments', 'working_days', 'license_number',
         ]
+
+    def get_full_name_ar(self, doctor):
+        return arabic_doctor_name(doctor.user.display_name)
 
     def get_specialty(self, doctor):
         return {'id': doctor.specialty_id, 'name': doctor.specialty.name}
@@ -52,22 +57,34 @@ class DoctorSerializer(serializers.ModelSerializer):
         return data
 
 
-class DoctorSelfUpdateSerializer(serializers.ModelSerializer):
-    """What a doctor may change on their own profile."""
+class DoctorProfileUpdateSerializer(serializers.ModelSerializer):
+    """Editable clinical fields, shared by the self-service profile endpoints."""
 
-    full_name = serializers.CharField(required=False, max_length=300)
-    phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
-    national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
+    specialty = serializers.PrimaryKeyRelatedField(queryset=Specialty.objects.all(), required=False)
     consultation_fee = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, min_value=0)
     slot_duration_minutes = serializers.IntegerField(required=False, min_value=5, max_value=240)
 
     class Meta:
         model = DoctorProfile
         fields = [
-            'full_name', 'phone_number', 'national_id', 'bio', 'qualifications', 'languages',
-            'years_of_experience', 'clinical_interests', 'consultation_fee',
-            'slot_duration_minutes', 'is_accepting_appointments',
+            'specialty', 'clinic', 'bio',
+            'qualifications', 'languages', 'years_of_experience', 'clinical_interests',
+            'consultation_fee', 'slot_duration_minutes', 'is_accepting_appointments',
         ]
+
+    def validate_specialty(self, value):
+        if not value.is_active:
+            raise serializers.ValidationError('This specialty is not active.')
+        return value
+
+
+class DoctorSelfUpdateSerializer(DoctorProfileUpdateSerializer):
+    full_name = serializers.CharField(required=False, max_length=300)
+    phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
+
+    class Meta(DoctorProfileUpdateSerializer.Meta):
+        fields = DoctorProfileUpdateSerializer.Meta.fields + ['full_name', 'phone_number', 'national_id']
 
     def validate_full_name(self, value):
         return services.validate_full_name(value)
@@ -101,7 +118,7 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
     consultation_fee = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0)
     status = serializers.ChoiceField(choices=User.Status.choices, required=False)
-    password = serializers.CharField(required=False, write_only=True)
+    password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False, write_only=True)
     send_invitation = serializers.BooleanField(required=False, default=True)
 
     USER_FIELDS = ('full_name', 'email', 'phone_number', 'national_id', 'status', 'password', 'send_invitation')
@@ -136,6 +153,8 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
         return validate_national_id_value(value, instance=self.instance.user if self.instance else None)
 
     def validate_password(self, value):
+        if not value:
+            return ''
         return services.validate_password_strength(value)
 
     def validate_specialty(self, value):
@@ -152,7 +171,7 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
         user = services.create_user(
             role=User.Role.DOCTOR,
             email=user_data['email'],
-            password=user_data.get('password'),
+            password=user_data.get('password') or None,
             full_name=user_data['full_name'],
             phone_number=user_data.get('phone_number'),
             invite=user_data.get('send_invitation', True),
@@ -177,5 +196,7 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
             user.national_id = user_data['national_id']
         if 'status' in user_data:
             user.status = user_data['status']
+        if user_data.get('password'):
+            user.set_password(user_data['password'])
         user.save()
         return super().update(doctor, validated)

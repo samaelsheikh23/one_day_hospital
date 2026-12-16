@@ -24,6 +24,10 @@ class PublicSettingsView(APIView):
     def get(self, request):
         data = {k: v for k, v in services.all_settings().items() if k in services.PUBLIC_SETTING_KEYS}
         data['time_zone'] = dj_settings.TIME_ZONE
+        data['google_client_id'] = getattr(dj_settings, 'GOOGLE_CLIENT_ID', '')
+        data['google_oauth_enabled'] = bool(data['google_client_id'])
+        data['apple_client_id'] = getattr(dj_settings, 'APPLE_CLIENT_ID', '')
+        data['apple_oauth_enabled'] = bool(data['apple_client_id'])
         return Response(data)
 
 
@@ -80,7 +84,7 @@ class AssistantChatView(APIView):
                 'messages': [],
                 'suggestions': assistant._default_suggestions(lang == 'ar', user),
             })
-        rows = ChatMessage.objects.filter(session_id=sid).order_by('created_at', 'pk')[:50]
+        rows = ChatMessage.objects.filter(session_id=sid, user=user).order_by('created_at', 'pk')[:50]
         return Response({
             'session_id': sid,
             'messages': [{
@@ -88,6 +92,7 @@ class AssistantChatView(APIView):
                 'sender': m.sender,
                 'message': m.message,
                 'actions': (m.metadata or {}).get('actions', []),
+                'source': (m.metadata or {}).get('source'),
                 'created_at': m.created_at,
             } for m in rows],
             'suggestions': assistant._default_suggestions(lang == 'ar', user),
@@ -104,12 +109,13 @@ class AssistantChatView(APIView):
         user = request.user if request.user.is_authenticated else None
 
         recent_rows = list(
-            ChatMessage.objects.filter(session_id=sid)
+            ChatMessage.objects.filter(session_id=sid, user=user)
             .order_by('-created_at', '-pk')[:10]
         )
         history = [
             {'sender': m.sender, 'message': m.message}
             for m in reversed(recent_rows)
+            if (m.metadata or {}).get("source") != "appointments"
         ]
 
         ChatMessage.objects.create(
@@ -126,11 +132,13 @@ class AssistantChatView(APIView):
             user=user,
             sender=ChatMessage.Sender.BOT,
             message=result['reply'],
-            metadata={'actions': result['actions'], 'suggestions': result['suggestions']},
+            metadata={'actions': result['actions'], 'suggestions': result['suggestions'],
+                      'source': result.get('source', 'database')},
         )
         return Response({
             'session_id': sid,
             'message_id': bot_msg.pk,
+            'source': bot_msg.metadata['source'],
             'reply': result['reply'],
             'actions': result['actions'],
             'suggestions': result['suggestions'],
@@ -140,7 +148,8 @@ class AssistantChatView(APIView):
     def delete(self, request):
         sid = str(request.query_params.get('session_id') or '').strip()[:64]
         if sid:
-            ChatMessage.objects.filter(session_id=sid).delete()
+            user = request.user if request.user.is_authenticated else None
+            ChatMessage.objects.filter(session_id=sid, user=user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -151,7 +160,7 @@ class ContactMessageView(APIView):
 
     def post(self, request):
         name = account_services.validate_full_name(request.data.get('name'))
-        email = account_services.validate_strict_email(request.data.get('email'))
+        email = account_services.normalize_email(request.data.get('email'))
         subject = (request.data.get('subject') or '').strip()
         message = (request.data.get('message') or '').strip()
         source = (request.data.get('source') or ContactMessage.Source.CONTACT).strip().lower()

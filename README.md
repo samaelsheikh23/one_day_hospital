@@ -1,5 +1,9 @@
 # One Day Hospital 🏥
 
+[Open the bilingual booking demo](https://samaelsheikh23.github.io/one_day_hospital/) · [API status](https://one-day-hospital-sama23.onrender.com/api/health/)
+
+Use fictional details only. Appointments and cash receipts are simulated. If the free service is asleep, the first request can take about a minute. The site works independently of any local computer.
+
 ## 1. Project Overview
 
 **One Day Hospital** is a hospital appointment booking system designed to simplify medical appointment booking and help hospital staff manage appointments efficiently.
@@ -133,108 +137,39 @@ The complete UI/UX design of One Day Hospital is available on Figma.
 
 [**View One Day Hospital UI/UX Design**](https://www.figma.com/design/483lBrHYpPZJWtKciAKDhT/Untitled?node-id=2-4&t=IqXVDXfPqdIrD1St-1)
 
-## 🛠️ Tech Stack
+## Running the application
 
-The project will be developed using the following main areas:
+The frontend uses HTML, JavaScript and CSS. Django REST Framework provides the API. PostgreSQL enforces the appointment overlap constraint with `btree_gist`.
 
-- **Frontend:** User interface development.
-- **Backend:** Server-side logic, business rules, authentication, and data management.
-- **UI/UX:** Interface design and user experience planning.
-- **Database:** Storage and management of users, doctors, specialties, appointments, and related information.
-- **Version Control:** Git and GitHub for source code management and team collaboration.
+### Local development
 
-Specific technologies, frameworks, and database tools will be determined by the team later.
+1. Install Python 3.14 and PostgreSQL. Create a database named `clinic_booking_db` and allow your development user to install `btree_gist`.
+2. Open PowerShell in the repository root and run the commands below. Set the local database credentials in `.env` before migrating.
 
----
-
-## 📂 Project Structure
-
-```text
-one_day_hospital/
-├── src/                  # Application source code
-├── tests/                # Automated tests
-├── docs/
-│   ├── diagrams/         # UML and system diagrams
-│   └── adr/              # Architecture Decision Records
-├── .github/
-│   └── workflows/        # GitHub Actions workflows
-├── .gitignore            # Files excluded from Git
-├── README.md             # Project documentation
-└── TEAM.md               # Team members and roles
+```powershell
+cd src/Backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-The project structure may evolve as development progresses and the technology stack is finalized.
-
----
-
-## 🚀 Installation and Setup
-
-### Prerequisites
-
-- A GitHub account.
-- Git installed on your computer if you use the command-line method.
-- Visual Studio Code or another code editor.
-
-### Method 1: Clone Using CMD or Terminal
-
-1. Open the project repository on GitHub.
-2. Click **Code** and copy the HTTPS repository URL.
-3. Open CMD or the terminal in VS Code.
-4. Navigate to the directory where you want to save the project:
-
-```bash
-cd path/to/your/projects
+```powershell
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-5. Clone the repository. Replace the example URL with your actual repository URL:
+Visit [the local site](http://127.0.0.1:8000/). The optional development dataset uses shared test passwords. Never run `seed_demo` against a hosted database. To run tests, use `.\.venv\Scripts\python.exe manage.py test` with a local PostgreSQL user that can create test databases.
 
-```bash
-git clone https://github.com/samaelsheikh23/one_day_hospital.git
-```
+### Hosted demo
 
-6. Navigate to the project directory:
+- GitHub Actions publishes `src/Frontend` from `main` to GitHub Pages. `config.js` contains the public Render origin. Never add database credentials to the frontend.
+- Render runs Django from `src/Backend` on the free plan. `build.sh` installs dependencies, collects static assets and applies migrations. `seed_public_demo` initializes only an empty directory and creates no shared passwords. Redeployments preserve data.
+- Supabase hosts PostgreSQL. Django uses a dedicated login with a private `hospital` schema and `hospital, extensions` search path. The `btree_gist` extension is in `extensions`. Keep the schema outside the Data API and deny public access. Use the TLS session pooler URL as `DATABASE_URL` in Render. Keep `DJANGO_SECRET_KEY` in Render as well.
+- For this demo, the database requires an empty `plain_password` column. New passwords are hashed by Django. Use email and password to sign in. External email, SMS and social sign-in require separate configuration.
+- The hosted assistant uses the directory and appointment data. For local generative replies, install Ollama and run `ollama pull qwen3:4b-instruct`. Set `ASSISTANT_PROVIDER=ollama` in the local `.env`.
 
-```bash
-cd one_day_hospital
-```
-
-7. Open the project in Visual Studio Code:
-
-```bash
-code .
-```
-
-### Method 2: Download Using GitHub GUI
-
-1. Open the project repository on GitHub.
-2. Click the green **Code** button.
-3. Select **Download ZIP**.
-4. Extract the downloaded ZIP file.
-5. Open the extracted project folder in Visual Studio Code or your preferred code editor.
-
-**Note:** Downloading a ZIP file does not establish a Git connection to the original repository. Use `git clone` if you intend to contribute changes and synchronize them with GitHub.
-
-### Running the Application
-
-The application run commands and additional setup instructions will be added after the team finalizes the technology stack and implements the application.
-
----
-
-## 🧪 Testing
-
-The `tests/` directory will contain automated tests as development progresses.
-
-Planned testing activities include:
-
-- Authentication and authorization testing.
-- Profile management testing.
-- Appointment booking and availability validation.
-- Prevention of duplicate appointment bookings.
-- Appointment cancellation and rescheduling.
-- Receptionist payment recording and confirmation.
-- Role-based access control testing.
-
-Testing frameworks and execution commands will be added after the technology stack is finalized.
+See [API documentation](src/Backend/docs/API.md), [project requirements](docs/requirements.md) and [diagrams](docs/diagrams).
 
 ---
 

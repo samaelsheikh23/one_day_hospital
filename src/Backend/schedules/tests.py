@@ -19,6 +19,17 @@ class SlotTests(BaseAPITestCase):
         self.assertEqual(r.status_code, 200, r.data)
         return r.data['slots']
 
+    def test_new_doctor_default_clinic_hours(self):
+        other = self.make_user('doctor', 'new@duh.test', 'New Doctor', profile={
+            'specialty': self.specialty, 'consultation_fee': 150, 'approval_status': 'approved'})
+        day = next(self.date(n) for n in range(1, 4) if self.date(n).weekday() != 4)
+        slots = APIClient().get(f'/api/doctors/{other.pk}/slots/?date={day}').data['slots']
+        self.assertEqual(len(slots), 26)
+        self.assertEqual(slots[0]['start_at'].time(), dt.time.fromisoformat('09:00:00'))
+        self.assertEqual(slots[-1]['start_at'].time(), dt.time.fromisoformat('21:30:00'))
+        self.assertEqual(slots[-1]['end_at'].time(), dt.time.fromisoformat('22:00:00'))
+        self.assertEqual(other.doctor_profile.schedules.count(), 6)
+
     def test_ten_half_hour_slots_all_available(self):
         slots = self.slots()
         self.assertEqual(len(slots), 10)
@@ -115,6 +126,17 @@ class ScheduleEditingTests(BaseAPITestCase):
         split = [{'weekday': 0, 'start_time': '09:00', 'end_time': '12:00'},
                  {'weekday': 0, 'start_time': '16:00', 'end_time': '19:00'}]
         self.assertEqual(c.put(url, split, format='json').status_code, 200)
+
+    def test_outside_clinic_hours_rejected_for_windows_and_overrides(self):
+        c = self.as_user(self.doctor_user)
+        base = f'/api/doctors/{self.doctor.pk}'
+        date = str(timezone.localdate() + dt.timedelta(days=3))
+        for start, end in [('08:59', '21:00'), ('09:00', '22:01')]:
+            window = {'start_time': start, 'end_time': end}
+            self.assertEqual(c.put(f'{base}/schedule/', [
+                {**window, 'weekday': 0}], format='json').status_code, 400)
+            self.assertEqual(c.post(f'{base}/overrides/', {
+                **window, 'date': date, 'kind': 'custom_hours'}, format='json').status_code, 400)
 
     def test_shrinking_hours_reports_affected_appointments_but_keeps_them(self):
         appt = self.book(self.patient_user, self.slot(hour=13)).data['id']

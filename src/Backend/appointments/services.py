@@ -1,7 +1,7 @@
 """Appointment lifecycle. Every transition locks the row, validates, records
 history and notifies — views stay thin and the rules live here.
 
-pending --(check-in + payment)--> confirmed --> completed
+pending --(payment)--> confirmed --> completed
 pending / confirmed --> cancelled        (slot is released automatically: the
                                           exclusion constraint only covers
                                           pending/confirmed rows)
@@ -92,7 +92,8 @@ def _check_patient_free(patient, start_at, end_at, exclude_id=None):
 
 
 @transaction.atomic
-def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit=''):
+def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit='',
+                     visit_type=Appointment.VisitType.NEW):
     if patient.user.status != User.Status.ACTIVE or patient.user.deleted_at is not None:
         raise ValidationError({'patient': 'This patient account is not active.'})
     _check_doctor_bookable(doctor)
@@ -102,7 +103,7 @@ def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit='
 
     appt = Appointment(
         patient=patient, doctor=doctor, start_at=slot['start_at'], end_at=slot['end_at'],
-        status=Appointment.Status.PENDING, reason_for_visit=reason_for_visit,
+        status=Appointment.Status.PENDING, visit_type=visit_type, reason_for_visit=reason_for_visit,
         channel=(Appointment.Channel.ONLINE if booked_by.role == User.Role.PATIENT
                  else Appointment.Channel.RECEPTION),
         booked_by=booked_by,
@@ -125,7 +126,7 @@ def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit='
 
 
 @transaction.atomic
-def check_in_and_confirm(appt, *, by, method=Payment.Method.CASH, amount=None, notes=''):
+def collect_payment_and_confirm(appt, *, by, method=Payment.Method.CASH, amount=None, notes=''):
     appt = _lock(appt)
     if appt.status != Appointment.Status.PENDING:
         raise InvalidTransition('Only pending appointments can be confirmed.')
@@ -143,7 +144,7 @@ def check_in_and_confirm(appt, *, by, method=Payment.Method.CASH, amount=None, n
     appt.save()
     _record(appt, AppointmentHistory.Action.CONFIRMED, by,
             from_status=Appointment.Status.PENDING, to_status=appt.status,
-            note=f'Patient arrived · EGP {amount} received ({method})')
+            note=f'EGP {amount} received ({method})')
 
     _notify(appt, Notification.Kind.PAYMENT, 'Offline payment received',
             f'EGP {amount} · {appt.patient.user.display_name} · recorded by {by.display_name}.',
@@ -222,7 +223,7 @@ def complete(appt, *, by):
     appt = _lock(appt)
     if appt.status != Appointment.Status.CONFIRMED:
         raise InvalidTransition(
-            'Only confirmed appointments (patient arrived and paid) can be marked completed.')
+            'Only confirmed appointments can be marked completed.')
     appt.status = Appointment.Status.COMPLETED
     appt.completed_at, appt.completed_by = timezone.now(), by
     appt.save()

@@ -58,7 +58,7 @@ def validate_phone_unique(value, instance=None):
 
 def validate_email_unique(value, instance=None):
     try:
-        cleaned = services.validate_strict_email(value)
+        cleaned = services.normalize_email(value)
     except serializers.ValidationError as exc:
         detail = exc.detail
         if isinstance(detail, dict) and 'email' in detail:
@@ -78,7 +78,7 @@ def validate_email_unique(value, instance=None):
 
 class PatientRegisterSerializer(serializers.ModelSerializer):
 
-    password = serializers.CharField(write_only=True)
+    password = serializers.CharField(trim_whitespace=False, write_only=True)
     full_name = serializers.CharField(required=False, allow_blank=True, max_length=300)
     phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
@@ -106,6 +106,8 @@ class PatientRegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate_password(self, value):
+        if not value:
+            return ''
         return services.validate_password_strength(value)
 
     def validate(self, attrs):
@@ -156,38 +158,51 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         email = attrs.get('email')
+        user = None
         if email:
-            email = services.validate_strict_email(email)
+            email = services.normalize_email(email)
             user = User.objects.filter(email__iexact=email).first()
             attrs[self.username_field] = user.username if user else email
         elif not attrs.get(self.username_field):
             raise serializers.ValidationError({'email': 'Email is required.'})
-
-        if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
-            services.validate_password_strength(attrs.get('password', ''))
+        else:
+            user = User.objects.filter(username=attrs.get(self.username_field)).first()
 
         portal = attrs.get('portal')
+        if user is None or user.deleted_at is not None:
+            raise AuthenticationFailed('Invalid email or password.', 'no_active_account')
+        if portal and user.role != portal:
+            # Same message as a wrong email/portal so roles can't be probed.
+            raise AuthenticationFailed('Invalid email or password.', 'no_active_account')
+        if user.status != User.Status.ACTIVE:
+            raise AuthenticationFailed(
+                'This account is inactive or suspended. Contact administration.',
+                'no_active_account',
+            )
+        if not services.verify_and_sync_user_password(user, attrs.get('password', '')):
+            raise AuthenticationFailed('Incorrect password. Please try again.', 'no_active_account')
+
         data = super().validate(attrs)
-        if portal and self.user.role != portal:
-            # Same message as a wrong password so roles can't be probed.
-            raise AuthenticationFailed(self.error_messages['no_active_account'], 'no_active_account')
         data['user'] = MeSerializer(self.user).data
         return data
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    current_password = serializers.CharField(write_only=True)
-    new_password = serializers.CharField(write_only=True)
-    confirm_password = serializers.CharField(write_only=True, required=False)
+    current_password = serializers.CharField(trim_whitespace=False, write_only=True, required=False, allow_blank=True)
+    new_password = serializers.CharField(trim_whitespace=False, write_only=True)
+    confirm_password = serializers.CharField(trim_whitespace=False, write_only=True, required=False)
 
     def validate(self, attrs):
         user = self.context['request'].user
-        if not user.check_password(attrs['current_password']):
-            raise serializers.ValidationError({'current_password': 'Current password is incorrect.'})
+        services.sync_user_password(user)
+        has_pw = user.has_usable_password()
+        if has_pw:
+            if not attrs.get('current_password') or not services.verify_and_sync_user_password(user, attrs['current_password']):
+                raise serializers.ValidationError({'current_password': 'Current password is incorrect.'})
         if attrs.get('confirm_password') not in (None, attrs['new_password']):
             raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
         services.validate_password_strength(attrs['new_password'])
-        if user.check_password(attrs['new_password']):
+        if has_pw and user.check_password(attrs['new_password']):
             raise serializers.ValidationError(
                 {'new_password': 'Your new password must be different from the current one.'})
         return attrs
@@ -197,7 +212,7 @@ class EmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
     def validate_email(self, value):
-        return services.validate_strict_email(value)
+        return services.normalize_email(value)
 
 
 class VerifyCodeSerializer(serializers.Serializer):
@@ -205,12 +220,12 @@ class VerifyCodeSerializer(serializers.Serializer):
     code = serializers.RegexField(r'^\d{6}$', error_messages={'invalid': 'Enter the 6-digit code.'})
 
     def validate_email(self, value):
-        return services.validate_strict_email(value)
+        return services.normalize_email(value)
 
 
 class ResetPasswordSerializer(VerifyCodeSerializer):
-    new_password = serializers.CharField(write_only=True)
-    confirm_password = serializers.CharField(write_only=True, required=False)
+    new_password = serializers.CharField(trim_whitespace=False, write_only=True)
+    confirm_password = serializers.CharField(trim_whitespace=False, write_only=True, required=False)
 
     def validate(self, attrs):
         if attrs.get('confirm_password') not in (None, attrs['new_password']):
@@ -240,6 +255,25 @@ class PhoneOTPVerifySerializer(serializers.Serializer):
         if not re.fullmatch(r'[0-9]{6}', cleaned):
             raise serializers.ValidationError('Enter the 6-digit OTP code.')
         return cleaned
+
+
+class GoogleOAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField(required=False, allow_blank=True)
+    access_token = serializers.CharField(required=False, allow_blank=True)
+    code = serializers.CharField(required=False, allow_blank=True)
+    redirect_uri = serializers.CharField(required=False, allow_blank=True)
+    portal = serializers.ChoiceField(choices=User.Role.choices, required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        if not any((attrs.get('id_token'), attrs.get('access_token'), attrs.get('code'))):
+            raise serializers.ValidationError('Provide id_token, access_token, or code from Google.')
+        return attrs
+
+
+class AppleOAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField(required=True)
+    full_name = serializers.CharField(required=False, allow_blank=True, max_length=300)
+    portal = serializers.ChoiceField(choices=User.Role.choices, required=False, allow_blank=True)
 
 
 # --------------------------------------------------------------------------
@@ -292,6 +326,7 @@ class MeSerializer(serializers.ModelSerializer):
     """The signed-in user, with the profile that matches their role."""
 
     full_name = serializers.CharField(source='display_name', read_only=True)
+    has_password = serializers.SerializerMethodField()
     patient_profile = serializers.SerializerMethodField()
     doctor_profile = serializers.SerializerMethodField()
 
@@ -300,8 +335,13 @@ class MeSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'display_id', 'username', 'email', 'phone_number', 'role', 'status',
             'first_name', 'last_name', 'full_name', 'national_id', 'job_title', 'department',
-            'work_location', 'date_joined', 'last_login', 'patient_profile', 'doctor_profile',
+            'work_location', 'date_joined', 'last_login', 'has_password',
+            'profile_photo', 'preferences',
+            'patient_profile', 'doctor_profile',
         ]
+
+    def get_has_password(self, user):
+        return user.has_usable_password() or (settings.LOCAL_DEMO_PASSWORDS and bool(user.plain_password))
 
     def get_patient_profile(self, user):
         if user.role != User.Role.PATIENT or not hasattr(user, 'patient_profile'):
@@ -320,17 +360,28 @@ class MeUpdateSerializer(serializers.Serializer):
     phone_number = serializers.CharField(required=False, allow_blank=True, max_length=20)
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
     email = serializers.EmailField(required=False)
-    current_password = serializers.CharField(required=False, write_only=True)
+    current_password = serializers.CharField(required=False, trim_whitespace=False, write_only=True)
     job_title = serializers.CharField(required=False, allow_blank=True, max_length=100)
     department = serializers.CharField(required=False, allow_blank=True, max_length=100)
     work_location = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    profile_photo = serializers.RegexField(
+        r'\Adata:image/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}\Z',
+        required=False, allow_blank=True, max_length=350000,
+        error_messages={'invalid': 'Please choose a valid image file.'},
+    )
+    doctor_profile = serializers.DictField(required=False)
+    preferences = serializers.DictField(required=False)
     patient_profile = serializers.DictField(required=False)
 
     def validate_full_name(self, value):
         return services.validate_full_name(value)
 
     def validate_email(self, value):
-        return services.validate_strict_email(value)
+        user = self.context['request'].user
+        cleaned = (value or '').strip().lower()
+        if cleaned == (user.email or '').lower():
+            return cleaned
+        return services.normalize_email(value)
 
     def validate_national_id(self, value):
         user = self.context['request'].user
@@ -345,9 +396,27 @@ class MeUpdateSerializer(serializers.Serializer):
         email = attrs.get('email')
         if email and email.lower() != user.email.lower():
             validate_email_unique(email, user)
-            if not user.check_password(attrs.get('current_password', '')):
+            services.sync_user_password(user)
+            if not user.has_usable_password():
+                raise serializers.ValidationError(
+                    {'current_password': 'Set a password in Settings before changing your email address.'})
+            if not services.verify_and_sync_user_password(user, attrs.get('current_password', '')):
                 raise serializers.ValidationError(
                     {'current_password': 'Enter your current password to change your email.'})
+        prefs = attrs.get('preferences')
+        if prefs is not None:
+            clean_prefs = {}
+            for k, v in prefs.items():
+                if isinstance(k, str) and len(k) <= 40 and isinstance(v, (bool, str, int)):
+                    clean_prefs[k] = v
+            attrs['preferences'] = clean_prefs
+        if 'doctor_profile' in attrs:
+            if user.role != User.Role.DOCTOR:
+                raise serializers.ValidationError({'doctor_profile': 'Only doctors have this profile.'})
+            from .doctor_serializers import DoctorProfileUpdateSerializer
+            sub = DoctorProfileUpdateSerializer(user.doctor_profile, data=attrs['doctor_profile'], partial=True)
+            sub.is_valid(raise_exception=True)
+            attrs['doctor_profile'] = sub
         profile = attrs.get('patient_profile')
         if profile is not None:
             if user.role != User.Role.PATIENT:
@@ -375,6 +444,14 @@ class MeUpdateSerializer(serializers.Serializer):
             for field in ('job_title', 'department', 'work_location'):
                 if field in data:
                     setattr(user, field, data[field])
+        if 'profile_photo' in data:
+            user.profile_photo = data['profile_photo'] or ''
+        if 'preferences' in data:
+            user.preferences = {**(user.preferences or {}), **data['preferences']}
+        if 'doctor_profile' in data:
+            doctor = data['doctor_profile'].save()
+            if 'specialty' in data['doctor_profile'].validated_data:
+                user.department = doctor.specialty.name
         user.save()
         if 'patient_profile' in data:
             data['patient_profile'].save()
@@ -387,12 +464,13 @@ class MeUpdateSerializer(serializers.Serializer):
 
 class UserListSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source='display_name', read_only=True)
+    governorate = serializers.CharField(source='patient_profile.governorate', read_only=True, default='')
 
     class Meta:
         model = User
         fields = [
             'id', 'display_id', 'full_name', 'username', 'email', 'phone_number',
-            'national_id', 'role', 'status', 'job_title', 'department', 'work_location',
+            'national_id', 'role', 'status', 'job_title', 'department', 'work_location', 'governorate',
             'date_joined', 'last_login',
         ]
 
@@ -414,7 +492,7 @@ class UserWriteSerializer(serializers.Serializer):
     department = serializers.CharField(required=False, allow_blank=True, max_length=100)
     work_location = serializers.CharField(required=False, allow_blank=True, max_length=150)
     # create only
-    password = serializers.CharField(required=False, write_only=True)
+    password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False, write_only=True)
     send_invitation = serializers.BooleanField(required=False, default=True)
     patient_profile = serializers.DictField(required=False)
     doctor = serializers.DictField(required=False)
@@ -432,16 +510,39 @@ class UserWriteSerializer(serializers.Serializer):
         return validate_phone_unique(value, self.instance)
 
     def validate_password(self, value):
+        if not value:
+            return ''
         return services.validate_password_strength(value)
 
     def validate(self, attrs):
         role = attrs.get('role')
         if self.instance is not None:
-            if role != self.instance.role:
+            if role is not None and role != self.instance.role:
                 profile_roles = {User.Role.DOCTOR, User.Role.PATIENT}
                 if self.instance.role in profile_roles or role in profile_roles:
                     raise serializers.ValidationError(
                         {'role': 'The role of a doctor or patient account cannot be changed.'})
+            effective_role = role or self.instance.role
+            if effective_role == User.Role.DOCTOR and attrs.get('doctor') is not None:
+                from .doctor_serializers import DoctorWriteSerializer
+                doctor_profile = getattr(self.instance, 'doctor_profile', None)
+                sub = DoctorWriteSerializer(
+                    doctor_profile,
+                    data=attrs['doctor'],
+                    partial=True,
+                    context={**self.context, 'profile_only': True},
+                )
+                sub.is_valid(raise_exception=True)
+                attrs['doctor'] = sub.validated_data
+            elif attrs.get('doctor'):
+                raise serializers.ValidationError({'doctor': 'Only for the doctor role.'})
+            if effective_role == User.Role.PATIENT and attrs.get('patient_profile') is not None:
+                pp, _ = PatientProfile.objects.get_or_create(user=self.instance)
+                sub = PatientProfileSerializer(
+                    pp, data=attrs['patient_profile'], partial=True, context=self.context
+                )
+                sub.is_valid(raise_exception=True)
+                attrs['patient_profile'] = sub
             return attrs
 
         if role == User.Role.DOCTOR:
@@ -473,7 +574,7 @@ class UserWriteSerializer(serializers.Serializer):
         return services.create_user(
             role=role,
             email=validated['email'],
-            password=validated.get('password'),
+            password=validated.get('password') or None,
             full_name=validated['full_name'],
             phone_number=validated.get('phone_number'),
             invite=validated.get('send_invitation', True),
@@ -494,8 +595,22 @@ class UserWriteSerializer(serializers.Serializer):
         for field in ('status', 'role', 'national_id', 'job_title', 'department', 'work_location'):
             if field in validated:
                 setattr(user, field, validated[field])
+        if validated.get('password'):
+            user.set_password(validated['password'])
         user.is_staff = user.role == User.Role.ADMIN
         user.save()
+        if user.role == User.Role.DOCTOR and 'doctor' in validated:
+            doc_data = validated['doctor']
+            doc_profile = getattr(user, 'doctor_profile', None)
+            if doc_profile is not None:
+                if 'specialty' in doc_data:
+                    user.department = doc_data['specialty'].name
+                    user.save(update_fields=['department'])
+                for field, value in doc_data.items():
+                    setattr(doc_profile, field, value)
+                doc_profile.save()
+        if user.role == User.Role.PATIENT and 'patient_profile' in validated:
+            validated['patient_profile'].save()
         return user
 
 
@@ -531,6 +646,7 @@ class PatientWriteSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=300)
     phone_number = serializers.CharField(max_length=20)
     email = serializers.EmailField(required=False, allow_blank=True)
+    password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False, write_only=True)
     national_id = serializers.CharField(required=False, allow_blank=True, max_length=14)
     date_of_birth = serializers.DateField(required=False, allow_null=True)
     gender = serializers.ChoiceField(choices=GENDERS, required=False, allow_blank=True)
@@ -551,6 +667,11 @@ class PatientWriteSerializer(serializers.Serializer):
     def validate_phone_number(self, value):
         return validate_phone_unique(value, self.instance)
 
+    def validate_password(self, value):
+        if not value:
+            return ''
+        return services.validate_password_strength(value)
+
     def validate_emergency_contact_phone(self, value):
         if not value:
             return ''
@@ -568,23 +689,25 @@ class PatientWriteSerializer(serializers.Serializer):
         return value
 
     def validate_email(self, value):
-        return validate_email_unique(value, self.instance) if value else value
+        cleaned = (value or '').strip()
+        return validate_email_unique(cleaned, self.instance) if cleaned else ''
 
     @transaction.atomic
     def create(self, validated):
         # Walk-in patients may have no email: give them a placeholder login that
         # can never receive mail until reception adds a real address.
-        email = validated.get('email') or None
-        if not email:
-            email = f"patient.{timezone.now().strftime('%Y%m%d%H%M%S%f')}@no-email.invalid"
+        raw_email = (validated.get('email') or '').strip()
+        email = raw_email or f"patient.{timezone.now().strftime('%Y%m%d%H%M%S%f')}@no-email.invalid"
+        raw_password = validated.get('password') or None
         profile = {f: validated[f] for f in self.PROFILE_FIELDS if f in validated}
         user = services.create_user(
             role=User.Role.PATIENT,
             email=email,
+            password=raw_password,
             full_name=validated['full_name'],
             phone_number=validated['phone_number'],
             national_id=validated.get('national_id', ''),
-            invite=bool(validated.get('email')),
+            invite=bool(raw_email) and not raw_password,
             profile=profile,
         )
         return user

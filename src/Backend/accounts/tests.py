@@ -10,6 +10,23 @@ from core.testing import PASSWORD, BaseAPITestCase
 
 class AuthTests(BaseAPITestCase):
 
+    def test_hosted_register_and_sign_in_only_store_a_hash(self):
+        from accounts.models import User
+
+        credentials = {'email': 'demo@example.org', 'password': 'Clinic123!'}
+        client = APIClient()
+        with self.settings(LOCAL_DEMO_PASSWORDS=False):
+            response = client.post('/api/accounts/register/', credentials, format='json')
+            self.assertEqual(response.status_code, 201, response.data)
+            response = client.post('/api/accounts/login/', credentials, format='json')
+            self.assertEqual(response.status_code, 200, response.data)
+            account = User.objects.get(email=credentials['email'])
+            self.assertTrue(account.check_password(credentials['password']))
+            self.assertEqual(account.plain_password, '')
+            account.set_password('Different123!')
+            self.assertEqual(account.plain_password, '')
+
+
     def test_register_then_login_with_email(self):
         c = APIClient()
         r = c.post('/api/accounts/register/', {
@@ -88,6 +105,8 @@ class AuthTests(BaseAPITestCase):
         self.assertEqual(ok.status_code, 200)
         self.patient_user.refresh_from_db()
         self.assertTrue(self.patient_user.check_password('Another1pass'))
+        self.assertEqual(self.patient_user.plain_password, 'Another1pass')
+        self.assertNotEqual(self.patient_user.password, 'Another1pass')
 
     def test_forgot_password_flow(self):
         c = APIClient()
@@ -162,6 +181,16 @@ class UserAdminTests(BaseAPITestCase):
         self.assertEqual(done.status_code, 200, done.data)
         self.assertEqual(APIClient().post('/api/accounts/login/', {
             'email': 'hana@duh.test', 'password': 'Welcome1abc'}, format='json').status_code, 200)
+
+    def test_create_user_succeeds_even_if_invitation_smtp_fails(self):
+        from unittest.mock import patch
+        c = self.as_user(self.admin)
+        with patch('accounts.services.send_reset_code', side_effect=OSError('SMTP down')):
+            r = c.post('/api/accounts/users/', {
+                'role': 'patient', 'full_name': 'Salma Adel', 'email': 'salma@duh.test',
+                'phone_number': '01012349999', 'password': ''}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertFalse(r.data['invitation_email_sent'])
 
     def test_create_doctor_needs_profile_fields(self):
         c = self.as_user(self.admin)
@@ -654,8 +683,8 @@ class StrictConstraintsTests(BaseAPITestCase):
 
         c = APIClient()
         with override_settings(STRICT_AUTH_CONSTRAINTS=True):
-            # Rejects non-gmail, dotted gmail, invalid phone prefix/length, weak passwords
-            for bad_email in ('user@yahoo.com', 'user.name@gmail.com', 'a.b@gmail.com'):
+            # Reject malformed addresses, invalid phone numbers, and weak passwords.
+            for bad_email in ('no-domain', 'user@@example.com', 'a..b@example.org'):
                 r = c.post('/api/accounts/register/', {
                     'email': bad_email,
                     'password': 'Strong1pass\\',
@@ -682,7 +711,7 @@ class StrictConstraintsTests(BaseAPITestCase):
                 }, format='json')
                 self.assertEqual(r.status_code, 400, f'Expected 400 for pw {bad_pw}')
 
-            # Valid register with @gmail.com (no dot before @), Egyptian 11-digit phone, and backslash password
+            # Register with an Egyptian phone number and a backslash in the password.
             ok_reg = c.post('/api/accounts/register/', {
                 'email': 'SamaElsheikh@gmail.com',
                 'password': 'Strong1pass\\',
@@ -692,17 +721,18 @@ class StrictConstraintsTests(BaseAPITestCase):
             self.assertEqual(ok_reg.status_code, 201, ok_reg.data)
             self.assertEqual(ok_reg.data['email'], 'samaelsheikh@gmail.com')
 
-            # Strict login rejects dotted / non-gmail emails & weak password format, allows valid @gmail.com
+            # A valid address with no account is an authentication failure.
             bad_login = c.post('/api/accounts/login/', {
                 'email': 'sama.elsheikh@gmail.com',
                 'password': 'Strong1pass\\',
             }, format='json')
-            self.assertEqual(bad_login.status_code, 400)
+            self.assertEqual(bad_login.status_code, 401)
             bad_pw_login = c.post('/api/accounts/login/', {
                 'email': 'samaelsheikh@gmail.com',
                 'password': 'weakpassword',
             }, format='json')
-            self.assertEqual(bad_pw_login.status_code, 400)
+            self.assertEqual(bad_pw_login.status_code, 401)
+            self.assertIn('Incorrect password', bad_pw_login.data['detail'])
             ok_login = c.post('/api/accounts/login/', {
                 'email': 'samaelsheikh@gmail.com',
                 'password': 'Strong1pass\\',
@@ -777,10 +807,457 @@ class StrictConstraintsTests(BaseAPITestCase):
 
             # Strict forgot-password & phone OTP reject invalid formats
             self.assertEqual(
-                c.post('/api/accounts/password-reset/request/', {'email': 'a.b@gmail.com'}, format='json').status_code,
+                c.post('/api/accounts/password-reset/request/', {'email': 'a..b@gmail.com'}, format='json').status_code,
                 400,
             )
             self.assertEqual(
                 c.post('/api/accounts/login-otp/request/', {'phone_number': '01912345678'}, format='json').status_code,
                 400,
             )
+
+
+class SocialOAuthTests(BaseAPITestCase):
+
+    def test_public_settings_reflects_oauth_configuration(self):
+        from django.test import override_settings
+
+        c = APIClient()
+        with override_settings(GOOGLE_CLIENT_ID='', APPLE_CLIENT_ID=''):
+            r_off = c.get('/api/settings/public/')
+            self.assertEqual(r_off.status_code, 200)
+            self.assertFalse(r_off.data['google_oauth_enabled'])
+            self.assertFalse(r_off.data['apple_oauth_enabled'])
+
+        with override_settings(GOOGLE_CLIENT_ID='g-client-123', APPLE_CLIENT_ID='com.odh.web'):
+            r_on = c.get('/api/settings/public/')
+            self.assertEqual(r_on.status_code, 200)
+            self.assertTrue(r_on.data['google_oauth_enabled'])
+            self.assertEqual(r_on.data['google_client_id'], 'g-client-123')
+            self.assertTrue(r_on.data['apple_oauth_enabled'])
+            self.assertEqual(r_on.data['apple_client_id'], 'com.odh.web')
+
+    def test_google_oauth_creates_patient_completes_profile_and_enforces_portal(self):
+        import json
+        import time
+        from unittest.mock import MagicMock, patch
+        from django.test import override_settings
+        from accounts.models import SocialAccount, User
+
+        def fake_urlopen(req, timeout=10):
+            url = req.full_url
+            resp = MagicMock()
+            resp.__enter__.return_value = resp
+            resp.__exit__.return_value = False
+            if 'tokeninfo?access_token=good-token' in url:
+                payload = {
+                    'azp': 'google-client-id-1',
+                    'aud': 'google-client-id-1',
+                    'sub': 'google-sub-999',
+                    'email': 'NewGooglePatient@gmail.com',
+                    'email_verified': 'true',
+                    'exp': str(int(time.time()) + 3600),
+                }
+            elif 'userinfo' in url:
+                auth_header = req.headers.get('Authorization', '')
+                if auth_header == 'Bearer doc-token':
+                    payload = {
+                        'sub': 'google-doc-sub',
+                        'email': self.doctor_user.email,
+                        'email_verified': True,
+                        'name': 'Dr Test',
+                    }
+                else:
+                    payload = {
+                        'sub': 'google-sub-999',
+                        'email': 'newgooglepatient@gmail.com',
+                        'email_verified': True,
+                        'name': 'Salma Hassan',
+                    }
+            elif 'tokeninfo?access_token=wrong-aud' in url:
+                payload = {
+                    'azp': 'other-client-id',
+                    'aud': 'other-client-id',
+                    'sub': 'google-sub-111',
+                    'email': 'other@gmail.com',
+                    'email_verified': 'true',
+                    'exp': str(int(time.time()) + 3600),
+                }
+            elif 'tokeninfo?access_token=doc-token' in url:
+                payload = {
+                    'azp': 'google-client-id-1',
+                    'sub': 'google-doc-sub',
+                    'email': self.doctor_user.email,
+                    'email_verified': 'true',
+                    'exp': str(int(time.time()) + 3600),
+                }
+            else:
+                payload = {}
+            resp.read.return_value = json.dumps(payload).encode('utf-8')
+            return resp
+
+        c = APIClient()
+        # Rejects when GOOGLE_CLIENT_ID is empty
+        with override_settings(GOOGLE_CLIENT_ID=''):
+            r_unconf = c.post('/api/accounts/oauth/google/', {'access_token': 'good-token'}, format='json')
+            self.assertEqual(r_unconf.status_code, 400)
+
+        with override_settings(GOOGLE_CLIENT_ID='google-client-id-1', STRICT_AUTH_CONSTRAINTS=True), \
+             patch('urllib.request.urlopen', side_effect=fake_urlopen):
+            # Rejects mismatched audience
+            r_bad_aud = c.post('/api/accounts/oauth/google/', {'access_token': 'wrong-aud'}, format='json')
+            self.assertEqual(r_bad_aud.status_code, 400)
+
+            # Rejects creating a new staff account via social login
+            r_no_staff = c.post('/api/accounts/oauth/google/', {
+                'access_token': 'good-token',
+                'portal': 'doctor',
+            }, format='json')
+            self.assertEqual(r_no_staff.status_code, 400)
+
+            # Creates new patient + SocialAccount in PostgreSQL
+            r1 = c.post('/api/accounts/oauth/google/', {
+                'access_token': 'good-token',
+                'portal': 'patient',
+            }, format='json')
+            self.assertEqual(r1.status_code, 200, r1.data)
+            self.assertTrue(r1.data['is_new_user'])
+            self.assertTrue(r1.data['needs_profile_completion'])
+            self.assertIn('access', r1.data)
+            self.assertEqual(r1.data['user']['role'], 'patient')
+            self.assertEqual(r1.data['user']['email'], 'newgooglepatient@gmail.com')
+
+            social = SocialAccount.objects.get(provider='google', provider_user_id='google-sub-999')
+            self.assertEqual(social.user.email, 'newgooglepatient@gmail.com')
+            self.assertFalse(social.user.has_usable_password())
+            self.assertFalse(r1.data['user']['has_password'])
+
+            # Google user can set an initial password without current_password
+            authed = APIClient()
+            authed.credentials(HTTP_AUTHORIZATION=f"Bearer {r1.data['access']}")
+            set_pw = authed.post('/api/accounts/change-password/', {
+                'new_password': 'GoogleUser1!',
+                'confirm_password': 'GoogleUser1!',
+            }, format='json')
+            self.assertEqual(set_pw.status_code, 200, set_pw.data)
+            self.assertTrue(authed.get('/api/accounts/me/').data['has_password'])
+
+            # Subsequent password change requires current_password
+            need_curr = authed.post('/api/accounts/change-password/', {
+                'new_password': 'GoogleUser2!',
+                'confirm_password': 'GoogleUser2!',
+            }, format='json')
+            self.assertEqual(need_curr.status_code, 400)
+
+            # Complete profile via PATCH /api/accounts/me/ using OAuth JWT
+            patch_res = authed.patch('/api/accounts/me/', {
+                'phone_number': '01055667788',
+                'national_id': '30102030405060',
+                'patient_profile': {
+                    'gender': 'female',
+                    'blood_type': 'O+',
+                    'governorate': 'Beheira',
+                },
+            }, format='json')
+            self.assertEqual(patch_res.status_code, 200, patch_res.data)
+            self.assertEqual(patch_res.data['phone_number'], '01055667788')
+            self.assertEqual(patch_res.data['national_id'], '30102030405060')
+
+            # Second sign-in finds existing user and no longer requires profile completion
+            r2 = c.post('/api/accounts/oauth/google/', {
+                'access_token': 'good-token',
+                'portal': 'patient',
+            }, format='json')
+            self.assertEqual(r2.status_code, 200, r2.data)
+            self.assertFalse(r2.data['is_new_user'])
+            self.assertFalse(r2.data['needs_profile_completion'])
+
+            # Existing active doctor can sign in via Google on doctor portal
+            r_doc = c.post('/api/accounts/oauth/google/', {
+                'access_token': 'doc-token',
+                'portal': 'doctor',
+            }, format='json')
+            self.assertEqual(r_doc.status_code, 200, r_doc.data)
+            self.assertEqual(r_doc.data['user']['role'], 'doctor')
+            self.assertFalse(r_doc.data['needs_profile_completion'])
+
+    def test_coop_header_dotted_gmail_profile_and_deleted_social_user(self):
+        import json
+        import time
+        from unittest.mock import MagicMock, patch
+        from django.test import override_settings
+        from django.utils import timezone
+        from accounts.models import SocialAccount
+
+        home = APIClient().get('/')
+        self.assertEqual(home.headers.get('Cross-Origin-Opener-Policy'), 'same-origin-allow-popups')
+
+        def fake_urlopen(req, timeout=10):
+            url = req.full_url
+            resp = MagicMock()
+            resp.__enter__.return_value = resp
+            resp.__exit__.return_value = False
+            if 'tokeninfo?access_token=dot-token' in url:
+                payload = {
+                    'azp': 'google-client-id-1',
+                    'aud': 'google-client-id-1',
+                    'sub': 'google-sub-dot',
+                    'email': 'sama.elsheikh@gmail.com',
+                    'email_verified': 'true',
+                    'exp': str(int(time.time()) + 3600),
+                }
+            elif 'userinfo' in url:
+                payload = {
+                    'sub': 'google-sub-dot',
+                    'email': 'sama.elsheikh@gmail.com',
+                    'email_verified': True,
+                    'name': 'Sama Elsheikh',
+                }
+            else:
+                payload = {}
+            resp.read.return_value = json.dumps(payload).encode('utf-8')
+            return resp
+
+        c = APIClient()
+        with override_settings(GOOGLE_CLIENT_ID='google-client-id-1', STRICT_AUTH_CONSTRAINTS=True), \
+             patch('urllib.request.urlopen', side_effect=fake_urlopen):
+            res = c.post('/api/accounts/oauth/google/', {'access_token': 'dot-token', 'portal': 'patient'}, format='json')
+            self.assertEqual(res.status_code, 200, res.data)
+            authed = APIClient()
+            authed.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+            upd = authed.patch('/api/accounts/me/', {
+                'phone_number': '01099887711',
+                'national_id': '30203040506070',
+                'patient_profile': {'gender': 'female', 'blood_type': 'B+', 'governorate': 'Cairo'},
+            }, format='json')
+            self.assertEqual(upd.status_code, 200, upd.data)
+
+            # Soft-delete the user and verify re-login is cleanly rejected
+            social = SocialAccount.objects.get(provider='google', provider_user_id='google-sub-dot')
+            social.user.deleted_at = timezone.now()
+            social.user.save()
+            blocked = c.post('/api/accounts/oauth/google/', {'access_token': 'dot-token', 'portal': 'patient'}, format='json')
+            self.assertEqual(blocked.status_code, 400)
+
+    def test_apple_oauth_verifies_rs256_jwt_and_creates_patient(self):
+        import time
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+        import jwt as pyjwt
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        from django.test import override_settings
+        from accounts import oauth as oauth_mod
+        from accounts.models import SocialAccount
+
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        public_key = private_key.public_key()
+        now = int(time.time())
+        id_token = pyjwt.encode(
+            {
+                'iss': 'https://appleid.apple.com',
+                'aud': 'com.onedayhospital.web',
+                'sub': 'apple-user-001',
+                'email': 'appleuser@privaterelay.appleid.com',
+                'email_verified': 'true',
+                'iat': now,
+                'exp': now + 600,
+            },
+            private_key,
+            algorithm='RS256',
+            headers={'kid': 'apple-kid-1'},
+        )
+
+        fake_jwk_client = MagicMock()
+        fake_jwk_client.get_signing_key_from_jwt.return_value = SimpleNamespace(key=public_key)
+
+        c = APIClient()
+        with override_settings(APPLE_CLIENT_ID='com.onedayhospital.web', STRICT_AUTH_CONSTRAINTS=True), \
+             patch.object(oauth_mod, '_apple_jwk_client', fake_jwk_client):
+            r = c.post('/api/accounts/oauth/apple/', {
+                'id_token': id_token,
+                'full_name': 'Nour El-Din',
+                'portal': 'patient',
+            }, format='json')
+            self.assertEqual(r.status_code, 200, r.data)
+            self.assertTrue(r.data['is_new_user'])
+            self.assertTrue(r.data['needs_profile_completion'])
+            self.assertEqual(r.data['user']['full_name'], 'Nour El-Din')
+            self.assertEqual(r.data['user']['email'], 'appleuser@privaterelay.appleid.com')
+            self.assertTrue(
+                SocialAccount.objects.filter(provider='apple', provider_user_id='apple-user-001').exists()
+            )
+
+
+class SyncAndProfileUpdatesTests(BaseAPITestCase):
+
+    def test_plain_password_bidirectional_sync_with_db_and_admin_edit(self):
+        from accounts.models import User
+
+        # 1) Direct DB edit of plain_password when password was unusable lets user sign in
+        doc = self.doctor_user
+        doc.set_unusable_password()
+        doc.plain_password = 'DirectDb1!'
+        User.objects.filter(pk=doc.pk).update(password=doc.password, plain_password='DirectDb1!')
+        doc.refresh_from_db()
+        self.assertFalse(doc.has_usable_password())
+
+        login = APIClient().post('/api/accounts/login/', {
+            'email': doc.email, 'password': 'DirectDb1!', 'portal': 'doctor'}, format='json')
+        self.assertEqual(login.status_code, 200, login.data)
+        doc.refresh_from_db()
+        self.assertTrue(doc.has_usable_password())
+        self.assertTrue(doc.check_password('DirectDb1!'))
+
+        # 2) Existing user with empty plain_password backfills on login
+        pt = self.patient_user
+        User.objects.filter(pk=pt.pk).update(plain_password='')
+        login_pt = APIClient().post('/api/accounts/login/', {
+            'email': pt.email, 'password': PASSWORD, 'portal': 'patient'}, format='json')
+        self.assertEqual(login_pt.status_code, 200, login_pt.data)
+        pt.refresh_from_db()
+        self.assertEqual(pt.plain_password, PASSWORD)
+
+        # 3) Admin editing user password updates plain_password in DB
+        adm = self.as_user(self.admin)
+        upd = adm.patch(f'/api/accounts/users/{pt.pk}/', {
+            'password': 'AdminSet1!'}, format='json')
+        self.assertEqual(upd.status_code, 200, upd.data)
+        pt.refresh_from_db()
+        self.assertEqual(pt.plain_password, 'AdminSet1!')
+        self.assertTrue(pt.check_password('AdminSet1!'))
+
+    def test_doctor_can_change_own_specialty_to_active_specialty(self):
+        from specialties.models import Specialty
+
+        cardio = Specialty.objects.create(name='Cardiology', is_active=True)
+        inactive = Specialty.objects.create(name='Archived', is_active=False)
+        own = self.as_user(self.doctor_user)
+
+        ok = own.patch(f'/api/doctors/{self.doctor.pk}/', {
+            'specialty': cardio.pk, 'clinic': 'Clinic 210'}, format='json')
+        self.assertEqual(ok.status_code, 200, ok.data)
+        self.assertEqual(ok.data['specialty']['id'], cardio.pk)
+        self.assertEqual(ok.data['clinic'], 'Clinic 210')
+
+        bad = own.patch(f'/api/doctors/{self.doctor.pk}/', {
+            'specialty': inactive.pk}, format='json')
+        self.assertEqual(bad.status_code, 400)
+
+    def test_reception_registers_patient_with_email_smtp_failure_or_password(self):
+        from unittest.mock import patch
+
+        rec = self.as_user(self.reception)
+        with patch('accounts.services.send_reset_code', side_effect=OSError('SMTP closed')):
+            r = rec.post('/api/accounts/patients/', {
+                'full_name': 'Hoda Mansour',
+                'phone_number': '01098761234',
+                'email': 'hoda@gmail.com',
+                'governorate': 'Beheira',
+                'national_id': '',
+            }, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertFalse(r.data['invitation_email_sent'])
+
+        r2 = rec.post('/api/accounts/patients/', {
+            'full_name': 'Mona Tarek',
+            'phone_number': '01098765555',
+            'email': 'mona.tarek@duh.test',
+            'password': 'PatientPass1!',
+            'governorate': 'Cairo',
+        }, format='json')
+        self.assertEqual(r2.status_code, 201, r2.data)
+        self.assertEqual(APIClient().post('/api/accounts/login/', {
+            'email': 'mona.tarek@duh.test', 'password': 'PatientPass1!'}, format='json').status_code, 200)
+
+    def test_profile_photo_and_preferences_persist_in_db(self):
+        c = self.as_user(self.patient_user)
+        r = c.patch('/api/accounts/me/', {
+            'profile_photo': 'data:image/jpeg;base64,ZmFrZQ==',
+            'preferences': {'smsReminders': False, 'emailUpdates': True},
+            'patient_profile': {
+                'address': '10 Nile St',
+                'emergency_contact_name': 'Ali',
+                'emergency_contact_phone': '01011223344',
+                'allergies': 'Peanuts',
+            },
+        }, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data['profile_photo'], 'data:image/jpeg;base64,ZmFrZQ==')
+        self.assertEqual(r.data['preferences']['smsReminders'], False)
+        self.assertEqual(r.data['patient_profile']['allergies'], 'Peanuts')
+        me = c.get('/api/accounts/me/').data
+        self.assertEqual(me['profile_photo'], 'data:image/jpeg;base64,ZmFrZQ==')
+        self.assertTrue(me['preferences']['emailUpdates'])
+
+    def test_dotted_non_gmail_registration_and_profile_changes(self):
+        from django.test import override_settings
+        from .models import User
+
+        client = APIClient()
+        with override_settings(STRICT_AUTH_CONSTRAINTS=True):
+            credentials = {'email': 'first.last+test@example.org', 'password': 'Profile1!pw'}
+            registration = client.post('/api/accounts/register/', {
+                **credentials, 'full_name': 'Test Patient', 'phone_number': '01044887766',
+            }, format='json')
+            self.assertEqual(registration.status_code, 201, registration.data)
+            user = User.objects.get(pk=registration.data['id'])
+            self.assertTrue(user.check_password(credentials['password']))
+            self.assertEqual(user.plain_password, credentials['password'])
+            self.assertNotIn('plain_password', registration.data)
+            login = client.post('/api/accounts/login/', credentials, format='json')
+            self.assertEqual(login.status_code, 200)
+            self.assertNotIn('plain_password', login.data['user'])
+            client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
+            changed = client.patch('/api/accounts/me/', {
+                'email': 'first.last@outlook.com', 'current_password': credentials['password'],
+            }, format='json')
+            self.assertEqual(changed.status_code, 200, changed.data)
+            user.refresh_from_db()
+            self.assertEqual(user.email, 'first.last@outlook.com')
+
+    def test_all_roles_save_and_remove_photo_with_profile(self):
+        photo = 'data:image/jpeg;base64,ZmFrZQ=='
+        for user in (self.admin, self.reception, self.doctor_user, self.patient_user):
+            with self.subTest(role=user.role):
+                client = self.as_user(user)
+                r = client.patch('/api/accounts/me/', {
+                    'profile_photo': photo, 'full_name': 'New Name',
+                    'preferences': {'theme': 'dark', 'lang': 'ar'},
+                }, format='json')
+                self.assertEqual(r.status_code, 200, r.data)
+                user.refresh_from_db()
+                self.assertEqual(user.profile_photo, photo)
+                self.assertEqual(user.display_name, 'New Name')
+                self.assertEqual(user.preferences['lang'], 'ar')
+                self.assertEqual(client.get('/api/accounts/me/').data['profile_photo'], photo)
+                r = client.patch('/api/accounts/me/', {'profile_photo': ''}, format='json')
+                self.assertEqual(r.status_code, 200)
+                user.refresh_from_db()
+                self.assertEqual(user.profile_photo, '')
+
+    def test_doctor_profile_and_photo_saved_together(self):
+        client = self.as_user(self.doctor_user)
+        photo = 'data:image/jpeg;base64,ZmFrZQ=='
+        body = {'profile_photo': photo, 'doctor_profile': {'consultation_fee': -1}}
+        self.assertEqual(client.patch('/api/accounts/me/', body, format='json').status_code, 400)
+        self.doctor_user.refresh_from_db()
+        self.assertEqual(self.doctor_user.profile_photo, '')
+        body['doctor_profile'] = {'clinic': 'Clinic 33', 'consultation_fee': 120}
+        r = client.patch('/api/accounts/me/', body, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data['doctor_profile']['clinic'], 'Clinic 33')
+        self.assertEqual(r.data['profile_photo'], photo)
+        self.assertEqual(self.as_user(self.patient_user).patch(
+            '/api/accounts/me/', body, format='json').status_code, 400)
+
+    def test_admin_sees_patient_governorate_and_edits_it(self):
+        c = self.as_user(self.patient_user)
+        r = c.patch('/api/accounts/me/', {'patient_profile': {'governorate': 'Giza'}}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        admin = self.as_user(self.admin)
+        rows = admin.get('/api/accounts/users/?role=patient').data['results']
+        self.assertEqual(next(u for u in rows if u['id'] == self.patient_user.pk)['governorate'], 'Giza')
+        changed = admin.patch(f'/api/accounts/users/{self.patient_user.pk}/',
+                              {'patient_profile': {'governorate': 'Cairo'}}, format='json')
+        self.assertEqual(changed.status_code, 200, changed.data)
+        self.patient.refresh_from_db()
+        self.assertEqual(self.patient.governorate, 'Cairo')

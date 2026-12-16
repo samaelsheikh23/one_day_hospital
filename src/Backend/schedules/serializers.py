@@ -2,6 +2,14 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from .models import BlockedSlot, DoctorSchedule, ScheduleOverride, Weekday
+from .services import CLOSING_TIME, OPENING_TIME
+
+
+def validate_hours(start, end):
+    if end <= start:
+        raise serializers.ValidationError({'end_time': 'End time must be after the start time.'})
+    if start < OPENING_TIME or end > CLOSING_TIME:
+        raise serializers.ValidationError('Clinic hours must be between 09:00 AM and 10:00 PM.')
 
 
 class WindowSerializer(serializers.ModelSerializer):
@@ -14,8 +22,7 @@ class WindowSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
     def validate(self, attrs):
-        if attrs['end_time'] <= attrs['start_time']:
-            raise serializers.ValidationError({'end_time': 'End time must be after the start time.'})
+        validate_hours(attrs['start_time'], attrs['end_time'])
         return attrs
 
 
@@ -36,8 +43,7 @@ class OverrideSerializer(serializers.ModelSerializer):
             start, end = attrs.get('start_time'), attrs.get('end_time')
             if not start or not end:
                 raise serializers.ValidationError('Custom hours need a start and end time.')
-            if end <= start:
-                raise serializers.ValidationError({'end_time': 'End time must be after the start time.'})
+            validate_hours(start, end)
         else:
             attrs['start_time'] = attrs['end_time'] = None
         return attrs

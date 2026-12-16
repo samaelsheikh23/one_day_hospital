@@ -1,12 +1,15 @@
 """Account lifecycle: creation, soft delete, password rules and reset codes."""
 
+import logging
 import re
 import secrets
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -14,29 +17,29 @@ from rest_framework.exceptions import ValidationError
 from core.exceptions import Conflict
 from core.services import get_setting
 
-from .models import DoctorProfile, PasswordResetCode, PatientProfile, PhoneLoginOTP, User
+from .models import (
+    DoctorProfile, PasswordResetCode, PatientProfile, PhoneLoginOTP,
+    SocialAccount, User,
+)
+
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------
 # passwords
 # --------------------------------------------------------------------------
 
-EMAIL_STRICT_RE = re.compile(r'^[a-z0-9_-]+@gmail\.com$')
 EGYPT_PHONE_RE = re.compile(r'^01[0125][0-9]{8}$')
 
 
-def validate_strict_email(email):
-    cleaned = (email or '').strip().lower()
+def normalize_email(email):
+    cleaned = str(email or '').strip().lower()
     if not cleaned:
         raise ValidationError({'email': 'Email is required.'})
-    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
-        if not EMAIL_STRICT_RE.fullmatch(cleaned):
-            raise ValidationError({
-                'email': (
-                    'Email must be a valid @gmail.com address with no dots before '
-                    '@gmail.com (example: ahmed@gmail.com).'
-                )
-            })
+    try:
+        validate_email(cleaned)
+    except DjangoValidationError:
+        raise ValidationError({'email': 'Enter a valid email address.'})
     return cleaned
 
 
@@ -67,6 +70,8 @@ def validate_strict_egyptian_phone(phone, *, required=False):
 
 def validate_password_strength(password, *, field='password'):
     password = password or ''
+    if len(password) > 128:
+        raise ValidationError({field: 'Password must be at most 128 characters.'})
     min_length = max(8, int(get_setting('password_min_length') or 8))
     strict = getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True)
     problems = []
@@ -83,6 +88,27 @@ def validate_password_strength(password, *, field='password'):
     if problems:
         raise ValidationError({field: f"Password must include {', '.join(problems)}."})
     return password
+
+
+def sync_user_password(user):
+    """If `plain_password` was edited directly in the database, sync Django's hash."""
+    if settings.LOCAL_DEMO_PASSWORDS and user is not None and user.plain_password:
+        if not user.has_usable_password() or not user.check_password(user.plain_password):
+            user.set_password(user.plain_password)
+            user.save(update_fields=['password'])
+
+
+def verify_and_sync_user_password(user, raw_password):
+    """Verify password, syncing `password` <-> `plain_password` in PostgreSQL."""
+    if user is None:
+        return False
+    sync_user_password(user)
+    if not user.check_password(raw_password or ''):
+        return False
+    if settings.LOCAL_DEMO_PASSWORDS and raw_password and user.plain_password != raw_password:
+        user.plain_password = raw_password
+        user.save(update_fields=['plain_password'])
+    return True
 
 
 def validate_full_name(name):
@@ -144,10 +170,18 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
     if role == User.Role.PATIENT:
         PatientProfile.objects.update_or_create(user=user, defaults=profile)
     elif role == User.Role.DOCTOR:
-        DoctorProfile.objects.create(user=user, **profile)
+        from schedules.services import create_default_schedule
+        doctor = DoctorProfile.objects.create(user=user, **profile)
+        create_default_schedule(doctor)
 
+    user._invite_email_sent = True
     if invite and not password:
-        send_reset_code(user, invitation=True)
+        try:
+            send_reset_code(user, invitation=True)
+        except Exception as exc:
+            # Never fail user creation if SMTP is unreachable or misconfigured.
+            user._invite_email_sent = False
+            logger.warning('Failed to send invitation email to %s: %s', user.email, exc)
     return user
 
 
@@ -209,6 +243,8 @@ def ensure_admin_remains(user, *, new_status=None, new_role=None):
 # --------------------------------------------------------------------------
 
 def send_reset_code(user, *, invitation=False):
+    if settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
+        raise RuntimeError('Email delivery is disabled.')
     code = f'{secrets.randbelow(1_000_000):06d}'
     PasswordResetCode.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
     PasswordResetCode.objects.create(user=user, code_hash=make_password(code))
@@ -259,6 +295,7 @@ def reset_password_with_code(email, code, new_password):
     user = User.objects.filter(email__iexact=email, deleted_at__isnull=True).first()
     if user is None:
         raise ValidationError({'code': 'The code is incorrect.'})
+    sync_user_password(user)
     validate_password_strength(new_password)
     if user.has_usable_password() and user.check_password(new_password):
         raise ValidationError({'password': 'Your new password must be different from your previous one.'})
@@ -371,3 +408,68 @@ def verify_phone_otp(phone_number, code, *, portal=None):
     user.last_login = timezone.now()
     user.save(update_fields=['last_login'])
     return user
+
+
+# --------------------------------------------------------------------------
+# social OAuth sign-in (Google / Apple)
+# --------------------------------------------------------------------------
+
+@transaction.atomic
+def authenticate_social_user(*, provider, provider_user_id, email, full_name='', portal=None):
+    """Find or create a user from a verified Google/Apple OAuth identity."""
+    from rest_framework.exceptions import AuthenticationFailed
+
+    clean_email = (email or '').strip().lower()
+    if not provider_user_id or not clean_email:
+        raise ValidationError({'detail': 'Social account did not provide a valid verified email.'})
+
+    social = (
+        SocialAccount.objects
+        .select_related('user')
+        .filter(provider=provider, provider_user_id=provider_user_id, user__deleted_at__isnull=True)
+        .first()
+    )
+    user = social.user if social else None
+    is_new_user = False
+
+    if user is None:
+        user = User.objects.filter(email__iexact=clean_email, deleted_at__isnull=True).first()
+
+    if user is not None:
+        if user.status != User.Status.ACTIVE:
+            raise AuthenticationFailed('This account is inactive or suspended. Contact administration.')
+        if portal and user.role != portal:
+            raise AuthenticationFailed('No active account matches the selected portal.')
+    else:
+        if portal and portal != User.Role.PATIENT:
+            raise ValidationError({
+                'detail': 'Staff accounts are created by the hospital admin. No staff account is linked to this email.'
+            })
+        if (
+            User.objects.filter(email__iexact=clean_email, deleted_at__isnull=False).exists()
+            or SocialAccount.objects.filter(
+                provider=provider, provider_user_id=provider_user_id, user__deleted_at__isnull=False
+            ).exists()
+        ):
+            raise ValidationError({
+                'detail': 'This email belongs to a deactivated account. Contact hospital administration.'
+            })
+        user = create_user(
+            role=User.Role.PATIENT,
+            email=clean_email,
+            password=None,
+            full_name=(full_name or '').strip() or clean_email.split('@')[0],
+        )
+        is_new_user = True
+
+    SocialAccount.objects.update_or_create(
+        user=user,
+        provider=provider,
+        defaults={
+            'provider_user_id': provider_user_id,
+            'email': clean_email,
+        },
+    )
+    user.last_login = timezone.now()
+    user.save(update_fields=['last_login'])
+    return user, is_new_user

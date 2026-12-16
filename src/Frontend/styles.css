@@ -61,7 +61,9 @@ body {
 [dir="rtl"] input.pl-10 { padding-left: 1rem; padding-right: 2.5rem; }
 [dir="rtl"] input.pl-9 { padding-left: 1rem; padding-right: 2.25rem; }
 [dir="rtl"] input[type="text"] { unicode-bidi: plaintext; text-align: right; }
-[dir="rtl"] input[type="email"], [dir="rtl"] input[type="tel"], [dir="rtl"] input[type="password"] { direction: ltr; text-align: right; }
+[dir="rtl"] input[type="email"], [dir="rtl"] input[type="tel"], [dir="rtl"] input[type="password"], [dir="rtl"] input.pw-input { direction: ltr; text-align: right; }
+[dir="rtl"] input.pw-input { padding-left: 2.5rem; padding-right: 0.875rem; }
+[dir="rtl"] .pw-toggle-btn { right: auto; left: 0.625rem; }
 [dir="rtl"] .lucide-arrow-left, [dir="rtl"] .lucide-arrow-right, [dir="rtl"] .lucide-log-out, [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 [dir="rtl"] .portal-sidebar-inner { translate: 100% 0; border-right: 0; border-left: 1px solid #E2E8F0; }
 [dir="rtl"] .portal.open .portal-sidebar-inner { translate: 0 0; }
@@ -121,7 +123,8 @@ html.dark .bg-slate-100 {
   background-color: #1E293B !important;
 }
 html.dark .bg-\[\#EAF2FC\],
-html.dark .bg-\[\#EAF2FC\]\/60 {
+html.dark .bg-\[\#EAF2FC\]\/60,
+html.dark .bg-\[\#EAF2FC\]\/70 {
   background-color: #162642 !important;
 }
 html.dark .bg-blue-50 {
@@ -168,6 +171,7 @@ html.dark .bg-\[\#0B2C52\] .text-slate-900,
 html.dark .bg-\[\#0B2C52\] .text-\[\#0B2C52\] {
   color: #FFFFFF !important;
 }
+html.dark .border-slate-300,
 html.dark .border-slate-200,
 html.dark .border-slate-200\/80,
 html.dark .border-slate-200\/70,
@@ -188,10 +192,15 @@ html.dark .portal-sidebar-inner {
 }
 html.dark input:not([type="checkbox"]):not([type="radio"]),
 html.dark select,
-html.dark textarea {
+html.dark textarea,
+html.dark .social-auth-btn {
   background-color: #0F172A !important;
   color: #F1F5F9 !important;
   border-color: #334155 !important;
+}
+html.dark .social-auth-btn:hover {
+  background-color: #1E293B !important;
+  border-color: #3B82F6 !important;
 }
 html.dark input::placeholder,
 html.dark textarea::placeholder {
@@ -241,4 +250,19 @@ html.dark .border-amber-200 {
 }
 html.dark .border-emerald-200 {
   border-color: rgba(52, 211, 153, 0.35) !important;
+}
+html.dark .pw-toggle-btn:hover {
+  color: #CBD5E1 !important;
+}
+
+#guest-booking-dialog {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+}
+
+#guest-booking-dialog::backdrop {
+  background: rgba(7, 20, 40, 0.52);
+  backdrop-filter: blur(4px);
 }

@@ -7,14 +7,27 @@ from .models import SystemSetting
 SETTING_DEFINITIONS = {
     'hospital_name': {'default': 'Damanhour University Hospital', 'type': str, 'max_length': 150},
     'display_name': {'default': 'One Day Hospital', 'type': str, 'max_length': 150},
+    'support_email': {'default': 'samaelsheikh2006@gmail.com', 'type': str, 'max_length': 150},
+    'support_phone': {'default': '01212100574', 'type': str, 'max_length': 40},
+    'working_hours': {'default': 'Saturday – Thursday · 09:00 AM – 10:00 PM', 'type': str, 'max_length': 150},
     'currency': {'default': 'EGP', 'type': str, 'choices': ['EGP', 'USD', 'EUR']},
     'default_slot_duration': {'default': 30, 'type': int, 'min': 5, 'max': 240},
     'booking_window_days': {'default': 30, 'type': int, 'min': 1, 'max': 365},
     'notify_patients': {'default': True, 'type': bool},
+    'email_notifications': {'default': True, 'type': bool},
+    'sms_notifications': {'default': True, 'type': bool},
     'password_min_length': {'default': 8, 'type': int, 'min': 8, 'max': 64},
 }
 
-PUBLIC_SETTING_KEYS = ['hospital_name', 'display_name', 'currency', 'booking_window_days']
+PUBLIC_SETTING_KEYS = [
+    'hospital_name',
+    'display_name',
+    'support_email',
+    'support_phone',
+    'working_hours',
+    'currency',
+    'booking_window_days',
+]
 
 ROLE_PERMISSIONS_KEY = 'role_permissions'
 PERMISSION_RESOURCES = [

@@ -13,22 +13,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts import services
+from core.demo_catalog import SPECIALTIES
 from accounts.models import PatientProfile, User
 from appointments.models import Appointment, AppointmentHistory, Payment, VisitRecord
 from notifications.models import Notification
-from schedules.models import DoctorSchedule
+from schedules.services import WORKING_WEEKDAYS
 from specialties.models import Specialty
 
 PASSWORD = 'Demo12345\\'
-
-SPECIALTIES = [
-    ('Dentistry', 'Complete dental care, treatments, and healthy smiles.'),
-    ('Internal Medicine', 'Diagnosis and treatment of internal diseases and general health conditions.'),
-    ('Orthopedics', 'Diagnosis and treatment of bone, joint, and muscle conditions.'),
-    ('Pediatrics', 'Compassionate healthcare for infants, children, and adolescents.'),
-    ('Gynecology & Obstetrics', "Specialized care for women's health, pregnancy, and maternity."),
-    ('General Surgery', 'Expert surgical care, consultations, and treatment.'),
-]
 
 # name, email, phone, national_id, specialty, fee, clinic, years
 DOCTORS = [
@@ -48,9 +40,6 @@ STAFF = [
 # Patients are added directly through the website
 PATIENTS = []
 
-# Saturday-Thursday, 09:00-14:00 (Python weekday: Mon=0 ... Sat=5, Sun=6; Friday=4 is off)
-WORKING_WEEKDAYS = [5, 6, 0, 1, 2, 3]
-
 
 def _next_working_day(base_date, offset_days=1):
     d = base_date + dt.timedelta(days=offset_days)
@@ -67,28 +56,18 @@ def _prev_working_day(base_date, offset_days=2):
 
 
 class Command(BaseCommand):
-    help = 'Create demo specialties, doctors, staff and sample schedule (development or initial empty deploy).'
-
-    def add_arguments(self, parser):
-        parser.add_argument(
-            '--if-empty',
-            action='store_true',
-            help='Only seed when no users exist yet (safe for initial production boot).',
-        )
+    help = 'Create demo specialties, doctors, staff, patients and sample appointments (development only).'
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if_empty = options.get('if_empty', False)
-        if if_empty and User.objects.exists():
-            self.stdout.write('Users already exist; skipping initial seed.')
-            return
-        if not settings.DEBUG and not if_empty:
-            raise CommandError('seed_demo only runs with DEBUG=True (or pass --if-empty on fresh DB).')
+        if not settings.DEBUG:
+            raise CommandError('seed_demo only runs with DEBUG=True.')
 
         specialties = {}
         for order, (name, description) in enumerate(SPECIALTIES):
-            specialties[name], _ = Specialty.objects.get_or_create(
-                name=name, defaults={'description': description, 'sort_order': order})
+            specialties[name] = Specialty.objects.filter(name__iexact=name).order_by('-is_active', 'pk').first()
+            if specialties[name] is None:
+                specialties[name] = Specialty.objects.create(name=name, description=description, sort_order=order)
 
         created = 0
         for role, name, email, phone, national_id in STAFF:
@@ -108,6 +87,9 @@ class Command(BaseCommand):
                 if user.check_password('Demo12345'):
                     user.set_password(PASSWORD)
                     changed = True
+                elif settings.LOCAL_DEMO_PASSWORDS and user.check_password(PASSWORD) and user.plain_password != PASSWORD:
+                    user.plain_password = PASSWORD
+                    changed = True
                 if changed:
                     user.save()
 
@@ -120,10 +102,6 @@ class Command(BaseCommand):
                     profile={'specialty': specialties[specialty], 'consultation_fee': fee,
                              'clinic': clinic, 'years_of_experience': years,
                              'approval_status': 'approved', 'languages': 'Arabic and English'})
-                DoctorSchedule.objects.bulk_create([
-                    DoctorSchedule(doctor=user.doctor_profile, weekday=wd,
-                                   start_time=dt.time(9), end_time=dt.time(14))
-                    for wd in WORKING_WEEKDAYS])
                 created += 1
             else:
                 changed = False
@@ -135,6 +113,9 @@ class Command(BaseCommand):
                     changed = True
                 if user.check_password('Demo12345'):
                     user.set_password(PASSWORD)
+                    changed = True
+                elif settings.LOCAL_DEMO_PASSWORDS and user.check_password(PASSWORD) and user.plain_password != PASSWORD:
+                    user.plain_password = PASSWORD
                     changed = True
                 if changed:
                     user.save()

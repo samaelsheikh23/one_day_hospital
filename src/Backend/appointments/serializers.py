@@ -44,7 +44,7 @@ class AppointmentListSerializer(serializers.ModelSerializer):
         model = Appointment
         fields = [
             'id', 'code', 'patient', 'doctor', 'start_at', 'end_at', 'status', 'payment_status',
-            'fee', 'channel', 'reason_for_visit', 'cancellation_reason',
+            'fee', 'channel', 'visit_type', 'reason_for_visit', 'cancellation_reason',
             'cancellation_reason_label', 'created_at',
         ]
 
@@ -150,6 +150,7 @@ class AppointmentCreateSerializer(serializers.Serializer):
     start_at = serializers.DateTimeField()
     patient = serializers.PrimaryKeyRelatedField(
         queryset=PatientProfile.objects.select_related('user'), required=False)
+    visit_type = serializers.ChoiceField(choices=Appointment.VisitType.choices, default=Appointment.VisitType.NEW)
     reason_for_visit = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
 

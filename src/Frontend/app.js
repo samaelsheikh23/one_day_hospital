@@ -1,7 +1,10 @@
 // =========================================================================
 // INTERNATIONALIZATION (i18n - ENGLISH / ARABIC)
 // =========================================================================
-const AR = {"ID:":"الرقم:",
+const AR = {
+"Demo only. Please use fictional data.":"نسخة تجريبية فقط. يُرجى استخدام بيانات وهمية.",
+"Connecting to the clinic. The first visit may take about a minute.":"جارٍ الاتصال بالعيادة. قد يستغرق الفتح الأول حوالي دقيقة.",
+"ID:":"الرقم:",
 "One Day Hospital":"مستشفى اليوم الواحد",
 "Damanhour University Hospital":"مستشفى دمنهور الجامعي",
 "One Day Hospital — Damanhour University Hospital":"مستشفى اليوم الواحد — مستشفى دمنهور الجامعي",
@@ -63,7 +66,7 @@ const AR = {"ID:":"الرقم:",
 "Patient Care":"رعاية المرضى",
 "Your health and comfort are always our top priority.":"صحتك وراحتك دائماً أولويتنا.",
 "Easy Booking":"حجز سهل",
-"Simple, fast online appointment scheduling.":"حجز مواعيد إلكتروني بسيط وسريع.",
+"Book an in-person visit at the hospital.":"احجز زيارة حضورية في المستشفى.",
 "The right care, in one place":"الرعاية المناسبة في مكان واحد",
 "Select a department to filter our board-certified physicians below.":"اختر قسماً لعرض أطبائه المعتمدين بالأسفل.",
 "Find a doctor you can trust":"ابحث عن طبيب تثق به",
@@ -74,6 +77,20 @@ const AR = {"ID:":"الرقم:",
 "Showing":"يتم عرض",
 "specialists in":"طبيب في",
 "All doctors":"كل الأطباء",
+"View all doctors":"عرض كل الأطباء",
+"Choose a specialty or search for a doctor to book an in-person visit.":"اختار التخصص أو ابحث عن الدكتور لحجز زيارة في المستشفى.",
+"Doctor profile":"ملف الطبيب",
+"Clinic schedule":"مواعيد العيادة",
+"Your selection":"اختيارك",
+"Log in to view your profile and book an appointment":"سجّل الدخول لعرض ملفك وحجز موعد",
+"After login, you’ll return to this doctor to finish booking.":"بعد تسجيل الدخول هترجع لنفس الطبيب عشان تكمّل الحجز.",
+"Log in and continue":"سجّل الدخول وتابع",
+"Choose a time after signing in":"اختار الموعد بعد تسجيل الدخول",
+"Your time will be checked again before you confirm.":"هنراجع توفر الموعد مرة تانية قبل تأكيد الحجز.",
+"That time is no longer available. Please choose another slot.":"الوقت اللي اخترته لم يعد متاحاً. اختار وقت تاني.",
+"This doctor is no longer available. Please choose another doctor.":"الطبيب غير متاح حالياً. اختار طبيب تاني.",
+"Back to doctor profile":"الرجوع لملف الطبيب",
+"Choose a date to see available times.":"اختار تاريخ عشان تشوف الأوقات المتاحة.",
 "View Details":"عرض التفاصيل",
 "No doctors matched your filter":"لا يوجد أطباء مطابقين لبحثك",
 "Try clearing your search or selecting \"All\" specialties.":"امسح البحث أو اختر \"الكل\" من التخصصات.",
@@ -218,11 +235,11 @@ const AR = {"ID:":"الرقم:",
 "Staff accounts are created by the hospital admin.":"حسابات الموظفين ينشئها مدير المستشفى.",
 "Sign in with your patient account to book and manage appointments.":"ادخل بحساب المريض لحجز وإدارة المواعيد.",
 "Sign in with your doctor account to manage your schedule and visits.":"ادخل بحساب الطبيب لإدارة جدولك وزياراتك.",
-"Sign in with your reception account to manage check-ins and bookings.":"ادخل بحساب الاستقبال لإدارة الوصول والحجوزات.",
+"Sign in with your reception account to manage bookings.":"ادخل بحساب الاستقبال لإدارة الحجوزات.",
 "Sign in with your admin account to manage the hospital system.":"ادخل بحساب المدير لإدارة نظام المستشفى.",
 "Sign in to book appointments, view specialist schedules, and access your One Day Hospital patient portal.":"سجل الدخول لحجز المواعيد ومعرفة جداول الأطباء والوصول لبوابة المريض.",
 "Sign in to view your clinic queue, manage your schedule, and write visit reports.":"سجل الدخول لمتابعة مرضى العيادة وإدارة جدولك وكتابة تقارير الزيارات.",
-"Sign in to check in patients, book visits, and collect payments at the front desk.":"سجل الدخول لتسجيل وصول المرضى وحجز الزيارات وتحصيل المدفوعات.",
+"Sign in to book visits and collect payments at the front desk.":"سجل الدخول لحجز الزيارات وتحصيل المدفوعات.",
 "Sign in to manage users, appointments, payments, and reports.":"سجل الدخول لإدارة المستخدمين والمواعيد والمدفوعات والتقارير.",
 "Secure Portal":"بوابة آمنة",
 "Create your account":"أنشئ حسابك",
@@ -244,6 +261,26 @@ const AR = {"ID:":"الرقم:",
 "Provide your medical basics so our doctors are prepared for your visit.":"أدخل بياناتك الأساسية ليستعد أطباؤنا لزيارتك.",
 "Select governorate":"اختر المحافظة",
 "Save & Complete Registration":"حفظ وإنهاء التسجيل",
+"or":"أو",
+"Continue With Google":"المتابعة باستخدام جوجل",
+"Continue with Google":"المتابعة باستخدام جوجل",
+"Skip for now":"تخطي الآن",
+"Connecting to Google...":"جاري الاتصال بجوجل...",
+"Google Sign-In is not configured on the server yet. Set GOOGLE_CLIENT_ID in src/Backend/.env and restart the server.":"تسجيل الدخول بجوجل غير مهيأ على السيرفر بعد. أضف GOOGLE_CLIENT_ID في src/Backend/.env وأعد تشغيل السيرفر.",
+"Google sign-in was cancelled.":"تم إلغاء تسجيل الدخول بجوجل.",
+"Please allow popups for this site to sign in with Google.":"يرجى السماح بالنوافذ المنبثقة لهذا الموقع لتسجيل الدخول بجوجل.",
+"Could not load Google Sign-In. Please check your internet connection and try again.":"تعذر تحميل تسجيل الدخول بجوجل. تحقق من الاتصال بالإنترنت وحاول مرة أخرى.",
+"Google sign-in window could not be completed. Please try again.":"تعذر إتمام نافذة تسجيل الدخول بجوجل. يرجى المحاولة مرة أخرى.",
+"Google sign-in failed. Please try again.":"فشل تسجيل الدخول بجوجل. يرجى المحاولة مرة أخرى.",
+"Google sign-in did not complete.":"لم يكتمل تسجيل الدخول بجوجل.",
+"Staff accounts are created by the hospital admin. No staff account is linked to this email.":"حسابات الموظفين ينشئها مدير المستشفى. لا يوجد حساب موظف مرتبط بهذا البريد الإلكتروني.",
+"No active account matches the selected portal.":"لا يوجد حساب نشط يطابق البوابة المحددة.",
+"Set a password in Settings before changing your email address.":"عيّن كلمة مرور من الإعدادات قبل تغيير بريدك الإلكتروني.",
+"Set Password":"تعيين كلمة المرور",
+"Save Password":"حفظ كلمة المرور",
+"Password set successfully!":"تم تعيين كلمة المرور بنجاح!",
+"Create a password for your account so you can also sign in with email and password.":"أنشئ كلمة مرور لحسابك لتتمكن أيضاً من تسجيل الدخول بالبريد وكلمة المرور.",
+"Almost done. Complete your patient profile to book appointments.":"خطوة أخيرة. أكمل بياناتك لتتمكن من حجز المواعيد.",
 "Forgot your":"نسيت",
 "password?":"كلمة المرور؟",
 "password":"كلمة المرور",
@@ -312,7 +349,7 @@ const AR = {"ID:":"الرقم:",
 "Reschedule":"تغيير الموعد",
 "Cancel":"إلغاء",
 "Before you arrive":"قبل ما توصل",
-"Please arrive 15 minutes early for check-in.":"احضر قبل موعدك بـ١٥ دقيقة لتسجيل الوصول.",
+"Please arrive 15 minutes early.":"احضر قبل موعدك بـ١٥ دقيقة.",
 "Bring your National ID and any recent lab results.":"أحضر بطاقة الرقم القومي وأي تحاليل حديثة.",
 "Check your clinic floor at the main reception desk.":"اعرف دور عيادتك من الاستقبال الرئيسي.",
 "Manage Visits":"إدارة الزيارات",
@@ -323,7 +360,6 @@ const AR = {"ID:":"الرقم:",
 "completed":"المكتملة",
 "Cancelled":"الملغية",
 "cancelled":"ملغي",
-"checked-in":"تم الوصول",
 "unread":"غير مقروء",
 "Recent Activity":"آخر النشاط",
 "View all notifications":"عرض كل الإشعارات",
@@ -403,7 +439,7 @@ const AR = {"ID:":"الرقم:",
 "Your One Day Hospital patient profile has been verified.":"تم توثيق ملفك في مستشفى اليوم الواحد.",
 "Manage your notification preferences and account security.":"إدارة الإشعارات وأمان الحساب.",
 "Notification Preferences":"تفضيلات الإشعارات",
-"SMS Reminders":"تذكير برسائل SMS",
+"SMS Reminders":"تذكير برسائل نصية",
 "Email Updates":"تحديثات البريد",
 "Appointment Alerts":"تنبيهات المواعيد",
 "Account & Security":"الحساب والأمان",
@@ -414,6 +450,20 @@ const AR = {"ID:":"الرقم:",
 "Save Settings":"حفظ الإعدادات",
 "Back to Settings":"رجوع للإعدادات",
 "Your appointment is booked":"تم حجز موعدك",
+"Your appointment has been rescheduled":"تم تغيير موعدك",
+"Your new visit time has been saved.":"تم حفظ موعد زيارتك الجديد.",
+"Previous time":"الموعد السابق",
+"New date & time":"الموعد الجديد",
+"Collect cash?":"تأكيد تحصيل المبلغ نقدًا؟",
+"Confirm that you received the consultation fee.":"أكّد استلام رسوم الكشف نقدًا.",
+"Confirm Payment":"تأكيد الدفع",
+"Cash collected":"تم تحصيل المبلغ نقدًا",
+"Payment recorded and appointment confirmed.":"تم تسجيل الدفع وتأكيد الموعد.",
+"Amount paid":"المبلغ المدفوع",
+"Paid at":"وقت الدفع",
+"View Payments":"عرض المدفوعات",
+"Payment is pending. You can write a visit report once reception confirms payment.":"الدفع معلّق. يمكنك كتابة تقرير الزيارة بعد تأكيد الدفع في الاستقبال.",
+"Clinic hours must be between 09:00 AM and 10:00 PM.":"يجب أن تكون مواعيد العيادة بين ٩ صباحًا و١٠ مساءً.",
 "Your visit has been scheduled successfully.":"تم تحديد زيارتك بنجاح.",
 "Close":"إغلاق",
 "Cancel this appointment?":"إلغاء هذا الموعد؟",
@@ -568,13 +618,12 @@ const AR = {"ID:":"الرقم:",
 "Monitor and manage outpatient bookings across all departments.":"متابعة وإدارة الحجوزات في كل الأقسام.",
 "Type":"النوع",
 "Track outpatient invoices, payment methods, and refunds.":"متابعة الفواتير وطرق الدفع والمبالغ المستردة.",
-"Export CSV":"تصدير CSV",
+"Export CSV":"تصدير جدول البيانات",
 "Collected Today":"تحصيل اليوم",
 "Collected This Month":"تحصيل هذا الشهر",
 "Booking":"الحجز",
 "Payment":"الدفع",
 "Schedule":"الجدول",
-"Reception / Walk-in":"الاستقبال / حضور مباشر",
 "Not set":"غير محدد",
 "Unknown":"غير معروف",
 "Other":"أخرى",
@@ -635,12 +684,9 @@ const AR = {"ID:":"الرقم:",
 "+ Register Patient":"+ تسجيل مريض",
 "+ New Patient":"+ مريض جديد",
 "Today's Total":"إجمالي اليوم",
-"Checked In":"تم الوصول",
 "Pending Pay":"دفع معلق",
-"Today's Check-in Queue":"قائمة الوصول اليوم",
+"Today's Appointments":"مواعيد اليوم",
 "Quick Action":"إجراء سريع",
-"Check In":"تسجيل وصول",
-"Check In Patient":"تسجيل وصول المريض",
 "Front Desk Quick Actions":"إجراءات الاستقبال السريعة",
 "Front Desk Actions":"إجراءات الاستقبال",
 "Book Walk-in / Phone Visit":"حجز بالحضور أو بالتليفون",
@@ -652,9 +698,9 @@ const AR = {"ID:":"الرقم:",
 "Appointment Date":"تاريخ الموعد",
 "Time Slot":"الوقت",
 "Reception Notes (Optional)":"ملاحظات الاستقبال (اختياري)",
-"Symptoms or arrival notes...":"الأعراض أو ملاحظات الوصول...",
+"Symptoms or visit notes...":"الأعراض أو ملاحظات الزيارة...",
 "Appointments Queue":"قائمة المواعيد",
-"Check in arriving patients, update statuses, or reschedule.":"سجل وصول المرضى وحدّث الحالات أو غيّر المواعيد.",
+"Review scheduled visits and manage appointments.":"راجع الزيارات المجدولة وأدر المواعيد.",
 "Patients Directory":"دليل المرضى",
 "Look up registered patients or register a new walk-in patient.":"ابحث عن مريض مسجل أو سجل مريضاً جديداً.",
 "Search name or phone...":"ابحث بالاسم أو الموبايل...",
@@ -671,8 +717,7 @@ const AR = {"ID:":"الرقم:",
 "Search invoice or patient...":"ابحث بالفاتورة أو المريض...",
 "Collect Cash":"تحصيل نقدي",
 "Settled":"تمت التسوية",
-"Arrival alerts and desk billing reminders.":"تنبيهات الوصول وتذكيرات الفواتير.",
-"Check-ins":"الوصول",
+"Appointment alerts and billing reminders.":"تنبيهات المواعيد وتذكيرات الفواتير.",
 "Patient Arrived":"وصل مريض",
 "Pending Cash Invoice":"فاتورة نقدية معلقة",
 "Walk-in Request":"طلب بدون حجز",
@@ -681,14 +726,13 @@ const AR = {"ID:":"الرقم:",
 "Desk Location":"مكان المكتب",
 "Desk alerts, language and account security.":"تنبيهات المكتب واللغة وأمان الحساب.",
 "Desk Alerts":"تنبيهات المكتب",
-"Notify when a patient arrives.":"تنبيه عند وصول مريض.",
+"Notify me of new bookings.":"تنبيه عند تسجيل حجز جديد.",
 "Payment Sound":"صوت الدفع",
 "Play a sound when a payment is collected.":"تشغيل صوت عند تحصيل دفعة.",
 "Senior Front Desk Receptionist":"موظف استقبال أول",
 "Main Reception":"الاستقبال الرئيسي",
 "Ground Floor":"الدور الأرضي",
 "Signed out successfully":"تم تسجيل الخروج",
-"Patient checked in":"تم تسجيل وصول المريض",
 "Profile updated":"تم تحديث الملف",
 "Passwords do not match":"كلمتا المرور غير متطابقتين",
 "Password updated":"تم تغيير كلمة المرور",
@@ -792,7 +836,8 @@ const AR = {"ID:":"الرقم:",
 "Could not send the verification code right now. Please double-check your phone number and try again in a moment.":"تعذر إرسال كود التحقق الآن. يرجى التأكد من رقم الموبايل والمحاولة مرة أخرى بعد قليل.",
 "Min 8 chars, A-Z, a-z, 0-9 & symbol (e.g. \\)":"8 أحرف على الأقل: كبير وصغير ورقم وعلامة مثل \\",
 "Choose a strong password of at least 8 characters (uppercase, lowercase, number, and symbol like \\).":"اختر كلمة مرور قوية من 8 أحرف على الأقل (حرف كبير وصغير ورقم وعلامة مميزة مثل \\).",
-"Email must be a valid @gmail.com address with no dots before @gmail.com (example: ahmed@gmail.com).":"يجب أن يكون البريد الإلكتروني بصيغة @gmail.com وبدون أي نقطة قبل @gmail.com (مثال: ahmed@gmail.com).",
+"Enter a valid email address.":"أدخل عنوان بريد إلكتروني صحيحًا.",
+"Password must be at most 128 characters.":"أقصى طول لكلمة المرور هو ١٢٨ حرفًا.",
 "Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.":"رقم الموبايل يجب أن يتكون من 11 رقماً مصرياً ويبدأ بـ 010 أو 011 أو 012 أو 015.",
 "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character (e.g. \\, @, #, !).":"كلمة المرور يجب ألا تقل عن 8 أحرف وأن تحتوي على حرف كبير وحرف صغير ورقم وعلامة مميزة (مثل \\ أو @ أو # أو !).",
 "Enter a valid full name (at least 2 letters).":"يرجى إدخال اسم صحيح لا يقل عن حرفين.",
@@ -822,12 +867,11 @@ const AR = {"ID:":"الرقم:",
 "Board-Certified Specialist · Damanhour University Hospital":"أخصائي معتمد · مستشفى دمنهور الجامعي",
 "Arabic and English":"العربية والإنجليزية",
 "Main Clinic":"العيادة الرئيسية",
-"Online Consultation":"كشف أونلاين",
 "Accepting Bookings":"متاح للحجز",
 "Unavailable":"غير متاح",
 "This doctor is currently not accepting new appointments.":"هذا الطبيب غير متاح لاستقبال حجوزات جديدة حالياً.",
 "Use the Reception Portal to book for a patient.":"استخدم بوابة الاستقبال للحجز للمريض.",
-"Only patient accounts can book online.":"حسابات المرضى فقط يمكنها الحجز أونلاين.",
+"Use a patient account to book a clinic visit.":"استخدم حساب مريض لحجز زيارة في العيادة.",
 "IT Support & Help":"الدعم الفني والمساعدة",
 "Sending...":"جاري الإرسال...",
 "Please wait...":"يرجى الانتظار...",
@@ -836,7 +880,6 @@ const AR = {"ID:":"الرقم:",
 "Deleting...":"جاري الحذف...",
 "Creating...":"جاري الإنشاء...",
 "Registering...":"جاري التسجيل...",
-"Checking in...":"جاري تسجيل الوصول...",
 "Collecting...":"جاري التحصيل...",
 "Please enter a subject (at least 2 characters).":"يرجى كتابة الموضوع (حرفين على الأقل).",
 "Please enter your message (at least 5 characters).":"يرجى كتابة رسالتك (5 أحرف على الأقل).",
@@ -905,8 +948,6 @@ const AR = {"ID:":"الرقم:",
 "Loading your clinic schedule and appointments...":"جاري تحميل جدول العيادة والمواعيد...",
 "Syncing your appointments and records...":"جاري مزامنة مواعيدك وسجلاتك...",
 "Generating report...":"جاري إنشاء التقرير...",
-"Check In & Collect Cash":"تسجيل الوصول وتحصيل الكاش",
-"Patient checked in & payment recorded":"تم تسجيل وصول المريض وتحصيل الدفع",
 "Payment collected & appointment confirmed":"تم تحصيل الدفع وتأكيد الموعد",
 "Please select an available date and time slot.":"يرجى اختيار تاريخ وموعد متاح.",
 "Please select an available time slot.":"يرجى اختيار موعد متاح.",
@@ -917,7 +958,6 @@ const AR = {"ID:":"الرقم:",
 "Enter the 6-digit verification code.":"أدخل كود التحقق المكون من 6 أرقام.",
 "Enter your email address first.":"أدخل بريدك الإلكتروني أولاً.",
 "Reject / Cancel Appointment":"رفض / إلغاء الموعد",
-"Patient has not been checked in at Reception yet (status: Pending). A visit report can be written once Reception confirms arrival.":"لم يسجل المريض وصوله في الاستقبال بعد (الحالة: معلق). يمكن كتابة التقرير بعد تأكيد الوصول.",
 "Real-time operational summary for One Day Hospital · Damanhour":"ملخص التشغيل اللحظي لمستشفى اليوم الواحد · دمنهور",
 "Your session expired. Please sign in again.":"انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
 "appointments":"المواعيد",
@@ -941,12 +981,16 @@ const AR = {"ID:":"الرقم:",
 "Paid at":"تاريخ الدفع",
 "Start":"البداية",
 "No active account found with the given credentials":"بيانات الدخول غير صحيحة أو الحساب غير نشط",
+"Incorrect password. Please try again.":"كلمة المرور غير صحيحة. حاول مرة أخرى.",
+"Invalid email or password.":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+"This account is inactive or suspended. Contact administration.":"هذا الحساب غير نشط أو موقوف. تواصل مع الإدارة.",
+"Enter email address":"أدخل البريد الإلكتروني",
+"Enter your email address":"أدخل بريدك الإلكتروني",
+"Enter your phone number":"أدخل رقم الموبايل",
 "This patient already has an appointment at that time.":"هذا المريض لديه موعد آخر في نفس التوقيت.",
 "Choose a different time.":"اختر توقيتاً مختلفاً.",
 "Delete this user?":"حذف هذا المستخدم؟",
 "Yes, delete":"نعم، حذف",
-"Patient has not been checked in at Reception yet (status:":"لم يسجل المريض وصوله في الاستقبال بعد (الحالة:",
-"). A visit report can be written once Reception confirms arrival.":")، ويمكن كتابة تقرير الزيارة بمجرد تأكيد الاستقبال لوصوله.",
 "Email is required.":"البريد الإلكتروني مطلوب.",
 "Phone number is required.":"رقم الموبايل مطلوب.",
 "Invalid credentials":"بيانات الدخول غير صحيحة",
@@ -974,8 +1018,6 @@ const AR = {"ID:":"الرقم:",
 "First Visit":"زيارة أولى",
 "Follow-up":"متابعة",
 "Walk-in":"حضور مباشر",
-"Online":"أونلاين",
-"Reception / Walk-in":"الاستقبال / حضور مباشر",
 "no_show":"لم يحضر",
 "No_show":"لم يحضر",
 "15 mins":"15 دقيقة",
@@ -1051,7 +1093,7 @@ const AR = {"ID:":"الرقم:",
 "Only pending appointments can be confirmed.":"يمكن تأكيد المواعيد قيد الانتظار فقط.",
 "A payment is already recorded for this appointment.":"تم تسجيل الدفع لهذا الموعد بالفعل.",
 "Completed and cancelled appointments are read-only.":"المواعيد المكتملة والملغية للعرض فقط.",
-"Only confirmed appointments (patient arrived and paid) can be marked completed.":"يمكن إتمام المواعيد المؤكدة فقط (بعد وصول المريض والدفع).",
+"Only confirmed appointments can be marked completed.":"يمكن إتمام المواعيد المؤكدة فقط (بعد الدفع).",
 "The OTP code has expired. Request a new one.":"انتهت صلاحية كود التحقق. اطلب كوداً جديداً.",
 "The OTP code is incorrect.":"كود التحقق غير صحيح.",
 "The code has expired. Request a new one.":"انتهت صلاحية الكود. اطلب كوداً جديداً.",
@@ -1079,10 +1121,143 @@ const AR = {"ID:":"الرقم:",
 "Portal Theme":"مظهر البوابة",
 "Appearance":"المظهر",
 "USD":"دولار",
-"EUR":"يورو"};
+"EUR":"يورو",
+"Show password":"إظهار كلمة المرور",
+"Hide password":"إخفاء كلمة المرور",
+"Min 8 chars, A-Z, a-z, 0-9 & symbol (e.g. @, #, !)":"8 أحرف على الأقل: كبير وصغير ورقم وعلامة مثل @ أو # أو !",
+"Choose a strong password of at least 8 characters (uppercase, lowercase, number, and symbol like @, #, !).":"اختر كلمة مرور قوية من 8 أحرف على الأقل (حرف كبير وصغير ورقم وعلامة مميزة مثل @ أو # أو !).",
+"Edit Settings":"تعديل الإعدادات",
+"Support Email":"بريد الدعم الفني",
+"Support Phone":"هاتف الدعم الفني",
+"General & Website Settings":"إعدادات الموقع العامة",
+"Preferences & Notifications":"التفضيلات والإشعارات",
+"Email Updates & Alerts":"تحديثات وتنبيهات البريد",
+"Enabled":"مفعل",
+"Disabled":"معطل",
+"Website / Display Name":"اسم الموقع الظاهر",
+"Manage website configuration, contact details, and notification preferences.":"إدارة إعدادات الموقع وبيانات التواصل وتفضيلات الإشعارات.",
+"Show All Doctors":"عرض كل الأطباء",
+"Showing appointments for":"عرض المواعيد الخاصة بـ",
+"No appointments found for this doctor.":"لا توجد مواعيد لهذا الطبيب.",
+"Doctor":"الطبيب",
+"Click any doctor card to view their appointments.":"اضغط على بطاقة أي طبيب لعرض مواعيده فقط.",
+"New user created (invitation email could not be sent; you can reset their password anytime)":"تم إنشاء المستخدم (تعذر إرسال إيميل الدعوة حالياً؛ يمكنك إعادة تعيين كلمة المرور لاحقاً)",
+"Manage your administrator account details and security.":"إدارة بيانات حساب المدير والأمان.",
+"Manage your receptionist account details and security.":"إدارة بيانات حساب الاستقبال والأمان.",
+"Department":"القسم",
+"Desk":"المكتب",
+"Years of Experience":"سنوات الخبرة",
+"Clinic & Floor":"العيادة والدور",
+"New Password (optional)":"كلمة مرور جديدة (اختياري)",
+"Leave blank to keep current password":"اتركه فارغاً للإبقاء على كلمة المرور الحالية",
+"Patient registered (invitation email could not be sent right now)":"تم تسجيل المريض (تعذر إرسال إيميل الدعوة حالياً)",
+"Preferences saved":"تم حفظ التفضيلات",
+"Address":"العنوان",
+"Emergency Contact Name":"اسم جهة اتصال الطوارئ",
+"Emergency Contact Phone":"هاتف جهة اتصال الطوارئ",
+"Allergies":"الحساسية",
+"Chronic Conditions":"الأمراض المزمنة",
+"Current Medications":"الأدوية الحالية",
+"Amr Abd Elkader":"عمرو عبد القادر",
+"Basmala Attia":"بسملة عطية",
+"Muhammed Abdo":"محمد عبده",
+"Consultant of Dentist":"استشاري طب الأسنان",
+"Consultant of Pediatrics":"استشاري طب الأطفال",
+"Frinch":"الفرنسية",
+"German":"الألمانية",
+"Spanish":"الإسبانية",
+"Last login":"آخر تسجيل دخول",
+"Shift":"الوردية",
+"(optional)":"(اختياري)",
+"No completed visit records yet.":"لا توجد زيارات مكتملة حتى الآن.",
+"Street, city or neighborhood":"الشارع أو المدينة أو الحي",
+"e.g. Penicillin, none":"مثل البنسلين أو لا توجد حساسية",
+"e.g. Diabetes, Hypertension":"مثل السكري وارتفاع ضغط الدم",
+"List any current medications":"اكتب الأدوية التي تتناولها حالياً",
+"Please select a specialty.":"يرجى اختيار التخصص.",
+"Years of experience cannot be negative.":"لا يمكن أن يكون عدد سنوات الخبرة سالباً.",
+"EGP":"جنيه مصري",
+"USD":"دولار أمريكي",
+"EUR":"يورو",
+"Browse Doctors":"تصفّح الأطباء",
+"Sign In to Book":"سجّل الدخول للحجز",
+"A visit record can be written once payment has been confirmed.":"يمكن إضافة تقرير الزيارة بعد تأكيد الدفع.",
+"Administrator permissions cannot be changed.":"لا يمكن تغيير صلاحيات المسؤول.",
+"Custom hours need a start and end time.":"حدّد وقت بداية ونهاية ساعات العمل المخصصة.",
+"Date of birth cannot be in the future.":"لا يمكن أن يكون تاريخ الميلاد في المستقبل.",
+"Doctors cannot book appointments.":"لا يمكن للأطباء حجز مواعيد.",
+"End time must be after the start time.":"يجب أن يكون وقت الانتهاء بعد وقت البداية.",
+"Enter the 6-digit code.":"أدخل رمز التحقق المكوّن من ٦ أرقام.",
+"Move every doctor of this specialty to another one.":"انقل أطباء هذا التخصص إلى تخصص آخر.",
+"Must be a non-empty string.":"أدخل نصاً في هذا الحقل.",
+"Must be a whole number.":"يجب إدخال عدد صحيح.",
+"Must be true or false.":"اختر نعم أو لا.",
+"Only doctors have this profile.":"هذا الملف مخصص للأطباء فقط.",
+"Only for the doctor role.":"هذا الخيار متاح للأطباء فقط.",
+"Only patients have this profile.":"هذا الملف مخصص للمرضى فقط.",
+"Only reception can confirm appointments.":"الاستقبال وحده يقدر يؤكد المواعيد.",
+"Only reception can refund a payment.":"استرداد المبلغ متاح من خلال الاستقبال فقط.",
+"Only the patient or an administrator can change medical information.":"يمكن للمريض أو المسؤول فقط تعديل البيانات الطبية.",
+"Only the treating doctor can write the visit record.":"الطبيب المعالج وحده يقدر يكتب تقرير الزيارة.",
+"Past appointments cannot be cancelled.":"لا يمكن إلغاء موعد مضى.",
+"Pick a different specialty.":"اختر تخصصاً آخر.",
+"Pick today or a future date.":"اختر تاريخ اليوم أو تاريخاً لاحقاً.",
+"Please choose a valid image file.":"اختر ملف صورة صالحاً.",
+"Please enter a message.":"اكتب رسالتك أولاً.",
+"Please sign in with your email and password or contact support.":"سجّل الدخول بالبريد الإلكتروني وكلمة المرور أو تواصل مع الدعم.",
+"Please try again later or contact hospital support.":"حاول مرة أخرى لاحقاً أو تواصل مع دعم المستشفى.",
+"Please verify your email address and try again in a few minutes.":"تأكّد من بريدك الإلكتروني وحاول مرة أخرى بعد دقائق.",
+"Reception cannot view medical records.":"لا يمكن لموظفي الاستقبال عرض السجلات الطبية.",
+"Reception confirms it when you arrive and pay the consultation fee at the hospital.":"يؤكد الاستقبال موعدك عند الحضور ودفع سعر الكشف في المستشفى.",
+"Required for doctors.":"مطلوب للأطباء.",
+"Select or register a patient first.":"اختر مريضاً أو سجّل مريضاً جديداً أولاً.",
+"Social account did not provide a valid verified email.":"لم يوفّر الحساب المرتبط بريداً إلكترونياً مؤكداً وصالحاً.",
+"The role of a doctor or patient account cannot be changed.":"لا يمكن تغيير نوع حساب الطبيب أو المريض.",
+"This date already has an override. Delete it first.":"يوجد جدول استثنائي لهذا اليوم. احذفه أولاً.",
+"This email belongs to a deactivated account. Contact hospital administration.":"هذا البريد مرتبط بحساب معطّل. تواصل مع إدارة المستشفى.",
+"This specialty has assigned doctors. Reassign all doctors before deleting it.":"انقل الأطباء إلى تخصص آخر قبل حذف هذا التخصص.",
+"This specialty is not active.":"هذا التخصص غير مفعّل.",
+"Unknown role.":"نوع الحساب غير معروف.",
+"Unknown setting.":"هذا الإعداد غير معروف.",
+"Verification OTP sent to your WhatsApp.":"تم إرسال رمز التحقق عبر واتساب.",
+"Verification OTP sent via SMS to your phone number.":"تم إرسال رمز التحقق إلى هاتفك برسالة نصية.",
+"Working windows on the same day cannot overlap.":"لا يمكن تداخل فترات العمل في اليوم نفسه.",
+"You can only book appointments for yourself.":"تقدر تحجز مواعيد لنفسك فقط.",
+"You cannot delete the last active administrator.":"لا يمكنك حذف آخر مسؤول نشط.",
+"You cannot delete your own account.":"لا يمكنك حذف حسابك بنفسك.",
+"You cannot disable or demote the last active administrator.":"لا يمكنك تعطيل آخر مسؤول نشط أو تخفيض صلاحياته.",
+"You cannot do this to this appointment.":"لا يمكن تنفيذ هذا الإجراء لهذا الموعد.",
+"Your new password must be different from the current one.":"لازم تكون كلمة المرور الجديدة مختلفة عن الحالية.",
+"Start time":"وقت البداية",
+"End time":"وقت الانتهاء",
+"Verification code":"رمز التحقق",
+"New password":"كلمة المرور الجديدة",
+"Current password":"كلمة المرور الحالية",
+"Confirm password":"تأكيد كلمة المرور",
+"Date of birth":"تاريخ الميلاد",
+"Enter a valid date.":"أدخل تاريخاً صالحاً.",
+"A valid integer is required.":"أدخل عدداً صحيحاً.",
+"This field may not be null.":"لا يمكن ترك هذا الحقل فارغاً.",
+"This field is required.":"هذا الحقل مطلوب.",
+"Authentication credentials were not provided.":"سجّل الدخول أولاً.",
+"You do not have permission to perform this action.":"لا تملك صلاحية تنفيذ هذا الإجراء.",
+"Not found.":"لم يتم العثور على المطلوب.",
+"Message is too long (max 1000 characters).":"الرسالة طويلة جداً. الحد الأقصى ١٠٠٠ حرف.",
+"Message is too long (max 3000 characters).":"الرسالة طويلة جداً. الحد الأقصى ٣٠٠٠ حرف.",
+"Subject is too long (max 200 characters).":"العنوان طويل جداً. الحد الأقصى ٢٠٠ حرف.",
+"Reply copied":"تم نسخ الرد"};
 const AR_MONTHS = {"Jan": "يناير", "Feb": "فبراير", "Mar": "مارس", "Apr": "أبريل", "May": "مايو", "Jun": "يونيو", "Jul": "يوليو", "Aug": "أغسطس", "Sep": "سبتمبر", "Oct": "أكتوبر", "Nov": "نوفمبر", "Dec": "ديسمبر"};
 const AR_PATTERNS = [
-  [/^(Female|Male), (\d+) years$/, (a, b) => `${a}، ${b} سنة`],
+  [/^Today's clinic availability \((.+)\) before booking\.$/, day=>`مواعيد العيادات المتاحة اليوم (${day}) قبل الحجز.`],
+  [/^Hours: (.+)$/, time=>`ساعات العمل: ${time}`],
+  [/^Consultant of (.+)$/, specialty=>`استشاري ${specialty}`],
+  [/^Book Dr\. (.+)$/, doctor=>`احجز مع د. ${doctor}`],
+  [/^Filter (.+)$/, specialty=>`عرض قسم ${specialty}`],
+  [/^(Female|Male|Other|—), (—|\d+ years?)$/, (gender,age)=>age==="—" ? gender : `${gender}، ${age}`],
+  [/^Ensure this field has no more than (\d+) characters\.$/, n=>`الحد الأقصى لهذا الحقل ${n} حرف.`],
+  [/^Ensure this field has at least (\d+) characters\.$/, n=>`الحد الأدنى لهذا الحقل ${n} حرف.`],
+  [/^Ensure this value is greater than or equal to ([\d.]+)\.$/, n=>`أقل قيمة مسموحة هي ${n}.`],
+  [/^Ensure this value is less than or equal to ([\d.]+)\.$/, n=>`أكبر قيمة مسموحة هي ${n}.`],
   [/^Welcome back, (.+)$/, a=>`أهلاً بعودتك، ${a}`],
   [/^(\d+) Years Exp\.$/, a=>`خبرة ${a} سنة`],
   [/^(\d+) Years?$/, a=>`${a} سنة`],
@@ -1173,15 +1348,41 @@ const AR_PATTERNS = [
   [/^(\d{1,2}:\d{2} (?:AM|PM)) [–-] (\d{1,2}:\d{2} (?:AM|PM))$/, (a,b)=>`${a} – ${b}`],
   [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}), (\d{1,2}:\d{2}) (AM|PM)$/, (wd,d,mo,y,tm,ap)=>`${AR[wd]||wd} ${d} ${AR_MONTHS[mo]||mo} ${y}، ${tm} ${ap==="AM"?"ص":"م"}`],
   [/^Dr\.\s+(.+)$/, a=>`د. ${a}`],
-  [/^(Arabic, English.*)$/, a=>"العربية، الإنجليزية"],
+  [/^([a-zA-Z ]+): (.+)$/, (label,value)=>`${label}: ${value}`],
 ];
 // =========================================================================
 // ARABIC TRANSLATION: screens are written in English and translated in place
 // =========================================================================
 const arCache = new WeakMap(); // node -> { en, ar } so switching back is exact
 
+// Keep names and their search forms separate from values sent back to the API.
+const doctorNamesAr = new Map();
+
+function rememberDoctorName(doctor) {
+  if (!doctor?.full_name || !doctor.full_name_ar) return;
+  const english = doctor.full_name.trim().replace(/^Dr\.?\s+/i, "");
+  const arabic = doctor.full_name_ar.trim();
+  doctorNamesAr.set(english.toLowerCase(), arabic);
+  doctorNamesAr.set(`dr. ${english.split(/\s+/)[0].toLowerCase()}`, `د. ${arabic.split(/\s+/)[0]}`);
+}
+
+function normalizeSearch(value) {
+  return String(value || "").toLowerCase().replace(/[\u064b-\u065fـ]/g, "")
+    .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+}
+
+function matchesDisplayText(query, ...values) {
+  const term = normalizeSearch(query);
+  return values.some(value => value && (normalizeSearch(value).includes(term) || normalizeSearch(trText(value)).includes(term)));
+}
+
 function trCore(t) {
   if (Object.prototype.hasOwnProperty.call(AR, t)) return AR[t];
+  const doctorName = doctorNamesAr.get(t.toLowerCase());
+  if (doctorName) return doctorName;
+  if (/^(?:Arabic|English|French|Frinch|German|Spanish)(?:\s*(?:[,،&]|and)\s*(?:Arabic|English|French|Frinch|German|Spanish))+$/i.test(t)) {
+    return t.split(/\s*(?:[,،&]|and)\s*/i).map(trText).join("، ");
+  }
   for (const [re, build] of AR_PATTERNS) {
     const m = t.match(re);
     if (m) return build(...m.slice(1).map(x => x === undefined ? "" : trText(x)));
@@ -1239,43 +1440,27 @@ function startTranslator() {
   translateTree(document.body);
   new MutationObserver(records => {
     records.forEach(r => {
-      if (r.type === "characterData") translateTree(r.target);
+      if (r.type === "characterData" || r.type === "attributes") translateTree(r.target);
       else r.addedNodes.forEach(translateTree);
     });
-  }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  }).observe(document.body, {
+    childList: true, characterData: true, subtree: true,
+    attributeFilter: ["placeholder", "title", "aria-label", "alt"]
+  });
 }
 
 // =========================================================================
 // API CONFIGURATION, JWT AUTH & DATA MAPPERS
 // =========================================================================
+const hostedDemo = location.hostname.endsWith(".github.io");
 const API_BASE_URL = (() => {
-  try {
-    if (typeof window !== "undefined" && window.location) {
-      const params = new URLSearchParams(window.location.search || "");
-      const apiParam = (params.get("api") || "").trim().replace(/\/+$/, "");
-      if (/^https?:\/\/[^/\s]+$/i.test(apiParam)) {
-        localStorage.setItem("odh_api_base", apiParam);
-        return apiParam;
-      }
-      const { protocol, port, hostname, origin } = window.location;
-      const isStaticDevPort = ["5500", "3000", "5173", "8080"].includes(port);
-      if (
-        port === "8000" ||
-        ((protocol === "http:" || protocol === "https:") &&
-          !hostname.endsWith("github.io") &&
-          !isStaticDevPort)
-      ) {
-        return origin;
-      }
-      if (window.ODH_API_BASE && /^https?:\/\//i.test(window.ODH_API_BASE)) {
-        return String(window.ODH_API_BASE).trim().replace(/\/+$/, "");
-      }
-      const stored = localStorage.getItem("odh_api_base");
-      if (stored) return stored.replace(/\/+$/, "");
-      if (hostname === "localhost") return "http://localhost:8000";
-    }
-  } catch (e) {}
-  return "http://127.0.0.1:8000";
+  if (hostedDemo) return window.ODH_API_BASE;
+  if (document.querySelector('meta[name="odh-api-origin"]')) return location.origin;
+  if (location.protocol === "file:") return "http://127.0.0.1:8000";
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    return `http://${location.hostname}:8000`;
+  }
+  return location.origin;
 })();
 
 const TOKEN_KEYS = {
@@ -1324,10 +1509,10 @@ function normalizeAsciiDigits(val) {
     .replace(/[۰-۹]/g, ch => String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch)));
 }
 
-function validateStrictEmail(email) {
+function validateEmail(email) {
   const cleaned = String(email || "").trim().toLowerCase();
-  if (!/^[a-z0-9_-]+@gmail\.com$/i.test(cleaned)) {
-    return "Email must be a valid @gmail.com address with no dots before @gmail.com (example: ahmed@gmail.com).";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+    return "Enter a valid email address.";
   }
   return null;
 }
@@ -1369,6 +1554,7 @@ function validateNationalId(raw, { required = false } = {}) {
 
 function validateStrongPassword(pw) {
   const s = String(pw || "");
+  if (s.length > 128) return "Password must be at most 128 characters.";
   if (s.length < 8 || !/[A-Z]/.test(s) || !/[a-z]/.test(s) || !/\d/.test(s) || !/[^A-Za-z0-9\s]/.test(s)) {
     return "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character (e.g. \\, @, #, !).";
   }
@@ -1422,7 +1608,13 @@ function clearAuthSession() {
     localStorage.removeItem(TOKEN_KEYS.access);
     localStorage.removeItem(TOKEN_KEYS.refresh);
   } catch (e) {}
+  state.profilePhoto = "";
   state.user = null;
+  resetChatSession();
+  state.bookingNotes = "";
+  state.bookingVisitType = "new";
+  state.recBookVisitType = "new";
+  state.recBookNotes = "";
   state.appointments = [];
   state.records = [];
   state.notifications = [];
@@ -1451,6 +1643,7 @@ function formatFieldError(field, message) {
   const msg = String(message || "").trim();
   if (!msg) return "";
   // If the backend already sent a clear sentence, show it directly without a technical key prefix.
+  if (Object.prototype.hasOwnProperty.call(AR, msg) && !/^this field/i.test(msg)) return msg;
   if (msg.length > 22 && !/^this field\b/i.test(msg) && !/^ensure this\b/i.test(msg)) {
     return msg;
   }
@@ -1762,6 +1955,7 @@ function mapSpecialty(s) {
 }
 
 function mapDoctor(d) {
+  rememberDoctorName(d);
   const langs = (d.languages || "Arabic, English")
     .split(/,| and /i)
     .map(x => x.trim())
@@ -1797,6 +1991,22 @@ function mapDoctor(d) {
   };
 }
 
+const VISIT_TYPES = {
+  new: "New Consultation",
+  follow_up: "Follow-up Consultation",
+  urgent: "Walk-in Urgent",
+};
+
+function visitTypePicker(id, selected) {
+  return `<div>
+    <label for="${id}" class="block text-xs font-semibold text-slate-700 mb-1.5">Visit Type</label>
+    <select id="${id}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+      ${Object.entries(VISIT_TYPES).map(([key, label]) =>
+        `<option value="${key}" ${key === selected ? "selected" : ""}>${label}</option>`).join("")}
+    </select>
+  </div>`;
+}
+
 function mapPatientAppointment(a) {
   const st = a.status === "pending" || a.status === "confirmed" ? "upcoming" : a.status;
   return {
@@ -1814,6 +2024,7 @@ function mapPatientAppointment(a) {
     backendStatus: a.status,
     status: st,
     paymentStatus: a.payment_status || "unpaid",
+    type: VISIT_TYPES[a.visit_type] || VISIT_TYPES.new,
     notes: a.reason_for_visit || "",
     history: a.history || [],
     payment: a.payment || null,
@@ -1821,14 +2032,8 @@ function mapPatientAppointment(a) {
   };
 }
 
-function mapStaffAppointment(a, forReception = false) {
-  let uiStatus = a.status;
-  if (forReception) {
-    uiStatus = a.status === "pending" ? "upcoming" : (a.status === "confirmed" ? "checked-in" : a.status);
-  } else {
-    uiStatus = (a.status === "pending" || a.status === "confirmed") ? "upcoming" : a.status;
-  }
-  const channelLabel = a.channel === "reception" ? "Reception / Walk-in" : "Online Consultation";
+function mapStaffAppointment(a) {
+  const uiStatus = ["pending", "confirmed"].includes(a.status) ? "upcoming" : a.status;
   return {
     id: a.code || String(a.id),
     rawId: a.id,
@@ -1846,7 +2051,7 @@ function mapStaffAppointment(a, forReception = false) {
     date: formatIsoDate(a.start_at),
     time: formatIsoTime(a.start_at),
     startAt: a.start_at,
-    type: channelLabel,
+    type: VISIT_TYPES[a.visit_type] || VISIT_TYPES.new,
     backendStatus: a.status,
     status: uiStatus,
     paymentStatus: a.payment_status || "unpaid",
@@ -1883,6 +2088,7 @@ function mapPaymentRow(p) {
     service: p.doctor?.specialty?.name || "",
     amount: Number(p.fee || 0),
     method: p.method ? capitalize(p.method) : "—",
+    startAt: p.start_at,
     date: formatIsoDate(p.paid_at || p.start_at),
     status: payStatus,
     apptStatus: p.status,
@@ -1903,14 +2109,34 @@ function mapAdminUser(u) {
     status: capitalize(u.status),
     rawStatus: u.status,
     joined: formatIsoDate(u.date_joined),
-    governorate: u.work_location || "Beheira",
+    governorate: u.governorate || u.work_location || "Beheira",
   };
 }
 
 function applyUserProfile(me) {
+  if (state.user?.id !== me.id && state.chatbotMessages.length) resetChatSession();
   const pp = me.patient_profile || {};
   const dp = me.doctor_profile || null;
+  rememberDoctorName(dp);
+  const prefs = (me.preferences && typeof me.preferences === "object") ? me.preferences : {};
+  state.profilePhoto = me.profile_photo || "";
+  if (["dark", "light"].includes(prefs.theme)) {
+    state.theme = prefs.theme;
+    applyTheme();
+  }
+  if (["ar", "en"].includes(prefs.lang) && prefs.lang !== state.lang) {
+    state.lang = prefs.lang;
+    state.chatbotSuggestions = defaultChatSuggestions();
+    applyDirection();
+    renderChatbot();
+    translateTree(document.body);
+  }
   if (me.role === "patient") {
+    state.settings = {
+      smsReminders: prefs.smsReminders !== undefined ? Boolean(prefs.smsReminders) : true,
+      emailUpdates: prefs.emailUpdates !== undefined ? Boolean(prefs.emailUpdates) : true,
+      apptAlerts: prefs.apptAlerts !== undefined ? Boolean(prefs.apptAlerts) : true,
+    };
     state.user = {
       id: me.id,
       name: me.full_name || me.username,
@@ -1922,23 +2148,35 @@ function applyUserProfile(me) {
       dateOfBirth: pp.date_of_birth || "",
       gender: pp.gender ? capitalize(pp.gender) : "",
       nationalId: me.national_id || "",
-      governorate: pp.governorate || pp.address || "Beheira",
+      governorate: pp.governorate || "",
+      address: pp.address || "",
+      emergencyContactName: pp.emergency_contact_name || "",
+      emergencyContactPhone: pp.emergency_contact_phone || "",
       bloodType: pp.blood_type || "",
       allergies: pp.allergies || "",
       chronicConditions: pp.chronic_conditions || "",
       currentMedications: pp.current_medications || "",
       medicalHistory: pp.medical_history || "",
+      hasPassword: me.has_password !== false,
     };
   } else if (me.role === "doctor") {
+    state.doctorSettings = {
+      smsReminders: prefs.smsReminders !== undefined ? Boolean(prefs.smsReminders) : true,
+      emailUpdates: prefs.emailUpdates !== undefined ? Boolean(prefs.emailUpdates) : true,
+      queueAlerts: prefs.queueAlerts !== undefined ? Boolean(prefs.queueAlerts) : true,
+    };
     state.doctorProfile = {
       id: me.display_id || `#DOC-${me.id}`,
       rawId: me.id,
       name: formatDoctorName(me.full_name || me.username),
       rawName: me.full_name || me.username,
+      specialtyId: dp?.specialty?.id != null ? String(dp.specialty.id) : "",
       specialty: dp?.specialty?.name || me.department || "Specialist",
+      rawTitle: dp?.clinical_interests || "",
       title: dp?.clinical_interests || (dp?.specialty?.name ? `Consultant of ${dp.specialty.name}` : "Medical Consultant"),
       experience: `${dp?.years_of_experience ?? 0} Years`,
       yearsOfExperience: dp?.years_of_experience ?? 0,
+      rawRoom: dp?.clinic || "",
       room: dp?.clinic || me.work_location || "Main Clinic",
       fee: Number(dp?.consultation_fee || 0),
       phone: me.phone_number || "",
@@ -1946,23 +2184,29 @@ function applyUserProfile(me) {
       email: me.email,
       bio: dp?.bio || "",
       education: dp?.qualifications || "",
+      rawLanguages: dp?.languages || "",
       languages: dp?.languages || "Arabic, English",
       slotDuration: dp?.slot_duration_minutes || 30,
     };
-    state.user = { ...state.doctorProfile, role: "doctor" };
+    state.user = { ...state.doctorProfile, role: "doctor", hasPassword: me.has_password !== false };
   } else if (me.role === "admin") {
     state.adminProfile = {
       id: me.display_id || `#ADM-${me.id}`,
       rawId: me.id,
       name: me.full_name || me.username,
+      rawTitle: me.job_title || "",
       title: me.job_title || "Hospital Chief Administrator",
       email: me.email,
       phone: me.phone_number || "",
       department: me.department || "Hospital Administration",
       lastLogin: me.last_login ? `${formatIsoDate(me.last_login)} · ${formatIsoTime(me.last_login)}` : "Active session",
     };
-    state.user = { ...state.adminProfile, role: "admin" };
+    state.user = { ...state.adminProfile, role: "admin", hasPassword: me.has_password !== false };
   } else if (me.role === "receptionist") {
+    state.recSettings = {
+      deskAlerts: prefs.deskAlerts !== undefined ? Boolean(prefs.deskAlerts) : true,
+      paymentSound: prefs.paymentSound !== undefined ? Boolean(prefs.paymentSound) : true,
+    };
     state.recProfile = {
       id: me.display_id || `#REC-${me.id}`,
       rawId: me.id,
@@ -1970,10 +2214,11 @@ function applyUserProfile(me) {
       title: me.job_title || "Front Desk Receptionist",
       email: me.email,
       phone: me.phone_number || "",
+      rawDesk: me.work_location || "",
       desk: me.work_location || "Main Reception · Ground Floor",
-      shift: me.department || "08:00 AM – 04:00 PM",
+      shift: me.department || "09:00 AM – 10:00 PM",
     };
-    state.user = { ...state.recProfile, role: "receptionist" };
+    state.user = { ...state.recProfile, role: "receptionist", hasPassword: me.has_password !== false };
   }
   return state.user;
 }
@@ -1982,6 +2227,7 @@ function applyUserProfile(me) {
 async function loadPublicCatalog() {
   state.loading.public = true;
   state.errors.public = null;
+  if (hostedDemo) renderApp();
   try {
     const [pubSettings, specsRes, docsRes] = await Promise.all([
       apiRequest("/api/settings/public/", { auth: false }).catch(() => null),
@@ -2008,7 +2254,7 @@ async function loadPublicCatalog() {
   }
 }
 
-async function loadDoctorSlots(doctorId, date, target = "booking") {
+async function loadDoctorSlots(doctorId, date, target = "booking", requestedSlot = "") {
   const seq = ++slotsRequestSeq[target] || (slotsRequestSeq[target] = 1);
   const clearTarget = () => {
     if (target === "reschedule") {
@@ -2059,7 +2305,11 @@ async function loadDoctorSlots(doctorId, date, target = "booking") {
       }
     } else {
       state.availableSlots = mapped;
-      if (!mapped.some(s => s.start_at === state.selectedSlotIso && s.status === "available")) {
+      if (requestedSlot && !mapped.some(slot => slot.start_at === requestedSlot && slot.status === "available")) {
+        state.selectedSlot = "";
+        state.selectedSlotIso = "";
+        showToast("That time is no longer available. Please choose another slot.", "info");
+      } else if (!mapped.some(s => s.start_at === state.selectedSlotIso && s.status === "available")) {
         state.selectedSlot = firstAvail ? firstAvail.label : "";
         state.selectedSlotIso = firstAvail ? firstAvail.start_at : "";
       }
@@ -2111,7 +2361,7 @@ async function loadPortalDataForRole(role) {
         apiRequest("/api/notifications/?page_size=100"),
       ]);
       state.doctorDashboard = dashRes;
-      state.doctorAppointments = (apptRes?.results || []).map(a => mapStaffAppointment(a, false));
+      state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       const windows = Array.isArray(schedRes) ? schedRes : [];
       const durLabel = `${state.doctorProfile.slotDuration || 30} mins`;
       state.doctorSchedule = WEEKDAYS_ORDERED.map(w => {
@@ -2121,7 +2371,7 @@ async function loadPortalDataForRole(role) {
           day: w.day,
           active: found ? Boolean(found.is_active) : false,
           start: found ? to12HourTime(found.start_time) : "09:00 AM",
-          end: found ? to12HourTime(found.end_time) : "02:00 PM",
+          end: found ? to12HourTime(found.end_time) : "10:00 PM",
           slotDuration: durLabel,
         };
       });
@@ -2137,7 +2387,7 @@ async function loadPortalDataForRole(role) {
         apiRequest(`/api/doctors/schedules/overview/?date=${today}&include_slots=1`).catch(() => null),
       ]);
       state.recDashboard = dashRes;
-      state.doctorAppointments = (apptRes?.results || []).map(a => mapStaffAppointment(a, true));
+      state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       state.recPatients = (patRes?.results || []).map(p => ({
         id: String(p.id),
         patientId: p.patient_id,
@@ -2169,7 +2419,7 @@ async function loadPortalDataForRole(role) {
       state.adminDashboard = dashRes;
       state.adminUsers = (usersRes?.results || []).map(mapAdminUser);
       if (docsRes?.results) DOCTORS = docsRes.results.map(mapDoctor);
-      state.doctorAppointments = (apptRes?.results || []).map(a => mapStaffAppointment(a, false));
+      state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       state.adminPayments = (payRes?.results || []).map(mapPaymentRow);
       state.adminPaymentsSummary = paySumRes;
       state.adminNotifications = (notifRes?.results || []).map(mapNotification);
@@ -2185,11 +2435,13 @@ async function loadPortalDataForRole(role) {
         state.adminSystemSettings = {
           hospitalName: sysRes.hospital_name || "Damanhour University Hospital",
           displayName: sysRes.display_name || "One Day Hospital",
+          supportEmail: sysRes.support_email || "samaelsheikh2006@gmail.com",
+          supportPhone: sysRes.support_phone || "01212100574",
+          workingHours: sysRes.working_hours || "Saturday – Thursday · 09:00 AM – 10:00 PM",
           currency: sysRes.currency || "EGP",
-          defaultSlotDuration: sysRes.default_slot_duration ?? 30,
-          bookingWindowDays: sysRes.booking_window_days ?? 30,
-          notifyPatients: Boolean(sysRes.notify_patients),
-          passwordMinLength: sysRes.password_min_length ?? 8,
+          notifyPatients: sysRes.notify_patients !== false,
+          emailNotifications: sysRes.email_notifications !== false,
+          smsNotifications: sysRes.sms_notifications !== false,
         };
       }
       await loadAdminReport(state.adminReportTab);
@@ -2244,7 +2496,7 @@ async function loadAppointmentDetail(rawId, targetPortal) {
       if (idx >= 0) state.appointments[idx] = mapped;
       else state.appointments.push(mapped);
     } else {
-      const mapped = mapStaffAppointment(detail, targetPortal === "receptionist");
+      const mapped = mapStaffAppointment(detail);
       const idx = state.doctorAppointments.findIndex(x => x.rawId === mapped.rawId);
       if (idx >= 0) state.doctorAppointments[idx] = mapped;
       else state.doctorAppointments.push(mapped);
@@ -2262,7 +2514,7 @@ async function loadAppointmentDetail(rawId, targetPortal) {
 }
 
 const state = {
-  route: "landing", // landing, patient-portal, doctor-details, login, register, complete-profile, forgot-password, verify-email, reset-password, password-updated
+  route: "landing", // landing, all-doctors, patient-portal, doctor-details, login, register, complete-profile, forgot-password, verify-email, reset-password, password-updated
   activeSection: "home",
   timeZone: "Africa/Cairo",
   loading: { public: true, slots: false, portal: false, submitting: false, reports: false, detail: false },
@@ -2279,7 +2531,9 @@ const state = {
   selectedSlotIso: "",
   availableSlots: [],
   rescheduleSlots: [],
+  profilePhoto: "",
   bookingNotes: "",
+  bookingVisitType: "new",
   rescheduleApptId: null,
   selectedApptId: null,
   selectedRecordId: null,
@@ -2290,7 +2544,7 @@ const state = {
   loginPhone: null,
   loginOtpStep: "request",
   loginOtpMaskedPhone: "",
-  pendingBookingDoctorId: null,
+  pendingBooking: null,
   chatbotOpen: false,
   chatbotExpanded: false,
   chatbotLoading: false,
@@ -2334,6 +2588,7 @@ const state = {
   adminUserSearch: "",
   selectedAdminUserId: null,
   adminApptFilter: "all",
+  adminApptDoctorId: null,
   adminApptSearch: "",
   selectedAdminApptId: null,
   adminPayFilter: "all",
@@ -2355,11 +2610,13 @@ const state = {
   adminSystemSettings: {
     hospitalName: "Damanhour University Hospital",
     displayName: "One Day Hospital",
+    supportEmail: "samaelsheikh2006@gmail.com",
+    supportPhone: "01212100574",
+    workingHours: "Saturday – Thursday · 09:00 AM – 10:00 PM",
     currency: "EGP",
-    defaultSlotDuration: 30,
-    bookingWindowDays: 30,
     notifyPatients: true,
-    passwordMinLength: 8
+    emailNotifications: true,
+    smsNotifications: true
   },
   recTab: "dashboard",
   recApptFilter: "all",
@@ -2371,6 +2628,8 @@ const state = {
   recPaySearch: "",
   recNotifFilter: "all",
   recBookPatientId: "",
+  recBookVisitType: "new",
+  recBookNotes: "",
   recBookDoctorId: "",
   recBookDate: "",
   recBookSlot: "",
@@ -2436,6 +2695,14 @@ function themeButtonHtml(extra = "") {
   return `<button type="button" data-theme-toggle title="${tip}" aria-label="${tip}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition ${extra}"><i data-lucide="${isDark ? "sun" : "moon"}" class="w-4 h-4"></i><span>${label}</span></button>`;
 }
 
+function syncUserPreferencesToApi(prefs) {
+  if (!state.user || !getAccessToken()) return Promise.resolve();
+  return apiRequest("/api/accounts/me/", {
+    method: "PATCH",
+    body: { preferences: prefs },
+  }).catch(err => showToast(err.message, "error"));
+}
+
 function setTheme(theme) {
   state.theme = theme === "dark" ? "dark" : "light";
   try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
@@ -2443,6 +2710,20 @@ function setTheme(theme) {
   renderApp();
   renderChatbot();
   if (state.lang === "ar") translateTree(document.body);
+  syncUserPreferencesToApi({ theme: state.theme });
+}
+
+function passwordInputHtml({ id, attrs = "", placeholder = "", cls = "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" }) {
+  const phAttr = placeholder ? ` placeholder="${placeholder}"` : "";
+  return `
+    <div class="relative">
+      <input id="${id}" type="password" ${attrs}${phAttr} class="${cls} pw-input pr-10" />
+      <button type="button" data-toggle-pw="${id}" aria-label="Show password" title="Show password"
+        class="pw-toggle-btn absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 focus:outline-none">
+        <i data-lucide="eye" class="w-4 h-4"></i>
+      </button>
+    </div>
+  `;
 }
 
 // ----- Language (one choice for the whole site) -----
@@ -2451,14 +2732,14 @@ try { state.lang = localStorage.getItem(LANG_KEY) === "ar" ? "ar" : "en"; } catc
 
 function langSelectHtml() {
   return `
-    <select data-lang-select data-no-i18n aria-label="Language" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+    <select data-lang-select aria-label="Language" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
       <option value="en" ${state.lang === "en" ? "selected" : ""}>English</option>
       <option value="ar" ${state.lang === "ar" ? "selected" : ""}>العربية</option>
     </select>`;
 }
 
 function langButtonHtml(extra = "") {
-  return `<button type="button" data-lang-toggle data-no-i18n class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition ${extra}"><i data-lucide="globe" class="w-4 h-4"></i>${state.lang === "ar" ? "English" : "العربية"}</button>`;
+  return `<button type="button" data-lang-toggle data-no-i18n class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition ${extra}"><i data-lucide="globe" class="w-4 h-4"></i>${state.lang === "ar" ? "الإنجليزية" : "العربية"}</button>`;
 }
 
 function setLanguage(lang) {
@@ -2469,62 +2750,77 @@ function setLanguage(lang) {
   renderApp();
   renderChatbot();
   translateTree(document.body);
+  syncUserPreferencesToApi({ lang: state.lang });
 }
 
 // ----- Profile photos -----
-const PHOTO_KEY = "odh-photos";
-try { state.photos = JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { state.photos = {}; }
+// Older versions cached images by role, which could show another user's photo.
+try { localStorage.removeItem("odh-photos"); } catch (e) {}
 
 function initialsOf(name) {
-  return String(name).replace(/^Dr\.\s*/, "").split(" ").filter(Boolean).map(n => n[0]).join("").slice(0, 2).toUpperCase();
+  const displayName = state.lang === "ar" ? trText(String(name)) : String(name);
+  return displayName.replace(/^(?:Dr|د)\.\s*/, "").split(" ").filter(Boolean).map(n => n[0]).join("").slice(0, 2).toUpperCase();
 }
 
-function avatarHtml(role, name, cls) {
-  const attrs = `data-avatar="${role}" data-avatar-name="${name}" data-avatar-cls="${cls}"`;
-  return state.photos[role]
-    ? `<img ${attrs} src="${state.photos[role]}" alt="${name}" class="${cls} rounded-full object-cover shrink-0" />`
-    : `<div ${attrs} class="${cls} rounded-full bg-[#0B2C52] text-white font-bold flex items-center justify-center shrink-0">${initialsOf(name)}</div>`;
+function avatarHtml(role, name, cls, photo = state.profilePhoto) {
+  const attr = `data-avatar="${role}"`;
+  return photo
+    ? `<img ${attr} src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" class="${cls} rounded-full object-cover shrink-0" />`
+    : `<div ${attr} class="${cls} rounded-full bg-[#0B2C52] text-white font-bold flex items-center justify-center shrink-0">${escapeHtml(initialsOf(name))}</div>`;
 }
 
 function photoEditorHtml(role, name) {
   return `
-    <div class="flex flex-col items-center gap-1.5 shrink-0">
-      <label class="relative cursor-pointer group" title="Change photo">
-        ${avatarHtml(role, name, "w-20 h-20 text-xl")}
-        <span class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#1D63B8] text-white border-2 border-white flex items-center justify-center group-hover:bg-[#0B2C52]"><i data-lucide="camera" class="w-4 h-4"></i></span>
+    <div data-photo-editor class="flex flex-col items-center gap-1.5 shrink-0">
+      <label class="relative cursor-pointer group flex flex-col items-center gap-2" title="Change photo">
+        <span data-photo-preview class="relative">
+          ${avatarHtml(role, name, "w-20 h-20 text-xl")}
+          <span class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#1D63B8] text-white border-2 border-white flex items-center justify-center group-hover:bg-[#0B2C52]"><i data-lucide="camera" class="w-4 h-4"></i></span>
+        </span>
         <input type="file" accept="image/*" data-photo-input="${role}" class="sr-only" aria-label="Upload profile photo" />
+        <span class="text-[11px] font-semibold text-[#1D63B8]">Change photo</span>
       </label>
-      <span class="text-[11px] font-semibold text-[#1D63B8]">Change photo</span>
-      <button type="button" data-photo-remove="${role}" class="text-[11px] text-rose-600 hover:underline ${state.photos[role] ? "" : "hidden"}">Remove</button>
+      <button type="button" data-photo-remove="${role}" class="text-[11px] text-rose-600 hover:underline ${state.profilePhoto ? "" : "hidden"}">Remove</button>
     </div>
   `;
 }
 
-// Swap avatars in place so unsaved form fields are not lost
-function applyPhoto(role, dataUrl) {
-  if (dataUrl) state.photos[role] = dataUrl; else delete state.photos[role];
-  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(state.photos)); } catch (e) {}
-  document.querySelectorAll(`[data-avatar="${role}"]`).forEach(el => {
-    el.outerHTML = avatarHtml(role, el.dataset.avatarName, el.dataset.avatarCls);
-  });
-  document.querySelectorAll(`[data-photo-remove="${role}"]`).forEach(b => b.classList.toggle("hidden", !dataUrl));
+// Keep the draft on the edit form. Cancel or navigation discards it automatically.
+function previewPhoto(editor, dataUrl) {
+  if (!editor.isConnected) return;
+  editor.dataset.draft = dataUrl;
+  editor.querySelector("[data-avatar]").outerHTML =
+    avatarHtml(state.user.role, state.user.name, "w-20 h-20 text-xl", dataUrl);
+  editor.querySelector("[data-photo-remove]").classList.toggle("hidden", !dataUrl);
 }
 
-function readPhoto(role, file) {
+function photoChanges(form) {
+  const draft = form.querySelector("[data-photo-editor]")?.dataset.draft;
+  return draft === undefined ? {} : { profile_photo: draft };
+}
+
+async function readPhoto(input, file) {
   if (!file) return;
-  const img = new Image();
+  const editor = input.closest("[data-photo-editor]");
+  const submit = input.form.querySelector('[type="submit"]');
+  const remove = editor.querySelector("[data-photo-remove]");
   const url = URL.createObjectURL(file);
-  img.onload = () => {
+  input.disabled = submit.disabled = remove.disabled = true;
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
     const side = Math.min(img.width, img.height);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 256;
     canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+    previewPhoto(editor, canvas.toDataURL("image/jpeg", 0.85));
+  } catch (err) {
+    showToast("Please choose a valid image file", "error");
+  } finally {
     URL.revokeObjectURL(url);
-    applyPhoto(role, canvas.toDataURL("image/jpeg", 0.85));
-    showToast("Profile photo updated");
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); showToast("Please choose a valid image file", "error"); };
-  img.src = url;
+    input.disabled = submit.disabled = remove.disabled = false;
+  }
 }
 
 // ----- Centered confirmation modal -----
@@ -2667,6 +2963,7 @@ function decorateCards() {
 }
 
 function scrollToSection(secId) {
+  clearPendingBooking();
   state.activeSection = secId;
   if (state.route !== "landing") {
     state.route = "landing";
@@ -2697,7 +2994,9 @@ function navigate(route, opts = {}) {
     state.loginOtpStep = "request";
   }
   if (opts.patientTab !== undefined) state.patientTab = opts.patientTab;
-  if (opts.pendingBookingDoctorId !== undefined) state.pendingBookingDoctorId = opts.pendingBookingDoctorId;
+  if (["landing", "all-doctors", "doctor-details"].includes(route) || (opts.role && opts.role !== "patient")) {
+    clearPendingBooking();
+  }
   if (route === "forgot-password" && !state.resetEmail && state.loginEmail) {
     state.resetEmail = state.loginEmail;
   }
@@ -2730,7 +3029,7 @@ function goPatientTab(tab, opts = {}) {
   renderApp();
   document.getElementById("app-root").scrollTo({ top: 0, behavior: "smooth" });
   if (tab === "book-step") {
-    loadDoctorSlots(state.selectedDoctorId, state.selectedDate || getTodayIso(), "booking");
+    loadDoctorSlots(state.selectedDoctorId, state.selectedDate || getTodayIso(), "booking", opts.requestedSlot);
   } else if (tab === "reschedule") {
     const appt = state.appointments.find(a => a.id === state.rescheduleApptId);
     if (appt) {
@@ -2764,6 +3063,8 @@ function goAdminTab(tab, opts = {}) {
   if (opts.defaultUserRole !== undefined) state.adminUserDefaultRole = opts.defaultUserRole;
   else if (tab === "add-user" && opts.defaultUserRole === undefined) state.adminUserDefaultRole = "Patient";
   if (opts.apptId !== undefined) state.selectedAdminApptId = opts.apptId;
+  if (opts.apptDoctorId !== undefined) state.adminApptDoctorId = opts.apptDoctorId || null;
+  else if (tab === "appointments" && !opts.preserveDoctorFilter) state.adminApptDoctorId = null;
   if (opts.apptFilter !== undefined) state.adminApptFilter = opts.apptFilter;
   if (opts.payFilter !== undefined) state.adminPayFilter = opts.payFilter;
   if (opts.reportTab !== undefined) state.adminReportTab = opts.reportTab;
@@ -2810,7 +3111,8 @@ function goRecTab(tab, opts = {}) {
 
 function updateActiveNavUI() {
   document.querySelectorAll(".nav-link").forEach(btn => {
-    const isActive = state.route === "landing" && btn.dataset.scrollSec === state.activeSection;
+    const isActive = (state.route === "landing" && btn.dataset.scrollSec === state.activeSection)
+      || (["all-doctors", "doctor-details"].includes(state.route) && btn.dataset.scrollSec === "doctors");
     btn.classList.toggle("bg-blue-50", isActive);
     btn.classList.toggle("text-[#0B2C52]", isActive);
     btn.classList.toggle("font-semibold", isActive);
@@ -2828,9 +3130,9 @@ function renderHeaderAuth() {
     const isDark = state.theme === "dark";
     mobileQuick.innerHTML = `
       <button type="button" data-lang-toggle data-no-i18n class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition">
-        <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>${state.lang === "ar" ? "EN" : "AR"}</span>
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>${state.lang === "ar" ? "الإنجليزية" : "العربية"}</span>
       </button>
-      <button type="button" data-theme-toggle data-no-i18n aria-label="${isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}" class="inline-flex items-center justify-center p-1.5 rounded-lg text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition">
+      <button type="button" data-theme-toggle aria-label="${isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}" class="inline-flex items-center justify-center p-1.5 rounded-lg text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition">
         <i data-lucide="${isDark ? "sun" : "moon"}" class="w-3.5 h-3.5"></i>
       </button>
     `;
@@ -2895,14 +3197,16 @@ function renderDoctorsGridHtml(inPortal = false) {
   const q = state.searchQuery.trim().toLowerCase();
   const filtered = DOCTORS.filter(d => {
     const matchSpec = state.selectedSpecialty === "all" || d.specialtyId === state.selectedSpecialty;
-    const matchSearch = !q || d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q) || d.title.toLowerCase().includes(q);
+    const matchSearch = !q || matchesDisplayText(q, d.name, d.specialty, d.title);
     return matchSpec && matchSearch;
   });
   const activeSpecObj = SPECIALTIES.find(s => s.id === state.selectedSpecialty);
-  const heading = activeSpecObj ? `${activeSpecObj.name} doctors` : "All doctors";
+  const heading = activeSpecObj?.name || "all specialties";
 
   return `
-    <p class="text-slate-500 text-xs sm:text-sm mb-4">Showing <span class="font-semibold text-slate-800">${filtered.length}</span> specialists in <span class="font-semibold text-slate-800">${heading}</span></p>
+    <p class="text-slate-500 text-xs sm:text-sm mb-4">${state.lang === "ar"
+      ? `عدد الأطباء في ${activeSpecObj ? escapeHtml(trText(activeSpecObj.name)) : "كل التخصصات"}: <span class="font-semibold text-slate-800">${filtered.length}</span>`
+      : `Showing <span class="font-semibold text-slate-800">${filtered.length}</span> ${filtered.length === 1 ? "doctor" : "doctors"} ${activeSpecObj ? "in" : "across"} <span class="font-semibold text-slate-800">${escapeHtml(heading)}</span>`}</p>
     ${filtered.length === 0 ? `
       <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
         <i data-lucide="user-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
@@ -2915,17 +3219,21 @@ function renderDoctorsGridHtml(inPortal = false) {
         ${filtered.map(d => `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 hover:shadow-md hover:border-blue-200 transition flex flex-col justify-between gap-4">
             <div>
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-[11px] font-semibold mb-2.5">${d.specialty}</span>
-              <h3 class="font-bold text-[#0B2C52] text-base">${d.name}</h3>
-              <p class="text-xs text-slate-500 mt-0.5">${d.title}</p>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-[11px] font-semibold mb-2.5">${escapeHtml(d.specialty)}</span>
+              <h3 class="font-bold text-[#0B2C52] text-base">${escapeHtml(d.name)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.title)}</p>
               <div class="flex items-center gap-3 mt-3 text-xs text-slate-600">
-                <span>${d.experience} Exp.</span>
-                <span>·</span>
+                ${d.yearsOfExperience ? `<span>${d.experience} Exp.</span><span>·</span>` : ""}
                 <span class="font-semibold text-slate-800">${d.fee} EGP</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-              <span class="text-[11px] text-slate-500">${d.room}</span>
+              ${state.route === "all-doctors" && (!state.user || state.user.role === "patient") ? `
+                <button type="button" data-book-doctor="${d.id}" ${d.isAccepting ? "" : "disabled"} class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#0B2C52] text-white hover:bg-[#103D70] transition disabled:opacity-50">
+                  <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                  ${d.isAccepting ? "Book Appointment" : "Unavailable"}
+                </button>
+              ` : `<span class="text-[11px] text-slate-500">${escapeHtml(d.room)}</span>`}
               <button type="button" data-doc-id="${d.id}" data-in-portal="${inPortal}" class="view-doc-btn px-3.5 py-1.5 rounded-lg bg-[#EAF2FC] text-[#0B2C52] font-semibold text-xs hover:bg-[#0B2C52] hover:text-white transition">
                 View Details
               </button>
@@ -2935,6 +3243,54 @@ function renderDoctorsGridHtml(inPortal = false) {
       </div>
     `}
   `;
+}
+
+function renderDoctorDirectory(standalone) {
+  return `
+    <section id="sec-doctors" class="scroll-section ${standalone ? "py-7 sm:py-10 fade-in" : "py-12 lg:py-16"}">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            ${standalone ? `
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                <button type="button" data-scroll-sec="home" class="scroll-nav-btn text-[#1D63B8] font-semibold hover:underline">Home</button>
+                <span aria-hidden="true">/</span> <span>Doctors</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0B2C52]">All doctors</h1>
+              <p class="mt-2 text-sm text-slate-500">Choose a specialty or search for a doctor to book an in-person visit.</p>
+            ` : `
+              <span class="text-xs font-bold uppercase tracking-wider text-[#1D63B8]">Doctors</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52] mt-1">Find a doctor you can trust</h2>
+            `}
+          </div>
+          <div class="relative w-full md:w-80">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="doctor-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search doctor name or specialty..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-6" id="doctor-pills-bar">
+          <button type="button" data-filter-spec="all" class="doc-filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${state.selectedSpecialty === "all" ? "bg-[#0B2C52] text-white shadow-sm" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"}">
+            All
+          </button>
+          ${SPECIALTIES.map(s => `
+            <button type="button" data-filter-spec="${s.id}" class="doc-filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${state.selectedSpecialty === s.id ? "bg-[#0B2C52] text-white shadow-sm" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"}">
+              ${s.name}
+            </button>
+          `).join("")}
+        </div>
+
+        <div id="doctors-grid-container">
+          ${renderDoctorsGridHtml(false)}
+        </div>
+        ${standalone ? "" : `
+          <div class="text-center mt-6">
+            <button type="button" data-directory class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl border border-blue-200 bg-white text-[#1D63B8] hover:bg-blue-50 transition">
+              View all doctors <i data-lucide="arrow-right" class="w-4 h-4 rtl:rotate-180"></i>
+            </button>
+          </div>`}
+      </div>
+    </section>`;
 }
 
 function renderLanding() {
@@ -3053,7 +3409,7 @@ function renderLanding() {
         <div class="bg-[#EAF2FC] rounded-2xl p-5 border border-blue-100">
           <span class="inline-block px-2 py-0.5 rounded bg-white text-[#1D63B8] text-xs font-bold mb-2">03</span>
           <h4 class="font-bold text-[#0B2C52] text-sm">Easy Booking</h4>
-          <p class="text-xs text-slate-600 mt-1">Simple, fast online appointment scheduling.</p>
+          <p class="text-xs text-slate-600 mt-1">Book an in-person visit at the hospital.</p>
         </div>
       </div>
     </section>
@@ -3083,36 +3439,7 @@ function renderLanding() {
       </div>
     </section>
 
-    <!-- 4. DOCTORS SECTION -->
-    <section id="sec-doctors" class="scroll-section py-12 lg:py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1D63B8]">Doctors</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52] mt-1">Find a doctor you can trust</h2>
-          </div>
-          <div class="relative w-full md:w-80">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="doctor-search-input" type="text" value="${state.searchQuery}" placeholder="Search doctor name or specialty..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2 mb-6" id="doctor-pills-bar">
-          <button type="button" data-filter-spec="all" class="doc-filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${state.selectedSpecialty === "all" ? "bg-[#0B2C52] text-white shadow-sm" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"}">
-            All
-          </button>
-          ${SPECIALTIES.map(s => `
-            <button type="button" data-filter-spec="${s.id}" class="doc-filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${state.selectedSpecialty === s.id ? "bg-[#0B2C52] text-white shadow-sm" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"}">
-              ${s.name}
-            </button>
-          `).join("")}
-        </div>
-
-        <div id="doctors-grid-container">
-          ${renderDoctorsGridHtml(false)}
-        </div>
-      </div>
-    </section>
+    ${renderDoctorDirectory(false)}
 
     <!-- 5. CONTACT US SECTION -->
     <section id="sec-contact" class="scroll-section bg-white border-t border-slate-200/70 py-12 pb-24 sm:pb-16 lg:py-16">
@@ -3138,7 +3465,7 @@ function renderLanding() {
                 </div>
                 <div>
                   <div class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Working Hours</div>
-                  <div class="text-blue-50 mt-0.5">Saturday – Thursday<br />8:00 AM – 10:00 PM</div>
+                  <div class="text-blue-50 mt-0.5">${escapeHtml(state.publicSettings?.working_hours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}</div>
                 </div>
               </div>
             </div>
@@ -3155,7 +3482,7 @@ function renderLanding() {
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-                  <input id="contact-email" type="email" required value="${escapeHtml(state.user?.email || "")}" placeholder="ahmed@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+                  <input id="contact-email" type="email" required value="${escapeHtml(state.user?.email || "")}" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
                 </div>
               </div>
               <div>
@@ -3194,7 +3521,7 @@ function renderSlotPickerHtml(slots, selectedIso, btnClass = "slot-btn", target 
   return `
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
       ${available.map(s => `
-        <button type="button" data-slot="${s.label}" data-slot-iso="${s.start_at}" data-slot-target="${target}" class="${btnClass} py-2 px-3 rounded-xl text-xs font-semibold border transition ${selectedIso === s.start_at ? "bg-[#0B2C52] text-white border-[#0B2C52]" : "bg-white text-slate-700 border-slate-200 hover:border-[#1D63B8]"}">
+        <button type="button" data-slot="${s.label}" data-slot-iso="${s.start_at}" data-slot-target="${target}" aria-pressed="${selectedIso === s.start_at}" class="${btnClass} py-2 px-3 rounded-xl text-xs font-semibold border transition ${selectedIso === s.start_at ? "bg-[#0B2C52] text-white border-[#0B2C52]" : "bg-white text-slate-700 border-slate-200 hover:border-[#1D63B8]"}">
           ${s.label}
         </button>
       `).join("")}
@@ -3238,13 +3565,6 @@ function renderPatientPortal() {
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Here is an overview of your upcoming care and recent activity.</p>
         </div>
 
-        ${state.pendingBookingDoctorId ? `
-          <div class="bg-[#EAF2FC] rounded-2xl border border-blue-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-sm text-[#0B2C52]">You were booking with <strong>${DOCTORS.find(d => d.id === state.pendingBookingDoctorId)?.name}</strong>.</div>
-            <button type="button" id="resume-booking-btn" class="px-4 py-2 rounded-xl bg-[#0B2C52] text-white text-xs font-semibold hover:bg-[#103D70]">Continue booking</button>
-          </div>
-        ` : ""}
-
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- Next Appointment Card -->
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
@@ -3276,7 +3596,7 @@ function renderPatientPortal() {
           <div class="lg:col-span-5 bg-[#EAF2FC] rounded-2xl border border-blue-100 p-6 space-y-3">
             <h3 class="font-bold text-[#0B2C52] text-base">Before you arrive</h3>
             <ul class="space-y-2.5 text-xs text-slate-700">
-              <li class="flex items-start gap-2"><i data-lucide="clock" class="w-4 h-4 text-[#1D63B8] shrink-0 mt-0.5"></i> Please arrive 15 minutes early for check-in.</li>
+              <li class="flex items-start gap-2"><i data-lucide="clock" class="w-4 h-4 text-[#1D63B8] shrink-0 mt-0.5"></i> Please arrive 15 minutes early.</li>
               <li class="flex items-start gap-2"><i data-lucide="id-card" class="w-4 h-4 text-[#1D63B8] shrink-0 mt-0.5"></i> Bring your National ID and any recent lab results.</li>
               <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-[#1D63B8] shrink-0 mt-0.5"></i> Check your clinic floor at the main reception desk.</li>
             </ul>
@@ -3340,17 +3660,12 @@ function renderPatientPortal() {
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">View and manage your personal and medical information.</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-            <div class="flex items-center gap-4">
-              ${photoEditorHtml("patient", u.name)}
-              <div>
-                <h2 class="text-xl font-bold text-[#0B2C52]">${u.name}</h2>
-                <p class="text-xs text-slate-500">Patient ID: ${u.patientId || "#ODH-2041"}</p>
-              </div>
+          <div class="flex items-center gap-4 pb-6 border-b border-slate-100">
+            ${avatarHtml("patient", u.name, "w-20 h-20 text-xl")}
+            <div>
+              <h2 class="text-xl font-bold text-[#0B2C52]">${escapeHtml(u.name)}</h2>
+              <p class="text-xs text-slate-500">Patient ID: ${u.patientId || "#ODH-2041"}</p>
             </div>
-            <button type="button" data-pt-tab="edit-profile" class="pt-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-xs font-semibold hover:bg-[#103D70] transition">
-              Edit Profile
-            </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
             <div><div class="text-xs text-slate-400">Full Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.name)}</div></div>
@@ -3361,6 +3676,17 @@ function renderPatientPortal() {
             <div><div class="text-xs text-slate-400">National ID</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.nationalId || "—")}</div></div>
             <div><div class="text-xs text-slate-400">Governorate</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.governorate || "—")}</div></div>
             <div><div class="text-xs text-slate-400">Blood Type</div><div class="font-semibold text-[#0B2C52] mt-0.5">${escapeHtml(u.bloodType || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Address</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.address || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Emergency Contact Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.emergencyContactName || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Emergency Contact Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.emergencyContactPhone || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Allergies</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.allergies || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Chronic Conditions</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.chronicConditions || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Current Medications</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(u.currentMedications || "—")}</div></div>
+          </div>
+          <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" data-pt-tab="edit-profile" class="pt-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">
+              Edit Profile
+            </button>
           </div>
         </div>
       </div>
@@ -3381,11 +3707,11 @@ function renderPatientPortal() {
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
-              <input id="ep-phone" type="tel" required maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(u.phone || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+              <input id="ep-phone" type="tel" ${u.phone ? "required" : ""} maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(u.phone || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-              <input id="ep-email" type="email" required placeholder="ahmed@gmail.com" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+              <input id="ep-email" type="email" required placeholder="Enter your email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
@@ -3403,6 +3729,7 @@ function renderPatientPortal() {
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Governorate</label>
               <select id="ep-gov" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                ${!GOVERNORATES.includes(u.governorate) ? `<option value="${escapeHtml(u.governorate)}" selected>${escapeHtml(u.governorate || "Not set")}</option>` : ""}
                 ${GOVERNORATES.map(g => `<option value="${g}" ${u.governorate === g ? "selected" : ""}>${g}</option>`).join("")}
               </select>
             </div>
@@ -3415,11 +3742,35 @@ function renderPatientPortal() {
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">National ID (14 digits)</label>
-              <input id="ep-nid" type="text" required minlength="14" maxlength="14" inputmode="numeric" pattern="\\d{14}" placeholder="14-digit Egyptian National ID" value="${escapeHtml(u.nationalId || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+              <input id="ep-nid" type="text" ${u.nationalId ? "required" : ""} minlength="14" maxlength="14" inputmode="numeric" pattern="\\d{14}" placeholder="14-digit Egyptian National ID" value="${escapeHtml(u.nationalId || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+              <input id="ep-address" type="text" placeholder="Street, city or neighborhood" value="${escapeHtml(u.address || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Emergency Contact Name</label>
+              <input id="ep-ec-name" type="text" placeholder="Full name" value="${escapeHtml(u.emergencyContactName || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Emergency Contact Phone</label>
+              <input id="ep-ec-phone" type="tel" maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(u.emergencyContactPhone || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Allergies</label>
+              <input id="ep-allergies" type="text" placeholder="e.g. Penicillin, none" value="${escapeHtml(u.allergies || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Chronic Conditions</label>
+              <input id="ep-chronic" type="text" placeholder="e.g. Diabetes, Hypertension" value="${escapeHtml(u.chronicConditions || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Current Medications</label>
+              <input id="ep-meds" type="text" placeholder="List any current medications" value="${escapeHtml(u.currentMedications || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password <span class="text-slate-400 font-normal">(only required if changing email)</span></label>
-              <input id="ep-current-pass" type="password" placeholder="Leave blank unless updating email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+              ${passwordInputHtml({ id: "ep-current-pass", placeholder: "Leave blank unless updating email", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
             </div>
           </div>
           <div class="flex justify-end gap-3 pt-2">
@@ -3439,7 +3790,7 @@ function renderPatientPortal() {
           </div>
           <div class="relative w-full sm:w-72">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="doctor-search-input" type="text" value="${state.searchQuery}" placeholder="Search doctor..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            <input id="doctor-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search doctor..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
           </div>
         </div>
         <div class="flex flex-wrap gap-2" id="doctor-pills-bar">
@@ -3475,6 +3826,7 @@ function renderPatientPortal() {
               <label class="block text-xs font-semibold text-slate-700 mb-2">Available Time Slots</label>
               ${!doc.isAccepting ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">This doctor is currently not accepting new appointments.</div>` : renderSlotPickerHtml(state.availableSlots, state.selectedSlotIso, "slot-btn", "booking")}
             </div>
+            ${visitTypePicker("pt-book-type", state.bookingVisitType)}
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Visit Notes (Optional)</label>
               <textarea id="pt-book-notes" rows="2" placeholder="Describe any symptoms or reason for visit..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">${escapeHtml(state.bookingNotes)}</textarea>
@@ -3490,7 +3842,7 @@ function renderPatientPortal() {
                 <span class="font-bold text-[#0B2C52]">${doc.fee} EGP</span>
               </div>
             </div>
-            <button id="pt-review-booking-btn" type="button" ${!state.selectedSlotIso || !doc.isAccepting ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">
+            <button id="pt-review-booking-btn" type="button" ${state.loading.slots || !state.selectedSlotIso || !doc.isAccepting ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">
               Review Appointment
             </button>
           </div>
@@ -3512,10 +3864,11 @@ function renderPatientPortal() {
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-sm">
           <div class="flex justify-between"><span class="text-slate-500">Doctor</span><span class="font-bold text-[#0B2C52]">${doc.name}</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Specialty</span><span class="font-semibold text-slate-800">${doc.specialty}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Visit Type</span><span class="font-semibold text-slate-800">${VISIT_TYPES[state.bookingVisitType]}</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Date &amp; Time</span><span class="font-semibold text-slate-800">${state.selectedDate} · ${state.selectedSlot}</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Location</span><span class="font-semibold text-slate-800">${doc.room}</span></div>
           <div class="flex justify-between border-t border-slate-100 pt-3"><span class="text-slate-500">Consultation Fee</span><span class="font-extrabold text-[#0B2C52]">${doc.fee} EGP</span></div>
-          ${state.bookingNotes ? `<div class="bg-[#EAF2FC]/60 rounded-xl p-3 text-xs text-slate-700"><strong>Notes:</strong> ${state.bookingNotes}</div>` : ""}
+          ${state.bookingNotes ? `<div class="bg-[#EAF2FC]/60 rounded-xl p-3 text-xs text-slate-700"><strong>Notes:</strong> ${escapeHtml(state.bookingNotes)}</div>` : ""}
           <div class="flex gap-3 pt-2">
             <button type="button" data-pt-tab="book-step" class="pt-tab-btn flex-1 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-700">Back</button>
             <button id="pt-confirm-final-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold hover:bg-[#103D70]">Confirm Booking</button>
@@ -3593,7 +3946,7 @@ function renderPatientPortal() {
             <label class="block text-xs font-semibold text-slate-700 mb-2">New Time Slot</label>
             ${renderSlotPickerHtml(state.rescheduleSlots, state.selectedSlotIso, "slot-btn", "reschedule")}
           </div>
-          <button id="confirm-resched-btn" type="button" ${!state.selectedSlotIso ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="confirm-resched-btn" type="button" ${state.loading.slots || !state.selectedSlotIso ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">
             Confirm Reschedule
           </button>
         </div>
@@ -3620,6 +3973,7 @@ function renderPatientPortal() {
               <div><div class="text-xs text-slate-400">Date</div><div class="font-semibold">${escapeHtml(appt.date)}</div></div>
               <div><div class="text-xs text-slate-400">Time</div><div class="font-semibold">${escapeHtml(appt.slot)}</div></div>
               <div><div class="text-xs text-slate-400">Clinic</div><div class="font-semibold">${escapeHtml(appt.room)}</div></div>
+              <div><div class="text-xs text-slate-400">Visit Type</div><div class="font-semibold">${appt.type}</div></div>
               <div><div class="text-xs text-slate-400">Fee &amp; Payment</div><div class="font-semibold">${appt.fee} EGP · ${capitalize(appt.paymentStatus)}</div></div>
             </div>
             ${appt.notes ? `<div class="bg-[#EAF2FC]/60 rounded-xl p-3.5 text-xs text-slate-700"><strong>Notes:</strong> ${escapeHtml(appt.notes)}</div>` : ""}
@@ -3699,33 +4053,33 @@ function renderPatientPortal() {
   } else if (state.patientTab === "notifications") {
     const list = state.notifFilter === "unread" ? state.notifications.filter(n => n.unread) : state.notifications;
     contentHtml = `
-      <div class="space-y-6 fade-in">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-5 fade-in max-w-4xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">Notifications</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Stay updated on your appointments and medical reports.</p>
+            <h1 class="text-2xl font-bold text-[#0B2C52]">Notifications</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Stay updated on your appointments and medical reports.</p>
           </div>
           <button id="mark-all-read-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">
             Mark all as read
           </button>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-notif-filter="all" class="notif-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold ${state.notifFilter === "all" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">All</button>
-          <button type="button" data-notif-filter="unread" class="notif-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold ${state.notifFilter === "unread" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">Unread (${unreadCount})</button>
+          <button type="button" data-notif-filter="all" class="notif-filter-btn px-4 py-1.5 rounded-xl text-xs font-semibold ${state.notifFilter === "all" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">All</button>
+          <button type="button" data-notif-filter="unread" class="notif-filter-btn px-4 py-1.5 rounded-xl text-xs font-semibold ${state.notifFilter === "unread" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">Unread (${unreadCount})</button>
         </div>
         <div class="space-y-2.5">
           ${list.length === 0 ? `
             <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No unread notifications.</div>
           ` : list.map(n => `
-            <button type="button" data-read-notif="${n.id}" class="read-notif-btn w-full text-left rounded-2xl border p-4 transition flex items-start justify-between gap-4 ${n.unread ? "bg-[#EAF2FC]/70 border-blue-200" : "bg-white border-slate-200"}">
+            <button type="button" data-read-notif="${n.id}" class="read-notif-btn w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-4 ${n.unread ? "bg-[#EAF2FC] border-blue-200" : "bg-white border-slate-200"}">
               <div class="flex items-start gap-3">
-                <span class="w-2 h-2 rounded-full mt-2 shrink-0 ${n.unread ? "bg-[#1D63B8]" : "bg-transparent"}"></span>
+                <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.unread ? "bg-[#1D63B8]" : "bg-slate-300"}"></span>
                 <div>
-                  <div class="text-sm font-bold text-[#0B2C52]">${n.title}</div>
+                  <div class="text-sm font-bold text-slate-900">${n.title}</div>
                   <div class="text-xs text-slate-600 mt-0.5">${n.body}</div>
                 </div>
               </div>
-              <span class="text-[11px] text-slate-400 shrink-0">${n.time}</span>
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">${n.time}</span>
             </button>
           `).join("")}
         </div>
@@ -3765,7 +4119,7 @@ function renderPatientPortal() {
               ${themeSelectHtml()}
             </div>
             <button type="button" data-pt-tab="change-password" class="pt-tab-btn w-full py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">
-              Change Password
+              ${state.user?.hasPassword === false ? "Set Password" : "Change Password"}
             </button>
           </div>
         </div>
@@ -3775,26 +4129,32 @@ function renderPatientPortal() {
       </div>
     `;
   } else if (state.patientTab === "change-password") {
+    const hasPw = state.user?.hasPassword !== false;
     contentHtml = `
       <div class="space-y-6 fade-in max-w-xl">
         <button type="button" data-pt-tab="settings" class="pt-tab-btn inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B2C52]">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Settings
         </button>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">Change Password</h1>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">${hasPw ? "Change Password" : "Set Password"}</h1>
+          ${!hasPw ? `<p class="text-xs sm:text-sm text-slate-500 mt-1">Create a password for your account so you can also sign in with email and password.</p>` : ""}
+        </div>
         <form id="pt-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
-            <input id="pt-current-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          </div>
+          ${hasPw ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+              ${passwordInputHtml({ id: "pt-current-pass", attrs: "required", placeholder: "••••••••" })}
+            </div>
+          ` : ""}
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-            <input id="pt-new-pass" type="password" autocomplete="new-password" required minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ${passwordInputHtml({ id: "pt-new-pass", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
-            <input id="pt-confirm-pass" type="password" required minlength="8" placeholder="Repeat new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ${passwordInputHtml({ id: "pt-confirm-pass", attrs: 'required minlength="8"', placeholder: "Repeat new password" })}
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Update Password</button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">${hasPw ? "Update Password" : "Save Password"}</button>
         </form>
       </div>
     `;
@@ -3817,48 +4177,74 @@ function renderPatientPortal() {
 // =========================================================================
 // SUB-VIEWS (Public Doctor Details, Auth Flow)
 // =========================================================================
+function renderClinicSchedule(doc) {
+  const rows = new Map();
+  for (const slot of doc.workingDays) {
+    const range = `${to12HourTime(slot.start_time)} – ${to12HourTime(slot.end_time)}`;
+    if (!rows.has(range)) rows.set(range, new Set());
+    rows.get(range).add(slot.weekday);
+  }
+  if (!rows.size) return "";
+  return `<div class="border-t border-slate-100 pt-4">
+    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">Clinic schedule</h3>
+    <div class="space-y-3">${Array.from(rows, ([range, weekdays]) => `
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+        <div class="flex flex-wrap gap-1.5">${WEEKDAYS_ORDERED.filter(w => weekdays.has(w.weekday)).map(w =>
+          `<span class="rounded-lg bg-[#EAF2FC] px-2 py-1.5 text-[#1D63B8]">${w.day}</span>`).join("")}
+        </div>
+        <span class="text-slate-600">${escapeHtml(range)}</span>
+      </div>`).join("")}</div>
+  </div>`;
+}
+
 function renderDoctorDetails() {
-  const doc = DOCTORS.find(d => d.id === state.selectedDoctorId) || DOCTORS[0];
+  const doc = DOCTORS.find(d => d.id === state.selectedDoctorId);
   if (!doc) {
     return `<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">${state.loading.public ? renderLoadingState("Loading doctor details...") : renderErrorBanner(state.errors.public || "Doctor not found.", "data-retry-public")}</section>`;
   }
   return `
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
-      <button type="button" data-scroll-sec="doctors" class="scroll-nav-btn inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#0B2C52] mb-5">
-        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Doctors
-      </button>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-        <div class="lg:col-span-7 space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-6">
-            <span class="inline-block px-3 py-1 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-xs font-semibold mb-2">${doc.specialty}</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2C52]">${doc.name}</h1>
-            <p class="text-sm text-slate-600 font-medium mt-0.5">${doc.title}</p>
-            <div class="flex flex-wrap gap-4 mt-4 pt-4 border-t border-slate-100 text-xs font-medium text-slate-600">
-              <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4 text-[#1D63B8]"></i> ${doc.slotDuration} min consultation</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="award" class="w-4 h-4 text-[#1D63B8]"></i> ${doc.experience}</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4 text-[#1D63B8]"></i> ${doc.room}</span>
-            </div>
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-3">
+            <button type="button" data-directory class="text-[#1D63B8] hover:underline">All doctors</button>
+            <span aria-hidden="true">/</span><span>Doctor profile</span>
           </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0B2C52]">${escapeHtml(doc.name)}</h1>
+          <p class="text-sm text-slate-600 mt-2">${escapeHtml(doc.title)} · Damanhour University Hospital</p>
+        </div>
+        <button type="button" data-directory class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D63B8] hover:underline">
+          <i data-lucide="arrow-left" class="w-4 h-4 rtl:rotate-180"></i> Back to Doctors
+        </button>
+      </div>
 
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7">
           <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
             <div>
-              <h2 class="text-lg font-bold text-slate-900 mb-1.5">About the Doctor</h2>
-              <p class="text-sm text-slate-600 leading-relaxed">${doc.bio}</p>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-xs font-semibold mb-3">${escapeHtml(doc.specialty)}</span>
+              <h2 class="text-xl font-bold text-[#0B2C52] mb-1.5">About the Doctor</h2>
+              <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(doc.bio)}</p>
+              <div class="flex flex-wrap gap-4 mt-4 text-xs font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-[#1D63B8]"></i> ${doc.slotDuration} min consultation</span>
+                ${doc.yearsOfExperience ? `<span class="inline-flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4 text-[#1D63B8]"></i> ${doc.experience} Exp.</span>` : ""}
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-[#1D63B8]"></i> ${escapeHtml(doc.room)}</span>
+              </div>
             </div>
+            ${renderClinicSchedule(doc)}
             <div class="border-t border-slate-100 pt-4">
               <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2.5">Qualifications &amp; Education</h3>
               <ul class="space-y-1.5">
                 ${doc.education.map(e => `
                   <li class="flex items-center gap-2 text-sm text-slate-700">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> ${e}
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> ${escapeHtml(e)}
                   </li>
                 `).join("")}
               </ul>
             </div>
             <div class="border-t border-slate-100 pt-4 flex items-center justify-between text-sm">
               <span class="text-slate-500">Languages Spoken</span>
-              <span class="font-semibold text-slate-800">${doc.languages.join(" · ")}</span>
+              <span class="font-semibold text-slate-800">${escapeHtml(doc.languages.join(" · "))}</span>
             </div>
           </div>
         </div>
@@ -3881,19 +4267,20 @@ function renderDoctorDetails() {
 
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-2">Available Time Slots</label>
-                ${!doc.isAccepting ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">This doctor is currently not accepting new appointments.</div>` : renderSlotPickerHtml(state.availableSlots, state.selectedSlotIso, "slot-btn", "booking")}
+                ${!doc.isAccepting ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">This doctor is currently not accepting new appointments.</div>` : `<div data-public-slot-list class="max-h-[10.5rem] overflow-y-auto p-0.5">${renderSlotPickerHtml(state.availableSlots, state.selectedSlotIso, "slot-btn", "booking")}</div>`}
               </div>
 
               ${state.user && state.user.role !== "patient" ? `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">
-                  Signed in as ${capitalize(state.user.role)}. ${state.user.role === "receptionist" ? "Use the Reception Portal to book for a patient." : "Only patient accounts can book online."}
+                  Signed in as ${capitalize(state.user.role)}. ${state.user.role === "receptionist" ? "Use the Reception Portal to book for a patient." : "Use a patient account to book a clinic visit."}
                 </div>
               ` : `
-                <button id="confirm-book-btn" type="button" ${!state.selectedSlotIso || !doc.isAccepting ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-bold text-sm hover:bg-[#103D70] transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                ${visitTypePicker("pt-book-type", state.bookingVisitType)}
+                <button id="confirm-book-btn" type="button" ${state.loading.slots || (state.user && !state.selectedSlotIso) || !doc.isAccepting ? "disabled" : ""} class="w-full py-3 rounded-xl bg-[#0B2C52] text-white font-bold text-sm hover:bg-[#103D70] transition shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                   <i data-lucide="calendar-check" class="w-4 h-4"></i>
-                  ${state.user ? "Confirm Appointment" : "Continue to Book"}
+                  Book Appointment
                 </button>
-                ${!state.user ? `<p class="text-xs text-center text-slate-500">You will be asked to sign in to complete your booking with ${doc.name}.</p>` : ""}
+                ${!state.user ? `<p class="text-xs text-center text-slate-500">You will be asked to sign in to complete your booking with ${escapeHtml(doc.name)}.</p>` : ""}
               `}
             </div>
           </div>
@@ -3904,22 +4291,26 @@ function renderDoctorDetails() {
 }
 
 function authShell(leftTitle, leftSubtitle, rightHtml) {
+  const pendingDoc = DOCTORS.find(d => d.id === state.pendingBooking?.doctorId);
   return `
-    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 fade-in">
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-10 fade-in">
       <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[480px]">
-        <div class="lg:col-span-5 navy-gradient text-white p-8 flex flex-col justify-between">
+        <div class="lg:col-span-5 navy-gradient text-white ${pendingDoc ? "p-4 lg:p-8" : "p-8"} flex flex-col justify-between">
           <div>
+            <div class="${pendingDoc ? "hidden lg:block" : ""}">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-100 text-xs font-semibold mb-6">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> One Day Hospital
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3">${leftTitle}</h1>
             <p class="text-blue-100/90 text-sm leading-relaxed">${leftSubtitle}</p>
+            </div>
+            ${pendingDoc ? `<div class="lg:mt-6 lg:mb-5">${selectionSummary(pendingDoc, state.pendingBooking, true)}</div>` : ""}
           </div>
-          <div class="pt-6 border-t border-white/15 text-xs text-blue-200/80">
+          <div class="${pendingDoc ? "hidden lg:block" : ""} pt-6 border-t border-white/15 text-xs text-blue-200/80">
             Damanhour University Hospital · Secure Portal
           </div>
         </div>
-        <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+        <div class="lg:col-span-7 p-5 sm:p-9 flex flex-col justify-center">
           ${rightHtml}
         </div>
       </div>
@@ -4088,35 +4479,35 @@ function renderDoctorPortal() {
   } else if (state.doctorTab === "profile") {
     mainBody = `
       <div class="space-y-5 fade-in max-w-4xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl font-bold text-[#0B2C52]">My Profile</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Review and manage your professional clinic details.</p>
-          </div>
-          <button type="button" data-doc-tab="edit-profile" class="doc-tab-btn px-4 py-2 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">Edit Profile</button>
+        <div>
+          <h1 class="text-2xl font-bold text-[#0B2C52]">My Profile</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Review and manage your professional clinic details.</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
           <div class="flex items-center gap-4 pb-6 border-b border-slate-100">
-            ${photoEditorHtml("doctor", d.name)}
+            ${avatarHtml("doctor", d.name, "w-20 h-20 text-xl")}
             <div>
-              <h2 class="text-xl font-bold text-slate-900">${d.name}</h2>
-              <p class="text-sm text-[#1D63B8] font-medium">${d.title}</p>
-              <p class="text-xs text-slate-500 mt-0.5">${d.specialty} · Doctor ID: ${d.id}</p>
+              <h2 class="text-xl font-bold text-slate-900">${escapeHtml(d.name)}</h2>
+              <p class="text-sm text-[#1D63B8] font-medium">${escapeHtml(d.title)}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.specialty)} · Doctor ID: ${escapeHtml(d.id)}</p>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-sm">
-            <div><div class="text-xs text-slate-400 font-medium">Specialty</div><div class="font-semibold text-slate-900 mt-1">${d.specialty}</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Experience</div><div class="font-semibold text-slate-900 mt-1">${d.experience}</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Clinic & Floor</div><div class="font-semibold text-slate-900 mt-1">${d.room}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Specialty</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.specialty)}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Experience</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.experience)}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Clinic & Floor</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.room)}</div></div>
             <div><div class="text-xs text-slate-400 font-medium">Consultation Fee</div><div class="font-semibold text-slate-900 mt-1">${d.fee} EGP</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Phone Number</div><div class="font-semibold text-slate-900 mt-1">${d.phone}</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Email Address</div><div class="font-semibold text-slate-900 mt-1">${d.email}</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Education</div><div class="font-semibold text-slate-900 mt-1">${d.education}</div></div>
-            <div><div class="text-xs text-slate-400 font-medium">Languages</div><div class="font-semibold text-slate-900 mt-1">${d.languages}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Phone Number</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.phone || "—")}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Email Address</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.email)}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Education</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.education)}</div></div>
+            <div><div class="text-xs text-slate-400 font-medium">Languages</div><div class="font-semibold text-slate-900 mt-1">${escapeHtml(d.languages)}</div></div>
           </div>
           <div class="pt-4 border-t border-slate-100">
             <div class="text-xs text-slate-400 font-medium">Biography</div>
-            <p class="text-sm text-slate-600 mt-1 leading-relaxed">${d.bio}</p>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">${escapeHtml(d.bio)}</p>
+          </div>
+          <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" data-doc-tab="edit-profile" class="doc-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">Edit Profile</button>
           </div>
         </div>
       </div>
@@ -4132,14 +4523,33 @@ function renderDoctorPortal() {
           </div>
         </div>
         <form id="doc-edit-profile-form" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div class="flex">${photoEditorHtml("doctor", d.name)}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
-              <input type="text" id="dep-name" required value="${d.rawName || d.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+              <input type="text" id="dep-name" required value="${escapeHtml(d.rawName || d.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Specialty</label>
+              <select id="dep-specialty" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20">
+                ${SPECIALTIES.map(sp => `<option value="${sp.rawId}" ${String(sp.rawId) === String(d.specialtyId) ? "selected" : ""}>${escapeHtml(sp.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label for="dep-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+              <input type="email" id="dep-email" required value="${escapeHtml(d.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label for="dep-current-pass" class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>
+              ${passwordInputHtml({ id: "dep-current-pass", placeholder: "Leave blank unless updating email" })}
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Clinical Interests / Title</label>
-              <input type="text" id="dep-title" value="${d.title}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+              <input type="text" id="dep-title" value="${escapeHtml(d.rawTitle)}" placeholder="${escapeHtml(d.title)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Clinic &amp; Floor</label>
+              <input type="text" id="dep-room" value="${escapeHtml(d.rawRoom)}" placeholder="${escapeHtml(d.room)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label>
@@ -4151,11 +4561,15 @@ function renderDoctorPortal() {
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Languages</label>
-              <input type="text" id="dep-langs" value="${d.languages}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+              <input type="text" id="dep-langs" value="${escapeHtml(d.rawLanguages)}" placeholder="${escapeHtml(d.languages)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Qualifications</label>
-              <input type="text" id="dep-qual" value="${d.education}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+              <input type="text" id="dep-qual" value="${escapeHtml(d.education)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Years of Experience</label>
+              <input type="number" id="dep-exp" min="0" max="80" value="${Number(d.yearsOfExperience || 0)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Fee (EGP)</label>
@@ -4164,7 +4578,7 @@ function renderDoctorPortal() {
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Biography</label>
-            <textarea id="dep-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20">${d.bio}</textarea>
+            <textarea id="dep-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B2C52]/20">${escapeHtml(d.bio)}</textarea>
           </div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-doc-tab="profile" class="doc-tab-btn px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
@@ -4194,11 +4608,11 @@ function renderDoctorPortal() {
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Start Time</label>
-                <input type="time" id="sched-start" required value="${to24HourTime(editingDayObj.start)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                <input type="time" min="09:00" max="22:00" id="sched-start" required value="${to24HourTime(editingDayObj.start)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">End Time</label>
-                <input type="time" id="sched-end" required value="${to24HourTime(editingDayObj.end)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                <input type="time" min="09:00" max="22:00" id="sched-end" required value="${to24HourTime(editingDayObj.end)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Slot Duration (Clinic)</label>
@@ -4251,7 +4665,7 @@ function renderDoctorPortal() {
     const q = state.docApptSearch.trim().toLowerCase();
     const filtered = state.doctorAppointments.filter(a => {
       const matchTab = state.docApptFilter === "all" || a.status === state.docApptFilter;
-      const matchQ = !q || a.patientName.toLowerCase().includes(q) || a.patientId.toLowerCase().includes(q) || a.id.toLowerCase().includes(q);
+      const matchQ = !q || matchesDisplayText(q, a.patientName) || a.patientId.toLowerCase().includes(q) || a.id.toLowerCase().includes(q);
       return matchTab && matchQ;
     });
     const counts = {
@@ -4380,7 +4794,7 @@ function renderDoctorPortal() {
           ` : !canWriteRecord ? `
             <div class="space-y-4">
               <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
-                Patient has not been checked in at Reception yet (status: <strong>Pending</strong>). A visit report can be written once Reception confirms arrival.
+                Payment is pending. You can write a visit report once reception confirms payment.
               </div>
               <button type="button" id="doc-cancel-appt-btn" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-700 text-sm font-semibold hover:bg-rose-50 transition">Reject / Cancel Appointment</button>
             </div>
@@ -4507,15 +4921,15 @@ function renderDoctorPortal() {
         <form id="doc-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>
-            <input type="password" id="dcp-current" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ${passwordInputHtml({ id: "dcp-current", attrs: "required" })}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>
-            <input type="password" id="dcp-new" autocomplete="new-password" required minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ${passwordInputHtml({ id: "dcp-new", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>
-            <input type="password" id="dcp-confirm" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            ${passwordInputHtml({ id: "dcp-confirm", attrs: 'required minlength="8"' })}
           </div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-doc-tab="settings" class="doc-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
@@ -4560,7 +4974,8 @@ function renderAdminPortal() {
   const isTabActive = (id) => {
     if (id === "users" && ["user-profile", "add-user", "edit-user"].includes(state.adminTab)) return true;
     if (id === "appointments" && state.adminTab === "appointment-details") return true;
-    if (id === "admin-profile" && state.adminTab === "change-password") return true;
+    if (id === "system-settings" && state.adminTab === "edit-system-settings") return true;
+    if (id === "admin-profile" && ["change-password", "edit-admin-profile"].includes(state.adminTab)) return true;
     return state.adminTab === id;
   };
 
@@ -4697,7 +5112,7 @@ function renderAdminPortal() {
     const q = state.adminUserSearch.trim().toLowerCase();
     const filtered = state.adminUsers.filter(u => {
       const matchRole = state.adminUserRoleFilter === "all" || u.role === state.adminUserRoleFilter;
-      const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q) || (u.displayId || "").toLowerCase().includes(q);
+      const matchQ = !q || matchesDisplayText(q, u.name) || u.email.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q) || (u.displayId || "").toLowerCase().includes(q);
       return matchRole && matchQ;
     });
     mainBody = `
@@ -4810,11 +5225,11 @@ function renderAdminPortal() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
-              <input type="text" id="auf-name" required value="${u.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="text" id="auf-name" required value="${escapeHtml(u.name || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
-              <input type="email" id="auf-email" required placeholder="ahmed@gmail.com" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="email" id="auf-email" required placeholder="Enter email address" value="${escapeHtml(u.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label>
@@ -4843,24 +5258,27 @@ function renderAdminPortal() {
                 ${["Active", "Inactive", "Suspended"].map(st => `<option value="${st}" ${u.status === st ? "selected" : ""}>${st}</option>`).join("")}
               </select>
             </div>
-            ${!isEdit ? `
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Initial Password <span class="text-slate-400 font-normal">(optional; blank sends invite)</span></label>
-                <input type="password" id="auf-password" autocomplete="new-password" minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-              </div>
-              <div id="auf-doctor-fields" class="${u.role === "Doctor" ? "" : "hidden"} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Doctor Specialty</label>
-                  <select id="auf-doc-spec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                    ${SPECIALTIES.map(sp => `<option value="${sp.rawId}">${sp.name}</option>`).join("")}
-                  </select>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">${isEdit ? "New Password (optional)" : "Initial Password"} <span class="text-slate-400 font-normal">${isEdit ? "(leave blank to keep current)" : "(optional; blank sends invite)"}</span></label>
+              ${passwordInputHtml({ id: "auf-password", attrs: 'autocomplete="new-password" minlength="8"', placeholder: isEdit ? "Leave blank to keep current password" : "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
+            </div>
+            ${(() => {
+              const docRec = isEdit && u.role === "Doctor" ? DOCTORS.find(x => x.rawId === u.rawId) : null;
+              return `
+                <div id="auf-doctor-fields" class="${u.role === "Doctor" ? "" : "hidden"} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Doctor Specialty</label>
+                    <select id="auf-doc-spec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                      ${SPECIALTIES.map(sp => `<option value="${sp.rawId}" ${docRec && String(sp.rawId) === String(docRec.specialtyId) ? "selected" : ""}>${sp.name}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Fee (EGP)</label>
+                    <input type="number" id="auf-doc-fee" value="${docRec ? docRec.fee : 250}" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Fee (EGP)</label>
-                  <input type="number" id="auf-doc-fee" value="250" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-                </div>
-              </div>
-            ` : ""}
+              `;
+            })()}
           </div>
           <div class="flex justify-end gap-3 pt-3">
             <button type="button" data-confirm-discard data-adm-tab="${isEdit ? "user-profile" : "users"}" class="adm-tab-btn px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
@@ -4875,7 +5293,7 @@ function renderAdminPortal() {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-bold text-[#0B2C52]">Doctors Directory</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Manage specialist rosters, clinic rooms, and consultation fees.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Click any doctor card to view their appointments.</p>
           </div>
           <button type="button" data-adm-tab="add-user" data-adm-default-role="Doctor" class="adm-tab-btn px-4 py-2 rounded-xl bg-[#0B2C52] text-white text-xs font-semibold hover:bg-[#103D70]">+ Add Doctor</button>
         </div>
@@ -4884,7 +5302,7 @@ function renderAdminPortal() {
             const docState = doc.userStatus !== "active" ? capitalize(doc.userStatus) : (doc.approvalStatus !== "approved" ? capitalize(doc.approvalStatus) : "Active");
             const docStateCls = docState === "Active" ? "text-emerald-600" : (docState === "Pending" ? "text-amber-600" : "text-rose-600");
             return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
+            <div role="button" tabindex="0" data-adm-doc-appts="${doc.id}" class="adm-doc-card cursor-pointer hover-card bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-[11px] font-semibold">${doc.specialty}</span>
@@ -4899,7 +5317,7 @@ function renderAdminPortal() {
               </div>
               <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
                 <span class="${docStateCls} font-semibold">${docState}</span>
-                <button type="button" data-adm-tab="appointments" class="adm-tab-btn text-[#1D63B8] font-semibold hover:underline">View Queue →</button>
+                <span class="text-[#1D63B8] font-semibold">View Queue →</span>
               </div>
             </div>
           `;}).join("")}
@@ -4908,24 +5326,34 @@ function renderAdminPortal() {
     `;
   } else if (state.adminTab === "appointments") {
     const allAppts = state.doctorAppointments;
+    const selectedDoc = state.adminApptDoctorId ? DOCTORS.find(d => d.id === state.adminApptDoctorId) : null;
     const q = state.adminApptSearch.trim().toLowerCase();
     const filtered = allAppts.filter(a => {
+      const matchDoc = !state.adminApptDoctorId || a.doctorId === state.adminApptDoctorId;
       const matchSt = state.adminApptFilter === "all" || a.status === state.adminApptFilter;
-      const matchQ = !q || a.patientName.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || (a.patientId || "").toLowerCase().includes(q) || (a.doctorName || "").toLowerCase().includes(q);
-      return matchSt && matchQ;
+      const matchQ = !q || matchesDisplayText(q, a.patientName) || a.id.toLowerCase().includes(q) || (a.patientId || "").toLowerCase().includes(q) || matchesDisplayText(q, a.doctorName);
+      return matchDoc && matchSt && matchQ;
     });
     mainBody = `
       <div class="space-y-5 fade-in max-w-5xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-bold text-[#0B2C52]">All Appointments</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Monitor and manage outpatient bookings across all departments.</p>
+            <h1 class="text-2xl font-bold text-[#0B2C52]">${selectedDoc ? escapeHtml(selectedDoc.name) : "All Appointments"}</h1>
+            <p class="text-sm text-slate-500 mt-0.5">${selectedDoc ? `Showing appointments for ${escapeHtml(selectedDoc.name)} (${escapeHtml(selectedDoc.specialty)}).` : "Monitor and manage outpatient bookings across all departments."}</p>
           </div>
           <div class="relative w-full sm:w-64">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input type="text" id="adm-appt-search" value="${state.adminApptSearch}" placeholder="Search patient or ID..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
           </div>
         </div>
+        ${selectedDoc ? `
+          <div class="bg-[#EAF2FC] border border-blue-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm font-medium text-[#0B2C52]">
+              Showing appointments for <span class="font-bold">${escapeHtml(selectedDoc.name)}</span>
+            </div>
+            <button type="button" id="adm-clear-doc-filter" class="px-3.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-semibold text-[#0B2C52] hover:bg-blue-50 transition">Show All Doctors</button>
+          </div>
+        ` : ""}
         <div class="flex flex-wrap gap-2">
           ${["all", "upcoming", "completed", "cancelled"].map(f => `
             <button type="button" data-adm-appt-filter="${f}" class="px-4 py-1.5 rounded-xl text-xs font-semibold capitalize ${state.adminApptFilter === f ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">${f}</button>
@@ -4937,6 +5365,7 @@ function renderAdminPortal() {
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
                   <th class="py-3.5 px-5">ID & Patient</th>
+                  <th class="py-3.5 px-4">Doctor</th>
                   <th class="py-3.5 px-4">Date & Time</th>
                   <th class="py-3.5 px-4">Type</th>
                   <th class="py-3.5 px-4">Status</th>
@@ -4944,12 +5373,13 @@ function renderAdminPortal() {
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-sm">
-                ${filtered.map(a => `
+                ${filtered.length ? filtered.map(a => `
                   <tr class="hover:bg-slate-50/70">
                     <td class="py-3.5 px-5">
-                      <div class="font-semibold text-slate-900">${a.patientName}</div>
-                      <div class="text-xs text-slate-500">${a.id} · ${a.patientId}</div>
+                      <div class="font-semibold text-slate-900">${escapeHtml(a.patientName)}</div>
+                      <div class="text-xs text-slate-500">${escapeHtml(a.id)} · ${escapeHtml(a.patientId)}</div>
                     </td>
+                    <td class="py-3.5 px-4 text-xs font-medium text-slate-700">${escapeHtml(a.doctorName || "—")}</td>
                     <td class="py-3.5 px-4 text-xs text-slate-700">${a.date} · ${a.time}</td>
                     <td class="py-3.5 px-4 text-xs text-slate-600">${a.type}</td>
                     <td class="py-3.5 px-4">${statusBadge(a.status)}</td>
@@ -4957,7 +5387,11 @@ function renderAdminPortal() {
                       ${a.status === "upcoming" ? `<button type="button" data-adm-cancel-appt="${a.id}" class="px-3 py-1 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Cancel</button>` : `<span class="text-xs text-slate-400">—</span>`}
                     </td>
                   </tr>
-                `).join("")}
+                `).join("") : `
+                  <tr>
+                    <td colspan="6" class="py-8 px-5 text-center text-sm text-slate-500">${selectedDoc ? "No appointments found for this doctor." : "No appointments match this filter."}</td>
+                  </tr>
+                `}
               </tbody>
             </table>
           </div>
@@ -4968,7 +5402,7 @@ function renderAdminPortal() {
     const q = state.adminPaySearch.trim().toLowerCase();
     const filtered = state.adminPayments.filter(p => {
       const matchSt = state.adminPayFilter === "all" || p.status === state.adminPayFilter;
-      const matchQ = !q || p.patient.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+      const matchQ = !q || matchesDisplayText(q, p.patient) || p.id.toLowerCase().includes(q);
       return matchSt && matchQ;
     });
     const sumObj = state.adminPaymentsSummary;
@@ -5172,14 +5606,54 @@ function renderAdminPortal() {
       <div class="space-y-5 fade-in max-w-4xl">
         <div>
           <h1 class="text-2xl font-bold text-[#0B2C52]">System Settings</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Configure hospital-wide operational parameters.</p>
+          <p class="text-sm text-slate-500 mt-0.5">Manage website configuration, contact details, and notification preferences.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div>
+            <h3 class="text-base font-bold text-[#0B2C52] mb-4">General &amp; Website Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+              <div><div class="text-xs text-slate-400">Hospital Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.hospitalName)}</div></div>
+              <div><div class="text-xs text-slate-400">Website / Display Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.displayName)}</div></div>
+              <div><div class="text-xs text-slate-400">Support Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportEmail || "samaelsheikh2006@gmail.com")}</div></div>
+              <div><div class="text-xs text-slate-400">Support Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportPhone || "01212100574")}</div></div>
+              <div><div class="text-xs text-slate-400">Working Hours</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}</div></div>
+              <div><div class="text-xs text-slate-400">Currency</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.currency)}</div></div>
+            </div>
+          </div>
+          <div class="pt-5 border-t border-slate-100">
+            <h3 class="text-base font-bold text-[#0B2C52] mb-4">Preferences &amp; Notifications</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+              <div><div class="text-xs text-slate-400">Portal Language</div><div class="font-semibold text-slate-900 mt-0.5">${state.lang === "ar" ? "العربية" : "English"}</div></div>
+              <div><div class="text-xs text-slate-400">Portal Theme</div><div class="font-semibold text-slate-900 mt-0.5">${state.theme === "dark" ? "Dark Mode" : "Light Mode"}</div></div>
+              <div><div class="text-xs text-slate-400">Notify Patients on Appointment Updates</div><div class="font-semibold ${ss.notifyPatients ? "text-emerald-600" : "text-slate-500"} mt-0.5">${ss.notifyPatients ? "Enabled" : "Disabled"}</div></div>
+              <div><div class="text-xs text-slate-400">Email Updates &amp; Alerts</div><div class="font-semibold ${ss.emailNotifications !== false ? "text-emerald-600" : "text-slate-500"} mt-0.5">${ss.emailNotifications !== false ? "Enabled" : "Disabled"}</div></div>
+              <div><div class="text-xs text-slate-400">SMS Reminders</div><div class="font-semibold ${ss.smsNotifications !== false ? "text-emerald-600" : "text-slate-500"} mt-0.5">${ss.smsNotifications !== false ? "Enabled" : "Disabled"}</div></div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" data-adm-tab="edit-system-settings" class="adm-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">Edit Settings</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.adminTab === "edit-system-settings") {
+    const ss = state.adminSystemSettings;
+    mainBody = `
+      <div class="space-y-5 fade-in max-w-4xl">
+        <div class="flex items-center gap-3">
+          <button type="button" data-adm-tab="system-settings" class="adm-tab-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+          <div>
+            <h1 class="text-2xl font-bold text-[#0B2C52]">Edit Settings</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Manage website configuration, contact details, and notification preferences.</p>
+          </div>
         </div>
         <form id="adm-sys-settings-form" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital Name</label><input type="text" id="ass-name" required value="${ss.hospitalName}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Display Name</label><input type="text" id="ass-display" required value="${ss.displayName}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Default Slot Duration (mins)</label><input type="number" id="ass-slot-dur" min="5" max="240" value="${ss.defaultSlotDuration}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Booking Window (days)</label><input type="number" id="ass-window" min="1" max="365" value="${ss.bookingWindowDays}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital Name</label><input type="text" id="ass-name" required value="${escapeHtml(ss.hospitalName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Website / Display Name</label><input type="text" id="ass-display" required value="${escapeHtml(ss.displayName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Email</label><input type="email" id="ass-email" required value="${escapeHtml(ss.supportEmail || "samaelsheikh2006@gmail.com")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Phone</label><input type="text" id="ass-phone" required value="${escapeHtml(ss.supportPhone || "01212100574")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Working Hours</label><input type="text" id="ass-hours" required value="${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Currency</label>
               <select id="ass-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
@@ -5195,14 +5669,23 @@ function renderAdminPortal() {
               ${themeSelectHtml()}
             </div>
           </div>
-          <div class="flex flex-col sm:flex-row gap-6 pt-2 border-t border-slate-100">
+          <div class="flex flex-col sm:flex-row flex-wrap gap-5 pt-3 border-t border-slate-100">
             <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
               <input type="checkbox" id="ass-notify" ${ss.notifyPatients ? "checked" : ""} class="w-4 h-4 accent-[#0B2C52]" />
               Notify Patients on Appointment Updates
             </label>
+            <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="ass-email-notif" ${ss.emailNotifications !== false ? "checked" : ""} class="w-4 h-4 accent-[#0B2C52]" />
+              Email Updates &amp; Alerts
+            </label>
+            <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="ass-sms-notif" ${ss.smsNotifications !== false ? "checked" : ""} class="w-4 h-4 accent-[#0B2C52]" />
+              SMS Reminders
+            </label>
           </div>
-          <div class="flex justify-end pt-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Settings</button>
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" data-confirm-discard data-adm-tab="system-settings" class="adm-tab-btn px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Changes</button>
           </div>
         </form>
       </div>
@@ -5210,25 +5693,60 @@ function renderAdminPortal() {
   } else if (state.adminTab === "admin-profile") {
     mainBody = `
       <div class="space-y-5 fade-in max-w-3xl">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-bold text-[#0B2C52]">Admin Profile</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Manage your administrator account and security.</p>
+            <h1 class="text-2xl font-bold text-[#0B2C52]">My Profile</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Manage your administrator account details and security.</p>
           </div>
           <button type="button" data-adm-tab="change-password" class="adm-tab-btn px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">Change Password</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div class="flex items-center gap-4 pb-6 border-b border-slate-100">
+            ${avatarHtml("admin", adm.name, "w-20 h-20 text-xl")}
+            <div>
+              <h2 class="text-xl font-bold text-[#0B2C52]">${escapeHtml(adm.name)}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(adm.title || "Hospital Chief Administrator")} · Account ID: ${escapeHtml(adm.id)}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+            <div><div class="text-xs text-slate-400">Full Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.name)}</div></div>
+            <div><div class="text-xs text-slate-400">Title</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.title || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.email)}</div></div>
+            <div><div class="text-xs text-slate-400">Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.phone || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Department</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.department || "Hospital Administration")}</div></div>
+            <div><div class="text-xs text-slate-400">Last login</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(adm.lastLogin || "Active session")}</div></div>
+          </div>
+          <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" data-adm-tab="edit-admin-profile" class="adm-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">Edit Profile</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.adminTab === "edit-admin-profile") {
+    mainBody = `
+      <div class="space-y-5 fade-in max-w-3xl">
+        <div class="flex items-center gap-3">
+          <button type="button" data-adm-tab="admin-profile" class="adm-tab-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+          <div>
+            <h1 class="text-2xl font-bold text-[#0B2C52]">Edit Profile</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Manage your administrator account details and security.</p>
+          </div>
         </div>
         <form id="adm-profile-form" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-4">
           <div class="flex">${photoEditorHtml("admin", adm.name)}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label><input type="text" id="apf-name" required value="${escapeHtml(adm.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Title</label><input type="text" id="apf-title" value="${escapeHtml(adm.title)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label><input type="email" id="apf-email" required placeholder="ahmed@gmail.com" value="${escapeHtml(adm.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Title</label><input type="text" id="apf-title" value="${escapeHtml(adm.rawTitle)}" placeholder="${escapeHtml(adm.title)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label><input type="email" id="apf-email" required placeholder="Enter your email address" value="${escapeHtml(adm.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone</label><input type="tel" id="apf-phone" required maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(adm.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password <span class="text-slate-400 font-normal">(only required if changing email)</span></label><input type="password" id="apf-current-pass" placeholder="Leave blank unless updating email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password <span class="text-slate-400 font-normal">(only required if changing email)</span></label>
+              ${passwordInputHtml({ id: "apf-current-pass", placeholder: "Leave blank unless updating email" })}
+            </div>
           </div>
-          <div class="text-xs text-slate-400">Last login: ${adm.lastLogin}</div>
-          <div class="flex justify-end pt-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Profile</button>
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" data-confirm-discard data-adm-tab="admin-profile" class="adm-tab-btn px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Changes</button>
           </div>
         </form>
       </div>
@@ -5244,9 +5762,9 @@ function renderAdminPortal() {
           </div>
         </div>
         <form id="adm-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label><input type="password" id="acp-current" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label><input type="password" id="acp-new" autocomplete="new-password" required minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label><input type="password" id="acp-confirm" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "acp-current", attrs: "required" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "acp-new", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "acp-confirm", attrs: 'required minlength="8"' })}</div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-adm-tab="admin-profile" class="adm-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Update Password</button>
@@ -5275,7 +5793,6 @@ function renderReceptionistPortal() {
   const unreadCount = state.recNotifications.filter(n => n.unread).length;
   const appts = state.doctorAppointments;
   const upcomingCount = appts.filter(a => a.status === "upcoming").length;
-  const checkedInCount = appts.filter(a => a.status === "checked-in").length;
   const completedCount = appts.filter(a => a.status === "completed").length;
   const cancelledCount = appts.filter(a => a.status === "cancelled").length;
   const pendingPayCount = state.adminPayments.filter(p => p.status === "Pending").length;
@@ -5295,6 +5812,7 @@ function renderReceptionistPortal() {
   const isTabActive = (id) => {
     if (id === "appointments" && state.recTab === "appointment-details") return true;
     if (id === "patients" && state.recTab === "add-patient") return true;
+    if (id === "profile" && state.recTab === "edit-profile") return true;
     if (id === "settings" && state.recTab === "change-password") return true;
     return state.recTab === id;
   };
@@ -5302,7 +5820,6 @@ function renderReceptionistPortal() {
   const statusBadge = (st) => {
     const s = st.toLowerCase();
     if (s === "upcoming") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D63B8]">Upcoming</span>`;
-    if (s === "checked-in") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">Checked In</span>`;
     if (["completed", "paid", "active"].includes(s)) return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">${st}</span>`;
     if (s === "pending") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">Pending</span>`;
     return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700">${st}</span>`;
@@ -5329,10 +5846,9 @@ function renderReceptionistPortal() {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[11px] text-slate-500">Today's Total</div><div class="text-xl font-bold text-slate-900 mt-1">${todayQueue.length}</div></div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[11px] text-slate-500">Upcoming</div><div class="text-xl font-bold text-[#1D63B8] mt-1">${upcomingCount}</div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[11px] text-slate-500">Checked In</div><div class="text-xl font-bold text-amber-600 mt-1">${checkedInCount}</div></div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[11px] text-slate-500">Completed</div><div class="text-xl font-bold text-emerald-600 mt-1">${completedCount}</div></div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[11px] text-slate-500">Cancelled</div><div class="text-xl font-bold text-rose-600 mt-1">${cancelledCount}</div></div>
           <div class="bg-[#EAF2FC] rounded-2xl border border-blue-100 p-4"><div class="text-[11px] text-[#0B2C52]">Pending Pay</div><div class="text-xl font-bold text-[#0B2C52] mt-1">${pendingPayCount}</div></div>
@@ -5341,7 +5857,7 @@ function renderReceptionistPortal() {
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-base font-bold text-slate-900">Today's Check-in Queue</h3>
+              <h3 class="text-base font-bold text-slate-900">Today's Appointments</h3>
               <button type="button" data-rec-tab="appointments" class="rec-tab-btn text-xs font-semibold text-[#1D63B8] hover:underline">View all</button>
             </div>
             <div class="overflow-x-auto">
@@ -5364,7 +5880,6 @@ function renderReceptionistPortal() {
                       <td class="py-3 pr-3 text-xs font-medium text-slate-700">${a.time}</td>
                       <td class="py-3 pr-3">${statusBadge(a.status)}</td>
                       <td class="py-3 text-right space-x-1.5">
-                        ${a.status === "upcoming" ? `<button type="button" data-rec-checkin="${a.id}" class="px-2.5 py-1 rounded-lg bg-[#0B2C52] text-white text-xs font-semibold hover:bg-[#103D70]">Check In</button>` : ""}
                         <button type="button" data-rec-view-appt="${a.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Details</button>
                       </td>
                     </tr>
@@ -5413,14 +5928,7 @@ function renderReceptionistPortal() {
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Appointment Date</label>
               <input type="date" id="rbf-date" required min="${getTodayIso()}" max="${getBookingMaxDateIso()}" value="${state.recBookDate}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Visit Type</label>
-              <select id="rbf-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                <option value="New Consultation">New Consultation</option>
-                <option value="Follow-up Consultation">Follow-up Consultation</option>
-                <option value="Walk-in Urgent">Walk-in Urgent</option>
-              </select>
-            </div>
+            ${visitTypePicker("rbf-type", state.recBookVisitType)}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-2">Available Time Slots (${selectedDoc.room})</label>
@@ -5428,11 +5936,11 @@ function renderReceptionistPortal() {
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reception Notes (Optional)</label>
-            <textarea id="rbf-notes" rows="2" placeholder="Symptoms or arrival notes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+            <textarea id="rbf-notes" rows="2" placeholder="Symptoms or visit notes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${escapeHtml(state.recBookNotes)}</textarea>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
             <div class="text-sm text-slate-600">Consultation Fee: <span class="font-bold text-[#0B2C52]">${selectedDoc.fee} EGP</span></div>
-            <button type="submit" ${!state.recBookSlotIso ? "disabled" : ""} class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">Confirm & Book</button>
+            <button type="submit" ${state.loading.slots || !state.recBookSlotIso ? "disabled" : ""} class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] disabled:opacity-50 disabled:cursor-not-allowed">Confirm & Book</button>
           </div>
         </form>
         `}
@@ -5442,7 +5950,7 @@ function renderReceptionistPortal() {
     const q = state.recApptSearch.trim().toLowerCase();
     const filtered = appts.filter(a => {
       const matchSt = state.recApptFilter === "all" || a.status === state.recApptFilter;
-      const matchQ = !q || a.patientName.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.patientId.toLowerCase().includes(q);
+      const matchQ = !q || matchesDisplayText(q, a.patientName) || a.id.toLowerCase().includes(q) || a.patientId.toLowerCase().includes(q);
       return matchSt && matchQ;
     });
     mainBody = `
@@ -5450,12 +5958,12 @@ function renderReceptionistPortal() {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-bold text-[#0B2C52]">Appointments Queue</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Check in arriving patients, update statuses, or reschedule.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Review scheduled visits and manage appointments.</p>
           </div>
           <input type="text" id="rec-appt-search" value="${state.recApptSearch}" placeholder="Search patient or ID..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
         </div>
         <div class="flex flex-wrap gap-2">
-          ${["all", "upcoming", "checked-in", "completed", "cancelled"].map(f => `
+          ${["all", "upcoming", "completed", "cancelled"].map(f => `
             <button type="button" data-rec-appt-filter="${f}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize ${state.recApptFilter === f ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">${f}</button>
           `).join("")}
         </div>
@@ -5482,7 +5990,6 @@ function renderReceptionistPortal() {
                     <td class="py-3.5 px-4 text-xs text-slate-600">${a.type}</td>
                     <td class="py-3.5 px-4">${statusBadge(a.status)}</td>
                     <td class="py-3.5 px-5 text-right space-x-1.5">
-                      ${a.status === "upcoming" ? `<button type="button" data-rec-checkin="${a.id}" class="px-2.5 py-1 rounded-lg bg-[#0B2C52] text-white text-xs font-semibold">Check In</button>` : ""}
                       <button type="button" data-rec-view-appt="${a.id}" class="px-2.5 py-1 rounded-lg bg-[#EAF2FC] text-[#0B2C52] text-xs font-semibold">Details</button>
                     </td>
                   </tr>
@@ -5513,15 +6020,14 @@ function renderReceptionistPortal() {
             <div><span class="text-slate-400">Name:</span> <span class="font-semibold">${appt.patientName}</span></div>
             <div><span class="text-slate-400">ID:</span> <span class="font-semibold">${appt.patientId}</span></div>
             <div><span class="text-slate-400">Phone:</span> <span class="font-semibold">${appt.phone}</span></div>
-            <div><span class="text-slate-400">Notes:</span> <span class="text-slate-600">${appt.patientNotes || "—"}</span></div>
+            <div><span class="text-slate-400">Notes:</span> <span class="text-slate-600">${escapeHtml(appt.patientNotes || "—")}</span></div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm">
             <h3 class="font-bold text-[#0B2C52] pb-2 border-b border-slate-100">Front Desk Actions</h3>
             <div><span class="text-slate-400">Date & Time:</span> <span class="font-semibold">${appt.date} at ${appt.time}</span></div>
             <div><span class="text-slate-400">Visit Type:</span> <span class="font-semibold">${appt.type}</span></div>
             <div class="flex flex-wrap gap-2 pt-2">
-              ${appt.status === "upcoming" ? `<button type="button" data-rec-checkin="${appt.id}" class="px-4 py-2 rounded-xl bg-[#0B2C52] text-white text-xs font-semibold">Check In & Collect Cash</button>` : ""}
-              ${["upcoming", "checked-in"].includes(appt.status) ? `<button type="button" id="rec-cancel-appt-btn" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Cancel Visit</button>` : ""}
+              ${appt.status === "upcoming" ? `<button type="button" id="rec-cancel-appt-btn" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Cancel Visit</button>` : ""}
             </div>
           </div>
         </div>
@@ -5529,7 +6035,7 @@ function renderReceptionistPortal() {
     ` : renderErrorBanner("Appointment not found.");
   } else if (state.recTab === "patients") {
     const q = state.recPatientSearch.trim().toLowerCase();
-    const patients = state.recPatients.filter(u => !q || u.name.toLowerCase().includes(q) || (u.phone || "").includes(q) || (u.patientId || "").toLowerCase().includes(q));
+    const patients = state.recPatients.filter(u => !q || matchesDisplayText(q, u.name) || (u.phone || "").includes(q) || (u.patientId || "").toLowerCase().includes(q));
     mainBody = `
       <div class="space-y-5 fade-in max-w-5xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -5582,11 +6088,12 @@ function renderReceptionistPortal() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label><input type="text" id="rpf-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label><input type="tel" id="rpf-phone" required maxlength="11" inputmode="numeric" placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address <span class="text-slate-400 font-normal">(optional for walk-in)</span></label><input type="email" id="rpf-email" placeholder="ahmed@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address <span class="text-slate-400 font-normal">(optional for walk-in)</span></label><input type="email" id="rpf-email" placeholder="Enter email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Governorate</label>
               <select id="rpf-gov" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">${GOVERNORATES.map(g => `<option value="${g}">${g}</option>`).join("")}</select>
             </div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1.5">National ID (optional)</label><input type="text" id="rpf-nid" maxlength="14" inputmode="numeric" placeholder="14-digit Egyptian National ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">National ID (optional)</label><input type="text" id="rpf-nid" maxlength="14" inputmode="numeric" placeholder="14-digit Egyptian National ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Initial Password <span class="text-slate-400 font-normal">(optional)</span></label>${passwordInputHtml({ id: "rpf-password", attrs: 'autocomplete="new-password" minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
           </div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-rec-tab="patients" class="rec-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
@@ -5598,8 +6105,8 @@ function renderReceptionistPortal() {
   } else if (state.recTab === "doctors") {
     const overview = state.recScheduleOverview || [];
     const docs = overview.length
-      ? (state.recDocSpecFilter === "all" ? overview : overview.filter(d => d.specialty?.name === state.recDocSpecFilter))
-      : (state.recDocSpecFilter === "all" ? DOCTORS : DOCTORS.filter(d => d.specialty === state.recDocSpecFilter));
+      ? (state.recDocSpecFilter === "all" ? overview : overview.filter(d => String(d.specialty?.id) === state.recDocSpecFilter))
+      : (state.recDocSpecFilter === "all" ? DOCTORS : DOCTORS.filter(d => d.specialtyId === state.recDocSpecFilter));
     mainBody = `
       <div class="space-y-5 fade-in max-w-5xl">
         <div>
@@ -5609,7 +6116,7 @@ function renderReceptionistPortal() {
         <div class="flex flex-wrap gap-2">
           <button type="button" data-rec-doc-spec="all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${state.recDocSpecFilter === "all" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">All Specialties</button>
           ${SPECIALTIES.map(s => `
-            <button type="button" data-rec-doc-spec="${s.name}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${state.recDocSpecFilter === s.name ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">${s.name}</button>
+            <button type="button" data-rec-doc-spec="${s.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${state.recDocSpecFilter === s.id ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">${s.name}</button>
           `).join("")}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -5630,7 +6137,7 @@ function renderReceptionistPortal() {
               </div>
               ${hours ? `<div class="text-xs text-slate-500">Hours: ${hours}</div>` : ""}
               <div class="flex flex-wrap gap-1.5">
-                ${slots.length ? slots.slice(0, 8).map(sl => `<span class="px-2.5 py-1 rounded-lg bg-[#EAF2FC] text-[#0B2C52] text-[11px] font-semibold">${formatIsoTime(sl.start_at)}</span>`).join("") : `<span class="text-xs text-slate-400">No open slots today</span>`}
+                ${slots.length ? slots.map(sl => `<span class="px-2.5 py-1 rounded-lg bg-[#EAF2FC] text-[#0B2C52] text-[11px] font-semibold">${formatIsoTime(sl.start_at)}</span>`).join("") : `<span class="text-xs text-slate-400">No open slots today</span>`}
               </div>
             </div>
           `;}).join("")}
@@ -5641,7 +6148,7 @@ function renderReceptionistPortal() {
     const q = state.recPaySearch.trim().toLowerCase();
     const filtered = state.adminPayments.filter(p => {
       const matchSt = state.recPayFilter === "all" || p.status === state.recPayFilter;
-      const matchQ = !q || p.patient.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+      const matchQ = !q || matchesDisplayText(q, p.patient) || p.id.toLowerCase().includes(q);
       return matchSt && matchQ;
     });
     mainBody = `
@@ -5695,7 +6202,7 @@ function renderReceptionistPortal() {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-bold text-[#0B2C52]">Notifications</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Arrival alerts and desk billing reminders.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Appointment alerts and billing reminders.</p>
           </div>
           <button type="button" id="rec-mark-all-read" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52]">Mark all as read</button>
         </div>
@@ -5720,17 +6227,51 @@ function renderReceptionistPortal() {
   } else if (state.recTab === "profile") {
     mainBody = `
       <div class="space-y-5 fade-in max-w-3xl">
-        <div><h1 class="text-2xl font-bold text-[#0B2C52]">My Profile</h1><p class="text-sm text-slate-500">Your photo and contact details.</p></div>
+        <div><h1 class="text-2xl font-bold text-[#0B2C52]">My Profile</h1><p class="text-sm text-slate-500">Manage your receptionist account details and security.</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div class="flex items-center gap-4 pb-6 border-b border-slate-100">
+            ${avatarHtml("receptionist", rec.name, "w-20 h-20 text-xl")}
+            <div>
+              <h2 class="text-xl font-bold text-[#0B2C52]">${escapeHtml(rec.name)}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(rec.title || "Front Desk Receptionist")} · Account ID: ${escapeHtml(rec.id)}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+            <div><div class="text-xs text-slate-400">Full Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(rec.name)}</div></div>
+            <div><div class="text-xs text-slate-400">Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(rec.phone || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(rec.email)}</div></div>
+            <div><div class="text-xs text-slate-400">Desk Location</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(rec.desk || "—")}</div></div>
+            <div><div class="text-xs text-slate-400">Shift</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(rec.shift || "—")}</div></div>
+          </div>
+          <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button type="button" data-rec-tab="edit-profile" class="rec-tab-btn px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70] transition">Edit Profile</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.recTab === "edit-profile") {
+    mainBody = `
+      <div class="space-y-5 fade-in max-w-3xl">
+        <div class="flex items-center gap-3">
+          <button type="button" data-rec-tab="profile" class="rec-tab-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+          <div><h1 class="text-2xl font-bold text-[#0B2C52]">Edit Profile</h1><p class="text-sm text-slate-500">Your photo and contact details.</p></div>
+        </div>
         <form id="rec-profile-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
           <div class="flex">${photoEditorHtml("receptionist", rec.name)}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label><input type="text" id="rpf-edit-name" required value="${escapeHtml(rec.name)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone</label><input type="tel" id="rpf-edit-phone" required maxlength="11" inputmode="numeric" placeholder="01012345678" value="${escapeHtml(rec.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label><input type="email" id="rpf-edit-email" required placeholder="ahmed@gmail.com" value="${escapeHtml(rec.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Desk Location</label><input type="text" id="rpf-edit-desk" value="${escapeHtml(rec.desk)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password <span class="text-slate-400 font-normal">(only required if changing email)</span></label><input type="password" id="rpf-current-pass" placeholder="Leave blank unless updating email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label><input type="email" id="rpf-edit-email" required placeholder="Enter your email address" value="${escapeHtml(rec.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Desk Location</label><input type="text" id="rpf-edit-desk" value="${escapeHtml(rec.rawDesk)}" placeholder="${escapeHtml(rec.desk)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password <span class="text-slate-400 font-normal">(only required if changing email)</span></label>
+              ${passwordInputHtml({ id: "rpf-current-pass", placeholder: "Leave blank unless updating email" })}
+            </div>
           </div>
-          <div class="flex justify-end pt-2"><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Changes</button></div>
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" data-confirm-discard data-rec-tab="profile" class="rec-tab-btn px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Save Changes</button>
+          </div>
         </form>
       </div>
     `;
@@ -5743,7 +6284,7 @@ function renderReceptionistPortal() {
           <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
             <h3 class="text-base font-bold text-slate-900">Notifications</h3>
             ${[
-              { key: "deskAlerts", title: "Desk Alerts", desc: "Notify when a patient arrives." },
+              { key: "deskAlerts", title: "Desk Alerts", desc: "Notify me of new bookings." },
               { key: "paymentSound", title: "Payment Sound", desc: "Play a sound when a payment is collected." }
             ].map(item => `
               <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
@@ -5775,9 +6316,9 @@ function renderReceptionistPortal() {
           <div><h1 class="text-2xl font-bold text-[#0B2C52]">Change Password</h1><p class="text-sm text-slate-500">Update your Receptionist Portal password.</p></div>
         </div>
         <form id="rec-change-pass-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label><input type="password" id="rcp-current" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label><input type="password" id="rcp-new" autocomplete="new-password" required minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label><input type="password" id="rcp-confirm" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>${passwordInputHtml({ id: "rcp-current", attrs: "required" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>${passwordInputHtml({ id: "rcp-new", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}</div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>${passwordInputHtml({ id: "rcp-confirm", attrs: 'required minlength="8"' })}</div>
           <div class="flex justify-end gap-3 pt-2">
             <button type="button" data-confirm-discard data-rec-tab="settings" class="rec-tab-btn px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Cancel</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold hover:bg-[#103D70]">Update Password</button>
@@ -5795,30 +6336,151 @@ function renderReceptionistPortal() {
 }
 
 const LOGIN_ROLES = {
-  patient: { label: "Patient", portal: "Patient Portal", email: "", phone: "01012345678", hint: "Sign in with your patient account to book and manage appointments.", side: "Sign in to book appointments, view specialist schedules, and access your One Day Hospital patient portal." },
-  doctor: { label: "Doctor", portal: "Doctor Portal", email: "ahmedhassan@gmail.com", phone: "01011112204", hint: "Sign in with your doctor account to manage your schedule and visits.", side: "Sign in to view your clinic queue, manage your schedule, and write visit reports." },
-  receptionist: { label: "Receptionist", portal: "Reception Portal", email: "nourahmed@gmail.com", phone: "01002345678", hint: "Sign in with your reception account to manage check-ins and bookings.", side: "Sign in to check in patients, book visits, and collect payments at the front desk." },
-  admin: { label: "Admin", portal: "Admin Portal", email: "mariamhassan@gmail.com", phone: "01003456789", hint: "Sign in with your admin account to manage the hospital system.", side: "Sign in to manage users, appointments, payments, and reports." }
+  patient: { label: "Patient", portal: "Patient Portal", hint: "Sign in with your patient account to book and manage appointments.", side: "Sign in to book appointments, view specialist schedules, and access your One Day Hospital patient portal." },
+  doctor: { label: "Doctor", portal: "Doctor Portal", hint: "Sign in with your doctor account to manage your schedule and visits.", side: "Sign in to view your clinic queue, manage your schedule, and write visit reports." },
+  receptionist: { label: "Receptionist", portal: "Reception Portal", hint: "Sign in with your reception account to manage bookings.", side: "Sign in to book visits and collect payments at the front desk." },
+  admin: { label: "Admin", portal: "Admin Portal", hint: "Sign in with your admin account to manage the hospital system.", side: "Sign in to manage users, appointments, payments, and reports." }
 };
+
+function renderSocialAuthSection(portal = "patient") {
+  return `
+    <div class="space-y-3.5">
+      <div class="relative flex items-center gap-3">
+        <div class="flex-1 h-px bg-slate-200"></div>
+        <span class="text-xs font-medium text-slate-400">or</span>
+        <div class="flex-1 h-px bg-slate-200"></div>
+      </div>
+      <button
+        type="button"
+        data-social-provider="google"
+        data-social-portal="${escapeHtml(portal)}"
+        aria-label="Continue With Google"
+        class="social-auth-btn w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-[#1D63B8] text-slate-700 font-semibold text-sm flex items-center justify-center gap-2.5 transition focus:outline-none focus:border-[#1D63B8]"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.69 1.79l3.49-3.49C18.06 1.38 15.29.36 12 .36 7.36.36 3.35 3.02 1.39 6.91l4.06 3.15C6.43 7.12 9 5.04 12 5.04z"/>
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.91c2.2-2.03 3.66-5.02 3.66-8.73z"/>
+          <path fill="#FBBC05" d="M5.45 14.94A6.97 6.97 0 0 1 5.08 12c0-1.02.18-2.01.49-2.94L1.51 5.91A11.96 11.96 0 0 0 .36 12c0 1.94.46 3.77 1.28 5.39l3.81-2.45z"/>
+          <path fill="#34A853" d="M12 23.64c3.24 0 5.95-1.07 7.94-2.9l-3.76-2.91c-1.07.72-2.45 1.15-4.18 1.15-3 0-5.57-2.08-6.55-4.96l-4.06 3.15C3.35 20.98 7.36 23.64 12 23.64z"/>
+        </svg>
+        <span>Continue With Google</span>
+      </button>
+    </div>
+  `;
+}
+
+// A guest can choose a doctor before signing in. This never reserves a slot.
+const GUEST_BOOKING_KEY = "odh_pending_visit";
+
+function clearPendingBooking() {
+  state.pendingBooking = null;
+  try { sessionStorage.removeItem(GUEST_BOOKING_KEY); } catch (e) {}
+}
+
+function readPendingBooking() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(GUEST_BOOKING_KEY));
+    if (!draft || !/^\d+$/.test(draft.doctorId) || !Object.hasOwn(VISIT_TYPES, draft.visitType)) return null;
+    if (!/^\d{4}-\d\d-\d\d$/.test(draft.date) || draft.date > getBookingMaxDateIso() || draft.date < getTodayIso()) return null;
+    if (draft.startAt && (!Number.isFinite(Date.parse(draft.startAt)) || formatIsoDate(draft.startAt) !== draft.date)) return null;
+    return draft;
+  } catch (e) {
+    return null;
+  }
+}
+
+function guestSelection(doc, withSlot) {
+  return {
+    doctorId: doc.id,
+    date: withSlot && state.selectedDate ? state.selectedDate : getTodayIso(),
+    startAt: withSlot ? state.selectedSlotIso : "",
+    visitType: withSlot ? state.bookingVisitType : "new",
+  };
+}
+
+function rememberGuestSelection(draft) {
+  state.pendingBooking = draft;
+  try { sessionStorage.setItem(GUEST_BOOKING_KEY, JSON.stringify(draft)); } catch (e) {}
+}
+
+function selectionSummary(doc, draft, dark = false) {
+  return `<div class="rounded-xl p-4 border space-y-1.5 ${dark ? "bg-white/10 border-white/20 text-white" : "bg-[#EAF2FC] border-blue-100 text-[#0B2C52]"}">
+    <div class="text-xs font-semibold ${dark ? "text-blue-100" : "text-[#1D63B8]"}">Your selection</div>
+    <div class="font-bold text-base">${escapeHtml(doc.name)}</div>
+    <div class="text-xs">${escapeHtml(doc.specialty)} · ${escapeHtml(doc.room)} · ${doc.fee} EGP</div>
+    ${draft.startAt ? `<div class="text-xs font-semibold">${escapeHtml(draft.date)} · ${formatIsoTime(draft.startAt)}</div>
+      <div class="text-xs">${VISIT_TYPES[draft.visitType]}</div>` : `<div class="text-xs">Choose a time after signing in</div>`}
+  </div>`;
+}
+
+function showGuestBooking(doctorId, withSlot) {
+  const doc = DOCTORS.find(d => d.id === doctorId);
+  if (!doc?.isAccepting || state.user) return;
+  const draft = guestSelection(doc, withSlot);
+  const dialog = document.createElement("dialog");
+  dialog.id = "guest-booking-dialog";
+  dialog.setAttribute("aria-labelledby", "guest-booking-title");
+  dialog.setAttribute("aria-describedby", "guest-booking-message");
+  dialog.className = "p-0 rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200";
+  dialog.innerHTML = `
+    <div class="p-6 sm:p-7">
+      <div class="flex items-center justify-between mb-4">
+        <span class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-[#EAF2FC] text-[#1D63B8]">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        </span>
+        <button type="button" data-close-guest aria-label="Close" class="p-2 text-slate-500 hover:bg-slate-100 rounded-xl">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <h2 id="guest-booking-title" class="text-xl font-bold text-[#0B2C52] leading-snug">Log in to view your profile and book an appointment</h2>
+      <p id="guest-booking-message" class="mt-2 mb-4 text-sm text-slate-600">After login, you’ll return to this doctor to finish booking.</p>
+      ${selectionSummary(doc, draft)}
+      <button id="guest-login" type="button" autofocus class="w-full mt-5 py-3 rounded-xl bg-[#0B2C52] text-white font-bold text-sm hover:bg-[#103D70] transition">Login</button>
+      <button id="guest-register" type="button" class="w-full mt-2 py-2 rounded-xl text-[#1D63B8] text-sm font-semibold hover:underline">Create an account</button>
+    </div>`;
+  document.body.appendChild(dialog);
+  if (state.lang === "ar") translateTree(dialog);
+  if (window.lucide) lucide.createIcons();
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.querySelector("[data-close-guest]").onclick = () => dialog.close();
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+  const proceed = route => {
+    dialog.close();
+    rememberGuestSelection(draft);
+    navigate(route, { role: "patient" });
+  };
+  dialog.querySelector("#guest-login").onclick = () => proceed("login");
+  dialog.querySelector("#guest-register").onclick = () => proceed("register");
+  dialog.showModal();
+}
+
+function openPatientHome() {
+  const draft = state.pendingBooking;
+  if (!draft) return goPatientTab("dashboard");
+  const doc = DOCTORS.find(d => d.id === draft.doctorId);
+  clearPendingBooking();
+  if (!doc?.isAccepting) {
+    showToast("This doctor is no longer available. Please choose another doctor.", "info");
+    return goPatientTab("doctors");
+  }
+  state.selectedDate = draft.date >= getTodayIso() ? draft.date : getTodayIso();
+  state.selectedSlotIso = draft.startAt;
+  state.selectedSlot = draft.startAt ? formatIsoTime(draft.startAt) : "";
+  state.bookingVisitType = draft.visitType;
+  goPatientTab("book-step", { doctorId: doc.id, requestedSlot: draft.startAt });
+}
 
 function renderLogin() {
   if (!LOGIN_ROLES[state.loginRole]) state.loginRole = "patient";
   const isStaff = state.loginRole !== "patient";
   const role = LOGIN_ROLES[state.loginRole];
-  const pendingDoc = state.loginRole === "patient" && state.pendingBookingDoctorId
-    ? DOCTORS.find(d => d.id === state.pendingBookingDoctorId)
+  const pendingDoc = state.loginRole === "patient" && state.pendingBooking
+    ? DOCTORS.find(d => d.id === state.pendingBooking.doctorId)
     : null;
   const isPhoneMethod = state.loginMethod === "phone";
 
   const rightHtml = `
     <div class="space-y-4">
-      ${pendingDoc ? `
-        <div class="bg-[#EAF2FC] border border-blue-200 rounded-xl p-3">
-          <div class="text-xs font-bold text-[#0B2C52]">Continue booking with ${pendingDoc.name}</div>
-          <div class="text-xs text-slate-600">${state.selectedDate} at ${state.selectedSlot}</div>
-        </div>
-      ` : ""}
-
       ${isStaff ? `
         <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
           ${Object.entries(LOGIN_ROLES).filter(([id]) => id !== "patient").map(([id, r]) => `
@@ -5829,8 +6491,11 @@ function renderLogin() {
 
       <div>
         <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#EAF2FC] text-[#1D63B8] text-[11px] font-semibold mb-2">${role.portal}</span>
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Log in to One Day Hospital</h2>
-        <p class="text-xs text-slate-500 mt-1">${role.hint}</p>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${pendingDoc ? `Continue booking with ${escapeHtml(pendingDoc.name)}` : "Log in to One Day Hospital"}</h2>
+        ${pendingDoc ? `
+          <p class="text-xs mt-2 rounded-lg bg-[#EAF2FC] text-[#0B2C52] p-3">Your time will be checked again before you confirm.</p>
+          <button type="button" id="guest-back-doctor" class="mt-2 text-xs text-[#1D63B8] font-semibold hover:underline">Back to doctor profile</button>
+        ` : `<p class="text-xs text-slate-500 mt-1">${role.hint}</p>`}
       </div>
 
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
@@ -5848,17 +6513,17 @@ function renderLogin() {
         <form id="login-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-            <input id="login-email" type="email" autocomplete="email" required value="${escapeHtml(state.loginEmail ?? role.email)}" placeholder="${escapeHtml(role.email || "ahmed@gmail.com")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            <input id="login-email" type="email" autocomplete="email" required value="${escapeHtml(state.loginEmail || "")}" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
           </div>
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="text-xs font-semibold text-slate-700">Password</label>
               <button type="button" data-route="forgot-password" class="nav-route text-xs font-semibold text-[#1D63B8] hover:underline">Forgot password?</button>
             </div>
-            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            ${passwordInputHtml({ id: "login-password", attrs: 'autocomplete="current-password" required', placeholder: "Enter your password", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
-            Sign In
+            ${pendingDoc ? "Log in and continue" : "Sign In"}
           </button>
         </form>
       ` : state.loginOtpStep === "verify" ? `
@@ -5885,13 +6550,15 @@ function renderLogin() {
         <form id="login-otp-request-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Phone Number</label>
-            <input id="login-phone" type="tel" autocomplete="tel" required value="${escapeHtml(state.loginPhone || "")}" placeholder="${escapeHtml(role.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            <input id="login-phone" type="tel" autocomplete="tel" required value="${escapeHtml(state.loginPhone || "")}" placeholder="Enter your phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
             Send OTP Code
           </button>
         </form>
       `}
+
+      ${renderSocialAuthSection(state.loginRole || "patient")}
 
       <p class="text-xs text-center text-slate-500 pt-1">
         ${state.loginRole === "patient" ? `Don't have an account?
@@ -5918,22 +6585,24 @@ function renderRegister() {
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="reg-email" type="email" autocomplete="email" required value="${escapeHtml(state.tempReg?.email || "")}" placeholder="ahmed@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          <input id="reg-email" type="email" autocomplete="email" required value="${escapeHtml(state.tempReg?.email || "")}" placeholder="Enter your email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-            <input id="reg-pass" type="password" autocomplete="new-password" required minlength="8" placeholder="Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. \)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            ${passwordInputHtml({ id: "reg-pass", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
-            <input id="reg-pass-confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Repeat password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+            ${passwordInputHtml({ id: "reg-pass-confirm", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "Repeat password", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
           </div>
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
           Continue to Profile
         </button>
       </form>
+      ${renderSocialAuthSection("patient")}
+
       <p class="text-xs text-center text-slate-500">
         Already have an account?
         <button type="button" data-route="login" class="nav-route font-semibold text-[#1D63B8] hover:underline">Sign In</button>
@@ -5949,13 +6618,14 @@ function renderRegister() {
 
 function renderCompleteProfile() {
   const tr = state.tempReg || {};
+  const isOAuth = Boolean(tr.oauth);
   const selectedBlood = tr.bloodType || "A+";
   const selectedGender = tr.gender || "Female";
   const rightHtml = `
     <div class="space-y-4">
       <div>
         <h2 class="text-2xl font-bold text-slate-900">Complete your profile</h2>
-        <p class="text-xs text-slate-500 mt-1">Provide your medical basics so our doctors are prepared for your visit.</p>
+        <p class="text-xs text-slate-500 mt-1">${isOAuth ? "Almost done. Complete your patient profile to book appointments." : "Provide your medical basics so our doctors are prepared for your visit."}</p>
       </div>
       ${renderErrorBanner(state.errors.auth)}
       <form id="complete-profile-form" class="space-y-3.5">
@@ -6001,9 +6671,15 @@ function renderCompleteProfile() {
           </div>
         </div>
         <div class="flex gap-2.5">
-          <button type="button" data-route="register" class="nav-route px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
-            Back to Step 1
-          </button>
+          ${isOAuth ? `
+            <button type="button" id="skip-complete-profile-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+              Skip for now
+            </button>
+          ` : `
+            <button type="button" data-route="register" class="nav-route px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+              Back to Step 1
+            </button>
+          `}
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition shadow-sm">
             Save &amp; Complete Registration
           </button>
@@ -6029,7 +6705,7 @@ function renderForgotPassword() {
       <form id="forgot-form" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="forgot-email" type="email" required placeholder="ahmed@gmail.com" value="${escapeHtml(state.resetEmail || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          <input id="forgot-email" type="email" required placeholder="Enter your email address" value="${escapeHtml(state.resetEmail || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition">Send Verification Code</button>
       </form>
@@ -6071,17 +6747,17 @@ function renderResetPassword() {
     <div class="space-y-4">
       <div>
         <h2 class="text-2xl font-bold text-slate-900">Create a new password</h2>
-        <p class="text-xs text-slate-500 mt-1">Choose a strong password of at least 8 characters (uppercase, lowercase, number, and symbol like \).</p>
+        <p class="text-xs text-slate-500 mt-1">Choose a strong password of at least 8 characters (uppercase, lowercase, number, and symbol like @, #, !).</p>
       </div>
       ${renderErrorBanner(state.errors.auth)}
       <form id="reset-form" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-          <input id="reset-pass" type="password" autocomplete="new-password" required minlength="8" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          ${passwordInputHtml({ id: "reset-pass", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "••••••••", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
-          <input id="reset-pass-confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" />
+          ${passwordInputHtml({ id: "reset-pass-confirm", attrs: 'autocomplete="new-password" required minlength="8"', placeholder: "••••••••", cls: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1D63B8]" })}
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition">Update Password</button>
       </form>
@@ -6112,10 +6788,24 @@ function renderPasswordUpdated() {
 let lastViewKey = "";
 
 function renderApp() {
+  if (hostedDemo) {
+    const notice = document.getElementById("demo-notice");
+    notice.hidden = false;
+    notice.textContent = state.loading.public
+      ? "Connecting to the clinic. The first visit may take about a minute."
+      : "Demo only. Please use fictional data.";
+  }
   renderHeaderAuth();
+  const supportLink = document.getElementById("support-phone");
+  if (supportLink) {
+    const phone = state.publicSettings?.support_phone || "01212100574";
+    supportLink.href = "tel:" + phone.replace(/[^+0-9]/g, "");
+    supportLink.querySelector("bdi").textContent = phone;
+  }
   const root = document.getElementById("app-root");
   const routes = {
     "landing": renderLanding,
+    "all-doctors": () => renderDoctorDirectory(true),
     "patient-portal": renderPatientPortal,
     "doctor-portal": renderDoctorPortal,
     "admin-portal": renderAdminPortal,
@@ -6172,14 +6862,127 @@ function bindDoctorGridActions() {
     refreshDoctorsOnly(state.route === "patient-portal");
   });
 
+  document.querySelectorAll("[data-book-doctor]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const doctorId = btn.dataset.bookDoctor;
+      if (!state.user) showGuestBooking(doctorId, false);
+      else if (state.user.role === "patient") goPatientTab("book-step", { doctorId });
+    });
+  });
   document.querySelectorAll(".view-doc-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (btn.dataset.inPortal === "true" || state.user?.role === "patient") {
+      if (btn.dataset.inPortal === "true" || (state.user?.role === "patient" && state.route !== "all-doctors")) {
         goPatientTab("book-step", { doctorId: btn.dataset.docId });
       } else {
         navigate("doctor-details", { doctorId: btn.dataset.docId });
       }
     });
+  });
+}
+
+function closeBookingModal() {
+  const modal = document.getElementById("booking-modal");
+  if (modal.getAttribute("aria-busy") === "true") return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  document.getElementById("view-appointments-from-modal").onclick = null;
+  document.getElementById("booking-modal-details").replaceChildren();
+}
+
+function showBookingModal({ title, message, rows, total, icon = "calendar-check", action, onAction }) {
+  const modal = document.getElementById("booking-modal");
+  document.getElementById("booking-title").textContent = title;
+  document.getElementById("booking-message").textContent = message;
+  document.getElementById("booking-icon").innerHTML = `<i data-lucide="${icon}" class="w-6 h-6"></i>`;
+  document.getElementById("booking-modal-details").innerHTML = [...rows, total].map(([label, value], i) => `
+    <div class="flex justify-between gap-2 sm:gap-3 ${i === rows.length ? "border-t border-blue-200 pt-2" : ""}">
+      <span class="text-slate-500 shrink-0">${escapeHtml(label)}</span>
+      <span class="text-end break-words min-w-0 text-balance ${i === rows.length ? "font-bold text-[#0B2C52]" : "font-semibold text-slate-900"}">${escapeHtml(value)}</span>
+    </div>`).join("");
+  const primary = document.getElementById("view-appointments-from-modal");
+  primary.textContent = action;
+  primary.onclick = onAction;
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  if (window.lucide) lucide.createIcons();
+  translateTree(modal);
+  document.getElementById("close-booking-modal").focus();
+}
+
+function showVisitConfirmation(appt, previous = null) {
+  showBookingModal({
+    title: previous ? "Your appointment has been rescheduled" : "Your appointment is booked",
+    message: previous ? "Your new visit time has been saved." : "Your visit has been scheduled successfully.",
+    rows: [
+      ["Reference", appt.code], ["Doctor", appt.doctorName], ["Specialty", appt.specialty],
+      ["Visit Type", appt.type],
+      ...(previous ? [["Previous time", `${previous.date} · ${previous.slot}`]] : []),
+      [previous ? "New date & time" : "Date & Time", `${appt.date} · ${appt.slot}`],
+      ["Location", appt.room],
+    ],
+    total: ["Fee", `${appt.fee} EGP`],
+    action: "My Appointments",
+    onAction: () => {
+      closeBookingModal();
+      goPatientTab("appointments", { apptFilter: "upcoming" });
+    },
+  });
+}
+
+function confirmCashPayment(invoice) {
+  showBookingModal({
+    title: "Collect cash?",
+    message: "Confirm that you received the consultation fee.",
+    icon: "banknote",
+    rows: [
+      ["Reference", invoice.code], ["Patient", invoice.patient], ["Doctor", invoice.doctor],
+      ["Date & Time", `${formatIsoDate(invoice.startAt)} · ${formatIsoTime(invoice.startAt)}`],
+    ],
+    total: ["Fee", `${invoice.amount} EGP`],
+    action: "Confirm Payment",
+    onAction: async (event) => {
+      const button = event.currentTarget;
+      const modal = document.getElementById("booking-modal");
+      const close = document.getElementById("close-booking-modal");
+      modal.setAttribute("aria-busy", "true");
+      close.disabled = true;
+      setButtonLoading(button, true, "Collecting...");
+      let result;
+      try {
+        result = await apiRequest(`/api/appointments/${invoice.apptId}/confirm/`, {
+          method: "POST", body: { method: "cash" },
+        });
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setButtonLoading(button, false);
+        close.disabled = false;
+        modal.removeAttribute("aria-busy");
+      }
+      if (!result) {
+        closeBookingModal();
+        await loadPortalDataForRole("receptionist");
+        return;
+      }
+      const payment = result.payment;
+      showBookingModal({
+        title: "Cash collected",
+        message: "Payment recorded and appointment confirmed.",
+        icon: "receipt",
+        rows: [
+          ["Receipt", payment.receipt_number], ["Reference", result.code],
+          ["Patient", result.patient.full_name], ["Doctor", formatDoctorName(result.doctor.full_name)],
+          ["Paid at", `${formatIsoDate(payment.paid_at)} · ${formatIsoTime(payment.paid_at)}`],
+        ],
+        total: ["Amount paid", `${Number(payment.amount)} EGP`],
+        action: "View Payments",
+        onAction: () => {
+          closeBookingModal();
+          goRecTab("payments", { payFilter: "Paid" });
+        },
+      });
+      await loadPortalDataForRole("receptionist");
+    },
   });
 }
 
@@ -6196,12 +6999,14 @@ async function bookCurrentDoctor(triggerBtn = null) {
       body: {
         doctor: doc.rawId,
         start_at: state.selectedSlotIso,
-        reason_for_visit: state.bookingNotes || "Outpatient consultation.",
+        visit_type: state.bookingVisitType,
+        reason_for_visit: state.bookingNotes,
       },
     });
     const appt = mapPatientAppointment(created);
-    state.pendingBookingDoctorId = null;
+    clearPendingBooking();
     state.bookingNotes = "";
+    state.bookingVisitType = "new";
     state.selectedSlot = "";
     state.selectedSlotIso = "";
     await loadPortalDataForRole("patient");
@@ -6209,18 +7014,7 @@ async function bookCurrentDoctor(triggerBtn = null) {
       loadDoctorSlots(doc.id, state.selectedDate || getTodayIso(), "booking");
     }
 
-    document.getElementById("booking-modal-details").innerHTML = `
-      <div class="flex justify-between"><span class="text-slate-500">Reference</span><span class="font-semibold text-slate-900">${appt.code}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">Doctor</span><span class="font-semibold text-slate-900">${appt.doctorName}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">Specialty</span><span class="font-semibold text-slate-900">${appt.specialty}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">Date &amp; Time</span><span class="font-semibold text-slate-900">${appt.date} · ${appt.slot}</span></div>
-      <div class="flex justify-between"><span class="text-slate-500">Location</span><span class="font-semibold text-slate-900">${appt.room}</span></div>
-      <div class="flex justify-between border-t border-blue-200 pt-2"><span class="text-slate-500">Fee</span><span class="font-bold text-[#0B2C52]">${appt.fee} EGP</span></div>
-    `;
-    const modal = document.getElementById("booking-modal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    if (state.lang === "ar") translateTree(modal);
+    showVisitConfirmation(appt);
     renderHeaderAuth();
     if (state.lang === "ar") translateTree(document.getElementById("main-header"));
     return true;
@@ -6242,30 +7036,48 @@ function bindDynamicEvents() {
     });
   });
 
+  document.querySelectorAll("[data-directory]").forEach(btn => {
+    btn.onclick = () => navigate("all-doctors");
+  });
   document.querySelectorAll(".scroll-nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.onclick = () => {
+      if (btn.dataset.scrollSec === "doctors") {
+        state.searchQuery = "";
+        navigate("all-doctors", { specialty: "all" });
+        return;
+      }
       state.contactSource = btn.dataset.supportContact ? "it_support" : "contact";
       scrollToSection(btn.dataset.scrollSec);
-    });
+    };
   });
 
+  document.getElementById("guest-back-doctor")?.addEventListener("click", () => {
+    const draft = state.pendingBooking;
+    state.selectedDate = draft.date;
+    state.selectedSlotIso = draft.startAt;
+    state.selectedSlot = draft.startAt ? formatIsoTime(draft.startAt) : "";
+    state.bookingVisitType = draft.visitType;
+    navigate("doctor-details", { doctorId: draft.doctorId });
+  });
   document.querySelectorAll(".nav-route").forEach(btn => {
-    btn.addEventListener("click", () => navigate(btn.dataset.route, btn.dataset.route === "login" ? { role: "patient" } : {}));
+    btn.addEventListener("click", () => {
+      if (state.route === "doctor-details" && ["login", "register"].includes(btn.dataset.route)) {
+        const doctor = DOCTORS.find(d => d.id === state.selectedDoctorId);
+        if (doctor?.isAccepting) rememberGuestSelection(guestSelection(doctor, true));
+      }
+      navigate(btn.dataset.route, btn.dataset.route === "login" ? { role: "patient" } : {});
+    });
   });
 
   const logout = () => {
     const wasAdmin = state.user?.role === "admin";
     clearAuthSession();
     state.sidebarOpen = false;
-    state.pendingBookingDoctorId = null;
+    clearPendingBooking();
     state.loginEmail = null;
     state.loginPhone = null;
     state.loginOtpStep = "request";
     state.loginOtpMaskedPhone = "";
-    state.chatbotSessionId = "";
-    state.chatbotMessages = [];
-    state.chatbotSuggestions = defaultChatSuggestions();
-    try { localStorage.removeItem("odh_chat_sid"); } catch (e) {}
     showToast("Signed out successfully", "info");
     scrollToSection("home");
     if (wasAdmin) loadPublicCatalog();
@@ -6298,28 +7110,14 @@ function bindDynamicEvents() {
   document.querySelectorAll("[data-rec-view-appt]").forEach(btn => {
     btn.addEventListener("click", () => goRecTab("appointment-details", { apptId: btn.dataset.recViewAppt }));
   });
-  document.querySelectorAll("[data-rec-checkin]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const appt = state.doctorAppointments.find(x => x.id === btn.dataset.recCheckin);
-      if (!appt?.rawId) return;
-      setButtonLoading(btn, true, "Checking in...");
-      try {
-        await apiRequest(`/api/appointments/${appt.rawId}/confirm/`, {
-          method: "POST",
-          body: { method: "cash" },
-        });
-        showToast("Patient checked in & payment recorded");
-        const wasDetail = state.route === "receptionist-portal" && state.recTab === "appointment-details";
-        await loadPortalDataForRole("receptionist");
-        if (wasDetail) await loadAppointmentDetail(appt.rawId, "receptionist");
-      } catch (err) {
-        showToast(err.message, "error");
-        setButtonLoading(btn, false);
-      }
-    });
-  });
   document.getElementById("rec-cancel-appt-btn")?.addEventListener("click", () => {
     confirmCancelAppointment(state.doctorAppointments.find(x => x.id === state.selectedRecApptId) || state.doctorAppointments[0]);
+  });
+  document.getElementById("rbf-type")?.addEventListener("change", e => {
+    state.recBookVisitType = e.target.value;
+  });
+  document.getElementById("rbf-notes")?.addEventListener("input", e => {
+    state.recBookNotes = e.target.value;
   });
   document.getElementById("rbf-patient")?.addEventListener("change", (e) => {
     state.recBookPatientId = e.target.value;
@@ -6346,7 +7144,7 @@ function bindDynamicEvents() {
     const dId = document.getElementById("rbf-doctor").value;
     const type = document.getElementById("rbf-type").value;
     const notes = document.getElementById("rbf-notes").value.trim();
-    if (!state.recBookSlotIso) {
+    if (state.loading.slots || !state.recBookSlotIso) {
       showToast("Please select an available time slot.", "error");
       return;
     }
@@ -6358,10 +7156,13 @@ function bindDynamicEvents() {
           patient: Number(pId),
           doctor: Number(dId),
           start_at: state.recBookSlotIso,
-          reason_for_visit: notes || type,
+          visit_type: type,
+          reason_for_visit: notes,
         },
       });
       showToast(`Booked ${created.code} successfully`);
+      state.recBookVisitType = "new";
+      state.recBookNotes = "";
       state.recBookSlot = "";
       state.recBookSlotIso = "";
       await loadPortalDataForRole("receptionist");
@@ -6391,31 +7192,43 @@ function bindDynamicEvents() {
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const emailVal = document.getElementById("rpf-email").value.trim();
     if (emailVal) {
-      const emailErr = validateStrictEmail(emailVal);
+      const emailErr = validateEmail(emailVal);
       if (emailErr) { showToast(emailErr, "error"); return; }
     }
     const nidCheck = validateNationalId(document.getElementById("rpf-nid")?.value || "", { required: false });
     if (nidCheck.error) { showToast(nidCheck.error, "error"); return; }
+    const passVal = document.getElementById("rpf-password")?.value || "";
+    if (passVal) {
+      const pwErr = validateStrongPassword(passVal);
+      if (pwErr) { showToast(pwErr, "error"); return; }
+    }
 
     const submitBtn = e.target.querySelector('[type="submit"]');
     setButtonLoading(submitBtn, true, "Registering...");
     try {
-      await apiRequest("/api/accounts/patients/", {
+      const payload = {
+        full_name: nameCheck.value,
+        phone_number: phoneCheck.value,
+        email: emailVal.toLowerCase(),
+        governorate: document.getElementById("rpf-gov").value,
+        national_id: nidCheck.value,
+      };
+      if (passVal) payload.password = passVal;
+      const createdRes = await apiRequest("/api/accounts/patients/", {
         method: "POST",
-        body: {
-          full_name: nameCheck.value,
-          phone_number: phoneCheck.value,
-          email: emailVal.toLowerCase(),
-          governorate: document.getElementById("rpf-gov").value,
-          national_id: nidCheck.value,
-        },
+        body: payload,
       });
-      showToast("Patient registered");
+      if (createdRes?.invitation_email_sent === false) {
+        showToast("Patient registered (invitation email could not be sent right now)", "info");
+      } else {
+        showToast("Patient registered");
+      }
       await loadPortalDataForRole("receptionist");
       goRecTab("patients");
     } catch (err) {
       showToast(err.message, "error");
-      setButtonLoading(submitBtn, false);
+    } finally {
+      if (submitBtn?.isConnected) setButtonLoading(submitBtn, false);
     }
   });
   document.querySelectorAll("[data-rec-doc-spec]").forEach(btn => {
@@ -6431,20 +7244,9 @@ function bindDynamicEvents() {
     if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   });
   document.querySelectorAll("[data-rec-mark-paid]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const apptId = btn.dataset.recMarkPaid;
-      setButtonLoading(btn, true, "Collecting...");
-      try {
-        await apiRequest(`/api/appointments/${apptId}/confirm/`, {
-          method: "POST",
-          body: { method: "cash" },
-        });
-        showToast("Payment collected & appointment confirmed");
-        await loadPortalDataForRole("receptionist");
-      } catch (err) {
-        showToast(err.message, "error");
-        setButtonLoading(btn, false);
-      }
+    btn.addEventListener("click", () => {
+      const invoice = state.adminPayments.find(p => String(p.apptId) === btn.dataset.recMarkPaid);
+      if (invoice?.status === "Pending") confirmCashPayment(invoice);
     });
   });
   document.querySelectorAll("[data-rec-notif-filter]").forEach(btn => {
@@ -6481,17 +7283,24 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("rpf-edit-name").value);
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const newEmail = document.getElementById("rpf-edit-email").value.trim();
-    const emailErr = validateStrictEmail(newEmail);
-    if (emailErr) { showToast(emailErr, "error"); return; }
     const emailChanged = newEmail.toLowerCase() !== (state.user.email || "").toLowerCase();
+    if (emailChanged) {
+      const emailErr = validateEmail(newEmail);
+      if (emailErr) { showToast(emailErr, "error"); return; }
+    }
     const phoneCheck = validateEgyptianPhone(document.getElementById("rpf-edit-phone").value, { required: true });
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const currentPassword = document.getElementById("rpf-current-pass")?.value || "";
+    if (emailChanged && state.user?.hasPassword === false) {
+      showToast("Set a password in Settings before changing your email address.", "error");
+      return;
+    }
     if (emailChanged && !currentPassword) {
       showToast("Enter your current password to change your email.", "error");
       return;
     }
     const payload = {
+      ...photoChanges(e.target),
       full_name: nameCheck.value,
       phone_number: phoneCheck.value,
       work_location: document.getElementById("rpf-edit-desk").value.trim(),
@@ -6508,7 +7317,7 @@ function bindDynamicEvents() {
       });
       applyUserProfile(updated);
       showToast("Profile updated");
-      renderApp();
+      goRecTab("profile");
     } catch (err) {
       showToast(err.message, "error");
     } finally {
@@ -6542,9 +7351,22 @@ function bindDynamicEvents() {
   });
 
   document.querySelectorAll("[data-rec-setting]").forEach(chk => {
-    chk.addEventListener("change", () => {
-      state.recSettings[chk.dataset.recSetting] = chk.checked;
-      showToast("Preference updated");
+    chk.addEventListener("change", async () => {
+      const key = chk.dataset.recSetting;
+      chk.disabled = true;
+      try {
+        await apiRequest("/api/accounts/me/", {
+          method: "PATCH",
+          body: { preferences: { [key]: chk.checked } },
+        });
+        state.recSettings[key] = chk.checked;
+        showToast("Preference updated");
+      } catch (err) {
+        chk.checked = !chk.checked;
+        showToast(err.message, "error");
+      } finally {
+        chk.disabled = false;
+      }
     });
   });
 
@@ -6601,19 +7423,19 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("auf-name").value);
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const emailVal = document.getElementById("auf-email").value.trim();
-    const emailErr = validateStrictEmail(emailVal);
+    const emailErr = validateEmail(emailVal);
     if (emailErr) { showToast(emailErr, "error"); return; }
     const phoneCheck = validateEgyptianPhone(document.getElementById("auf-phone").value, { required: true });
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const nidCheck = validateNationalId(document.getElementById("auf-nid")?.value || "", { required: false });
     if (nidCheck.error) { showToast(nidCheck.error, "error"); return; }
     const passEl = document.getElementById("auf-password");
-    if (mode !== "edit" && passEl && passEl.value) {
+    if (passEl && passEl.value) {
       const pwErr = validateStrongPassword(passEl.value);
       if (pwErr) { showToast(pwErr, "error"); return; }
     }
     const docFeeVal = Number(document.getElementById("auf-doc-fee")?.value || 0);
-    if (mode !== "edit" && roleVal === "doctor" && (Number.isNaN(docFeeVal) || docFeeVal < 0)) {
+    if (roleVal === "doctor" && (Number.isNaN(docFeeVal) || docFeeVal < 0)) {
       showToast("Consultation fee cannot be negative.", "error");
       return;
     }
@@ -6623,18 +7445,21 @@ function bindDynamicEvents() {
       phone_number: phoneCheck.value,
       national_id: nidCheck.value,
       role: roleVal,
-      work_location: document.getElementById("auf-gov").value,
+      ...(roleVal === "patient" ? {} : { work_location: document.getElementById("auf-gov").value }),
       status: document.getElementById("auf-status").value.toLowerCase(),
     };
-    if (mode !== "edit" && passEl && passEl.value) {
+    if (passEl && passEl.value) {
       payload.password = passEl.value;
-      payload.send_invitation = false;
+      if (mode !== "edit") payload.send_invitation = false;
     }
-    if (mode !== "edit" && roleVal === "doctor") {
+    if (roleVal === "doctor") {
+      const specVal = Number(document.getElementById("auf-doc-spec")?.value);
       payload.doctor = {
-        specialty: Number(document.getElementById("auf-doc-spec")?.value),
-        consultation_fee: Number(document.getElementById("auf-doc-fee")?.value || 250),
+        consultation_fee: docFeeVal,
       };
+      if (specVal) payload.doctor.specialty = specVal;
+    } else if (roleVal === "patient") {
+      payload.patient_profile = { governorate: document.getElementById("auf-gov").value };
     }
     setButtonLoading(submitBtn, true, mode === "edit" ? "Saving..." : "Creating...");
     try {
@@ -6655,8 +7480,12 @@ function bindDynamicEvents() {
           setButtonLoading(submitBtn, false);
           return;
         }
-        await apiRequest("/api/accounts/users/", { method: "POST", body: payload });
-        showToast("New user created");
+        const createdRes = await apiRequest("/api/accounts/users/", { method: "POST", body: payload });
+        if (createdRes?.invitation_email_sent === false) {
+          showToast("New user created (invitation email could not be sent; you can reset their password anytime)", "info");
+        } else {
+          showToast("New user created");
+        }
         await loadPortalDataForRole("admin");
         goAdminTab("users");
       }
@@ -6665,8 +7494,21 @@ function bindDynamicEvents() {
       setButtonLoading(submitBtn, false);
     }
   });
+  document.querySelectorAll("[data-adm-doc-appts]").forEach(card => {
+    const openDocAppts = () => goAdminTab("appointments", { apptDoctorId: card.dataset.admDocAppts, apptFilter: "all" });
+    card.addEventListener("click", openDocAppts);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openDocAppts();
+      }
+    });
+  });
+  document.getElementById("adm-clear-doc-filter")?.addEventListener("click", () => {
+    goAdminTab("appointments", { apptDoctorId: null });
+  });
   document.querySelectorAll("[data-adm-appt-filter]").forEach(btn => {
-    btn.addEventListener("click", () => goAdminTab("appointments", { apptFilter: btn.dataset.admApptFilter }));
+    btn.addEventListener("click", () => goAdminTab("appointments", { apptFilter: btn.dataset.admApptFilter, preserveDoctorFilter: true }));
   });
   document.getElementById("adm-appt-search")?.addEventListener("input", (e) => {
     state.adminApptSearch = e.target.value;
@@ -6773,22 +7615,40 @@ function bindDynamicEvents() {
         body: {
           hospital_name: document.getElementById("ass-name").value.trim(),
           display_name: document.getElementById("ass-display").value.trim(),
-          default_slot_duration: Number(document.getElementById("ass-slot-dur").value || 30),
-          booking_window_days: Number(document.getElementById("ass-window").value || 30),
+          support_email: document.getElementById("ass-email").value.trim(),
+          support_phone: document.getElementById("ass-phone").value.trim(),
+          working_hours: document.getElementById("ass-hours").value.trim(),
           currency: document.getElementById("ass-currency").value,
           notify_patients: document.getElementById("ass-notify").checked,
+          email_notifications: document.getElementById("ass-email-notif").checked,
+          sms_notifications: document.getElementById("ass-sms-notif").checked,
         },
       });
       state.adminSystemSettings = {
         ...state.adminSystemSettings,
         hospitalName: res.hospital_name,
         displayName: res.display_name,
-        defaultSlotDuration: res.default_slot_duration,
-        bookingWindowDays: res.booking_window_days,
+        supportEmail: res.support_email,
+        supportPhone: res.support_phone,
+        workingHours: res.working_hours,
         currency: res.currency,
         notifyPatients: res.notify_patients,
+        emailNotifications: res.email_notifications,
+        smsNotifications: res.sms_notifications,
       };
+      if (state.publicSettings) {
+        state.publicSettings = {
+          ...state.publicSettings,
+          hospital_name: res.hospital_name,
+          display_name: res.display_name,
+          support_email: res.support_email,
+          support_phone: res.support_phone,
+          working_hours: res.working_hours,
+          currency: res.currency,
+        };
+      }
       showToast("System settings saved");
+      goAdminTab("system-settings");
     } catch (err) {
       showToast(err.message, "error");
     } finally {
@@ -6801,17 +7661,24 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("apf-name").value);
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const newEmail = document.getElementById("apf-email").value.trim();
-    const emailErr = validateStrictEmail(newEmail);
-    if (emailErr) { showToast(emailErr, "error"); return; }
     const emailChanged = newEmail.toLowerCase() !== (state.user.email || "").toLowerCase();
+    if (emailChanged) {
+      const emailErr = validateEmail(newEmail);
+      if (emailErr) { showToast(emailErr, "error"); return; }
+    }
     const phoneCheck = validateEgyptianPhone(document.getElementById("apf-phone").value, { required: true });
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const currentPassword = document.getElementById("apf-current-pass")?.value || "";
+    if (emailChanged && state.user?.hasPassword === false) {
+      showToast("Set a password in Settings before changing your email address.", "error");
+      return;
+    }
     if (emailChanged && !currentPassword) {
       showToast("Enter your current password to change your email.", "error");
       return;
     }
     const payload = {
+      ...photoChanges(e.target),
       full_name: nameCheck.value,
       job_title: document.getElementById("apf-title").value.trim(),
       phone_number: phoneCheck.value,
@@ -6828,7 +7695,7 @@ function bindDynamicEvents() {
       });
       applyUserProfile(updated);
       showToast("Admin profile updated");
-      renderApp();
+      goAdminTab("admin-profile");
     } catch (err) {
       showToast(err.message, "error");
     } finally {
@@ -6885,6 +7752,23 @@ function bindDynamicEvents() {
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const nidCheck = validateNationalId(document.getElementById("dep-nid")?.value || "", { required: false });
     if (nidCheck.error) { showToast(nidCheck.error, "error"); return; }
+    const newEmail = document.getElementById("dep-email").value.trim();
+    const emailChanged = newEmail.toLowerCase() !== state.user.email.toLowerCase();
+    const currentPassword = document.getElementById("dep-current-pass").value;
+    if (emailChanged && !currentPassword) {
+      showToast("Enter your current password to change your email.", "error");
+      return;
+    }
+    const specialtyVal = Number(document.getElementById("dep-specialty")?.value);
+    if (!specialtyVal) {
+      showToast("Please select a specialty.", "error");
+      return;
+    }
+    const expVal = Number(document.getElementById("dep-exp")?.value || 0);
+    if (Number.isNaN(expVal) || expVal < 0) {
+      showToast("Years of experience cannot be negative.", "error");
+      return;
+    }
     const feeVal = Number(document.getElementById("dep-fee").value || 0);
     if (Number.isNaN(feeVal) || feeVal < 0) {
       showToast("Consultation fee cannot be negative.", "error");
@@ -6893,21 +7777,28 @@ function bindDynamicEvents() {
     const submitBtn = e.target.querySelector('[type="submit"]');
     setButtonLoading(submitBtn, true, "Saving...");
     try {
-      await apiRequest(`/api/doctors/${state.doctorProfile.rawId}/`, {
+      const me = await apiRequest("/api/accounts/me/", {
         method: "PATCH",
         body: {
+          ...photoChanges(e.target),
+          ...(emailChanged ? { email: newEmail, current_password: currentPassword } : {}),
           full_name: nameCheck.value,
-          clinical_interests: document.getElementById("dep-title").value.trim(),
           phone_number: phoneCheck.value,
           national_id: nidCheck.value,
-          languages: document.getElementById("dep-langs").value.trim(),
-          qualifications: document.getElementById("dep-qual").value.trim(),
-          consultation_fee: feeVal,
-          bio: document.getElementById("dep-bio").value.trim(),
+          doctor_profile: {
+            specialty: specialtyVal,
+            clinical_interests: document.getElementById("dep-title").value.trim(),
+            clinic: document.getElementById("dep-room").value.trim(),
+            languages: document.getElementById("dep-langs").value.trim(),
+            qualifications: document.getElementById("dep-qual").value.trim(),
+            years_of_experience: expVal,
+            consultation_fee: feeVal,
+            bio: document.getElementById("dep-bio").value.trim(),
+          },
         },
       });
-      const me = await apiRequest("/api/accounts/me/");
       applyUserProfile(me);
+      await loadPublicCatalog();
       showToast("Doctor profile updated");
       goDoctorTab("profile");
     } catch (err) {
@@ -6915,11 +7806,45 @@ function bindDynamicEvents() {
       setButtonLoading(submitBtn, false);
     }
   });
+  async function saveDoctorScheduleToApi(btn = null, successMsg = "Weekly clinic schedule saved") {
+    const windows = state.doctorSchedule
+      .filter(s => s.active)
+      .map(s => ({
+        weekday: s.weekday,
+        start_time: to24HourTime(s.start),
+        end_time: to24HourTime(s.end),
+        is_active: true,
+      }));
+    const firstActive = state.doctorSchedule.find(s => s.slotDuration);
+    const durMins = parseInt(firstActive?.slotDuration || state.doctorProfile.slotDuration || 30, 10) || 30;
+    if (btn) setButtonLoading(btn, true, "Saving...");
+    try {
+      if (durMins !== state.doctorProfile.slotDuration) {
+        await apiRequest(`/api/doctors/${state.doctorProfile.rawId}/`, {
+          method: "PATCH",
+          body: { slot_duration_minutes: durMins },
+        });
+        state.doctorProfile.slotDuration = durMins;
+      }
+      const res = await apiRequest(`/api/doctors/${state.doctorProfile.rawId}/schedule/`, {
+        method: "PUT",
+        body: { windows },
+      });
+      const affected = res?.affected_appointments?.length || 0;
+      showToast(affected ? `Schedule saved (${affected} existing appointments outside new hours)` : successMsg);
+      loadPublicCatalog();
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      if (btn) setButtonLoading(btn, false);
+    }
+  }
   document.querySelectorAll("[data-toggle-day]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const item = state.doctorSchedule.find(s => s.day === btn.dataset.toggleDay);
       if (item) item.active = !item.active;
       renderApp();
+      await saveDoctorScheduleToApi(null, "Schedule updated");
     });
   });
   document.querySelectorAll("[data-edit-day]").forEach(btn => {
@@ -6932,7 +7857,7 @@ function bindDynamicEvents() {
     state.editingScheduleDay = null;
     renderApp();
   });
-  document.getElementById("doc-edit-day-form")?.addEventListener("submit", (e) => {
+  document.getElementById("doc-edit-day-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const startRaw = document.getElementById("sched-start").value;
     const endRaw = document.getElementById("sched-end").value;
@@ -6949,42 +7874,12 @@ function bindDynamicEvents() {
     }
     state.doctorSchedule.forEach(s => { s.slotDuration = dur; });
     state.editingScheduleDay = null;
-    showToast("Hours staged — click Save Schedule to persist", "info");
+    const submitBtn = e.target.querySelector('[type="submit"]');
+    await saveDoctorScheduleToApi(submitBtn, "Weekly clinic schedule saved");
     renderApp();
   });
   document.getElementById("doc-save-schedule-btn")?.addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    const windows = state.doctorSchedule
-      .filter(s => s.active)
-      .map(s => ({
-        weekday: s.weekday,
-        start_time: to24HourTime(s.start),
-        end_time: to24HourTime(s.end),
-        is_active: true,
-      }));
-    const firstActive = state.doctorSchedule.find(s => s.slotDuration);
-    const durMins = parseInt(firstActive?.slotDuration || state.doctorProfile.slotDuration || 30, 10) || 30;
-    setButtonLoading(btn, true, "Saving...");
-    try {
-      if (durMins !== state.doctorProfile.slotDuration) {
-        await apiRequest(`/api/doctors/${state.doctorProfile.rawId}/`, {
-          method: "PATCH",
-          body: { slot_duration_minutes: durMins },
-        });
-        state.doctorProfile.slotDuration = durMins;
-      }
-      const res = await apiRequest(`/api/doctors/${state.doctorProfile.rawId}/schedule/`, {
-        method: "PUT",
-        body: { windows },
-      });
-      const affected = res?.affected_appointments?.length || 0;
-      showToast(affected ? `Schedule saved (${affected} existing appointments outside new hours)` : "Weekly clinic schedule saved");
-      loadPublicCatalog();
-    } catch (err) {
-      showToast(err.message, "error");
-    } finally {
-      setButtonLoading(btn, false);
-    }
+    await saveDoctorScheduleToApi(e.currentTarget, "Weekly clinic schedule saved");
   });
   document.getElementById("doc-edit-report-btn")?.addEventListener("click", () => {
     state.editingDocReport = true;
@@ -7061,9 +7956,22 @@ function bindDynamicEvents() {
     });
   });
   document.querySelectorAll("[data-doc-setting-toggle]").forEach(chk => {
-    chk.addEventListener("change", () => {
-      state.doctorSettings[chk.dataset.docSettingToggle] = chk.checked;
-      showToast("Preference updated");
+    chk.addEventListener("change", async () => {
+      const key = chk.dataset.docSettingToggle;
+      chk.disabled = true;
+      try {
+        await apiRequest("/api/accounts/me/", {
+          method: "PATCH",
+          body: { preferences: { [key]: chk.checked } },
+        });
+        state.doctorSettings[key] = chk.checked;
+        showToast("Preference updated");
+      } catch (err) {
+        chk.checked = !chk.checked;
+        showToast(err.message, "error");
+      } finally {
+        chk.disabled = false;
+      }
     });
   });
   document.getElementById("doc-change-pass-form")?.addEventListener("submit", async (e) => {
@@ -7092,33 +8000,24 @@ function bindDynamicEvents() {
     }
   });
 
-  document.getElementById("resume-booking-btn")?.addEventListener("click", () => {
-    const doctorId = state.pendingBookingDoctorId;
-    state.pendingBookingDoctorId = null;
-    goPatientTab("book-step", { doctorId });
-  });
-
   // Patient sidebar & tab navigation
   document.querySelectorAll(".pt-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => goPatientTab(btn.dataset.ptTab));
   });
 
   const handleBookEntry = () => {
-    if (!state.user) {
-      showToast("Please sign in to book an appointment", "info");
-      navigate("login", { role: "patient" });
-      return;
-    }
-    goPatientTab("doctors");
+    state.searchQuery = "";
+    state.selectedSpecialty = "all";
+    if (state.user?.role === "patient") goPatientTab("doctors");
+    else navigate("all-doctors");
   };
   document.getElementById("hero-book-btn")?.addEventListener("click", handleBookEntry);
   document.getElementById("banner-book-btn")?.addEventListener("click", handleBookEntry);
 
   document.querySelectorAll(".specialty-jump-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.selectedSpecialty = btn.dataset.specialtyJump;
-      refreshDoctorsOnly(false);
-      scrollToSection("doctors");
+      state.searchQuery = "";
+      navigate("all-doctors", { specialty: btn.dataset.specialtyJump });
     });
   });
 
@@ -7145,23 +8044,30 @@ function bindDynamicEvents() {
     btn.addEventListener("click", () => {
       state.selectedSlot = btn.dataset.slot;
       state.selectedSlotIso = btn.dataset.slotIso || "";
+      const offset = btn.closest("[data-public-slot-list]")?.scrollTop;
       renderApp();
+      const selected = document.querySelector(".slot-btn[aria-pressed=true]");
+      if (selected && offset !== undefined) {
+        selected.closest("[data-public-slot-list]").scrollTop = offset;
+        selected.focus({ preventScroll: true });
+      }
     });
   });
   document.getElementById("confirm-book-btn")?.addEventListener("click", (e) => {
     if (!state.user) {
-      state.pendingBookingDoctorId = state.selectedDoctorId;
-      showToast("Please sign in to complete your booking", "info");
-      navigate("login", { role: "patient" });
+      showGuestBooking(state.selectedDoctorId, true);
       return;
     }
-    bookCurrentDoctor(e.currentTarget);
+    goPatientTab("book-step", { doctorId: state.selectedDoctorId, requestedSlot: state.selectedSlotIso });
   });
 
   // Patient Portal Booking Flow
   document.getElementById("pt-book-date")?.addEventListener("change", (e) => {
     state.selectedDate = e.target.value;
     loadDoctorSlots(state.selectedDoctorId, state.selectedDate, "booking");
+  });
+  document.getElementById("pt-book-type")?.addEventListener("change", e => {
+    state.bookingVisitType = e.target.value;
   });
   document.getElementById("pt-book-notes")?.addEventListener("input", (e) => {
     state.bookingNotes = e.target.value;
@@ -7197,22 +8103,22 @@ function bindDynamicEvents() {
   });
   document.getElementById("confirm-resched-btn")?.addEventListener("click", async (e) => {
     const appt = state.appointments.find(a => a.id === state.rescheduleApptId);
-    if (!appt?.rawId || !state.selectedSlotIso) {
+    if (state.loading.slots || !appt?.rawId || !state.selectedSlotIso) {
       showToast("Please select an available time slot.", "error");
       return;
     }
     const btn = e.currentTarget;
     setButtonLoading(btn, true, "Rescheduling...");
     try {
-      await apiRequest(`/api/appointments/${appt.rawId}/reschedule/`, {
+      const updated = await apiRequest(`/api/appointments/${appt.rawId}/reschedule/`, {
         method: "POST",
         body: { start_at: state.selectedSlotIso, reason: "Rescheduled by patient" },
       });
-      showToast("Appointment rescheduled successfully!");
       state.selectedSlot = "";
       state.selectedSlotIso = "";
       await loadPortalDataForRole("patient");
       goPatientTab("appointments", { apptFilter: "upcoming" });
+      showVisitConfirmation(mapPatientAppointment(updated), appt);
     } catch (err) {
       showToast(err.message, "error");
       setButtonLoading(btn, false);
@@ -7263,19 +8169,28 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("ep-name").value);
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const newEmail = document.getElementById("ep-email").value.trim();
-    const emailErr = validateStrictEmail(newEmail);
-    if (emailErr) { showToast(emailErr, "error"); return; }
     const emailChanged = newEmail.toLowerCase() !== (state.user.email || "").toLowerCase();
-    const phoneCheck = validateEgyptianPhone(document.getElementById("ep-phone").value, { required: true });
+    if (emailChanged) {
+      const emailErr = validateEmail(newEmail);
+      if (emailErr) { showToast(emailErr, "error"); return; }
+    }
+    const phoneCheck = validateEgyptianPhone(document.getElementById("ep-phone").value, { required: Boolean(state.user.phone) });
     if (phoneCheck.error) { showToast(phoneCheck.error, "error"); return; }
     const currentPassword = document.getElementById("ep-current-pass")?.value || "";
+    if (emailChanged && state.user?.hasPassword === false) {
+      showToast("Set a password in Settings before changing your email address.", "error");
+      return;
+    }
     if (emailChanged && !currentPassword) {
       showToast("Enter your current password to change your email.", "error");
       return;
     }
-    const nidCheck = validateNationalId(document.getElementById("ep-nid").value, { required: true });
+    const nidCheck = validateNationalId(document.getElementById("ep-nid").value, { required: Boolean(state.user.nationalId) });
     if (nidCheck.error) { showToast(nidCheck.error, "error"); return; }
+    const ecPhoneCheck = validateEgyptianPhone(document.getElementById("ep-ec-phone")?.value || "", { required: false });
+    if (ecPhoneCheck.error) { showToast(ecPhoneCheck.error, "error"); return; }
     const payload = {
+      ...photoChanges(e.target),
       full_name: nameCheck.value,
       phone_number: phoneCheck.value,
       national_id: nidCheck.value,
@@ -7284,6 +8199,12 @@ function bindDynamicEvents() {
         gender: document.getElementById("ep-gender").value.toLowerCase(),
         governorate: document.getElementById("ep-gov").value,
         blood_type: document.getElementById("ep-blood").value,
+        address: document.getElementById("ep-address")?.value.trim() || "",
+        emergency_contact_name: document.getElementById("ep-ec-name")?.value.trim() || "",
+        emergency_contact_phone: ecPhoneCheck.value,
+        allergies: document.getElementById("ep-allergies")?.value.trim() || "",
+        chronic_conditions: document.getElementById("ep-chronic")?.value.trim() || "",
+        current_medications: document.getElementById("ep-meds")?.value.trim() || "",
       },
     };
     if (emailChanged) {
@@ -7303,17 +8224,25 @@ function bindDynamicEvents() {
   });
 
   // Settings & Change Password
-  document.querySelectorAll(".setting-toggle").forEach(chk => {
-    chk.addEventListener("change", (e) => {
-      state.settings[e.target.dataset.setting] = e.target.checked;
-    });
-  });
-  document.getElementById("save-settings-btn")?.addEventListener("click", () => {
-    showToast("Settings saved!");
+  document.getElementById("save-settings-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const toggles = Array.from(document.querySelectorAll(".setting-toggle"));
+    const preferences = Object.fromEntries(toggles.map(chk => [chk.dataset.setting, chk.checked]));
+    setButtonLoading(btn, true, "Saving...");
+    try {
+      await apiRequest("/api/accounts/me/", { method: "PATCH", body: { preferences } });
+      Object.assign(state.settings, preferences);
+      showToast("Settings saved!");
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setButtonLoading(btn, false);
+    }
   });
   document.getElementById("pt-change-pass-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const cp = document.getElementById("pt-current-pass").value;
+    const hasPw = state.user?.hasPassword !== false;
+    const cp = document.getElementById("pt-current-pass")?.value || "";
     const p1 = document.getElementById("pt-new-pass").value;
     const p2 = document.getElementById("pt-confirm-pass").value;
     const pwErr = validateStrongPassword(p1);
@@ -7325,11 +8254,14 @@ function bindDynamicEvents() {
     const submitBtn = e.target.querySelector('[type="submit"]');
     setButtonLoading(submitBtn, true, "Updating...");
     try {
+      const payload = { new_password: p1, confirm_password: p2 };
+      if (hasPw) payload.current_password = cp;
       await apiRequest("/api/accounts/change-password/", {
         method: "POST",
-        body: { current_password: cp, new_password: p1, confirm_password: p2 },
+        body: payload,
       });
-      showToast("Password updated successfully!");
+      if (state.user) state.user.hasPassword = true;
+      showToast(hasPw ? "Password updated successfully!" : "Password set successfully!");
       goPatientTab("settings");
     } catch (err) {
       showToast(err.message, "error");
@@ -7343,7 +8275,7 @@ function bindDynamicEvents() {
     const nameCheck = validateFullName(document.getElementById("contact-name")?.value || "");
     if (nameCheck.error) { showToast(nameCheck.error, "error"); return; }
     const emailVal = (document.getElementById("contact-email")?.value || "").trim();
-    const emailErr = validateStrictEmail(emailVal);
+    const emailErr = validateEmail(emailVal);
     if (emailErr) { showToast(emailErr, "error"); return; }
     const subject = (document.getElementById("contact-subject")?.value || "").trim();
     if (subject.length < 2) { showToast("Please enter a subject (at least 2 characters).", "error"); return; }
@@ -7402,23 +8334,166 @@ function bindDynamicEvents() {
     state.loginPhone = e.target.value;
   });
 
+  // Social OAuth sign-in (Google) on Login / Register
+  async function waitForSdk(getter, timeoutMs = 4000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const sdk = getter();
+      if (sdk) return sdk;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    return getter();
+  }
+
+  async function ensureGoogleOAuth2() {
+    let oauth2 = await waitForSdk(() => window.google?.accounts?.oauth2, 3500);
+    if (oauth2) return oauth2;
+
+    const existing = document.querySelector('script[src^="https://accounts.google.com/gsi/client"]');
+    if (!existing) {
+      await new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.defer = true;
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+    }
+    return waitForSdk(() => window.google?.accounts?.oauth2, 3500);
+  }
+
+  async function finalizeOAuthLogin(endpoint, payload, providerLabel) {
+    const data = await apiRequest(endpoint, {
+      method: "POST",
+      auth: false,
+      body: payload,
+    });
+    setTokens(data.access, data.refresh);
+    const u = applyUserProfile(data.user);
+    state.loginEmail = null;
+    state.loginPhone = null;
+    state.loginOtpStep = "request";
+    state.loginOtpMaskedPhone = "";
+    state.errors.auth = null;
+    if (u.role !== "patient") clearPendingBooking();
+
+    if (data.needs_profile_completion) {
+      state.tempReg = {
+        oauth: true,
+        provider: providerLabel,
+        name: u.name,
+        email: u.email,
+        phone: u.phone || "",
+        nationalId: u.nationalId || "",
+        governorate: u.governorate || "",
+        bloodType: u.bloodType || "A+",
+        gender: u.gender || "Female",
+      };
+      showToast(data.is_new_user ? `Signed in with ${providerLabel}! Please complete your profile.` : `Welcome back, ${u.name}! Please complete your profile.`);
+      navigate("complete-profile");
+      return;
+    }
+
+    state.tempReg = null;
+    state.sidebarOpen = false;
+    showToast(`Welcome back, ${u.name}`);
+    if (u.role === "doctor") goDoctorTab("dashboard");
+    else if (u.role === "admin") goAdminTab("dashboard");
+    else if (u.role === "receptionist") goRecTab("dashboard");
+    else openPatientHome();
+    await loadPortalDataForRole(u.role);
+    state.chatbotSuggestions = defaultChatSuggestions();
+    renderChatbot();
+  }
+
+  async function handleSocialAuthClick(btn) {
+    const portal = btn.dataset.socialPortal || "patient";
+    state.errors.auth = null;
+    setButtonLoading(btn, true, "Connecting to Google...");
+
+    try {
+      if (!state.publicSettings?.google_client_id) {
+        const fresh = await apiRequest("/api/settings/public/", { auth: false });
+        if (fresh) state.publicSettings = fresh;
+      }
+
+      const clientId = state.publicSettings?.google_client_id || "";
+      if (!clientId) {
+        throw new Error("Google Sign-In is not configured on the server yet. Set GOOGLE_CLIENT_ID in src/Backend/.env and restart the server.");
+      }
+      const oauth2 = await ensureGoogleOAuth2();
+      if (!oauth2) {
+        throw new Error("Could not load Google Sign-In. Please check your internet connection and try again.");
+      }
+      await new Promise((resolve, reject) => {
+        const client = oauth2.initTokenClient({
+          client_id: clientId,
+          scope: "openid email profile",
+          ux_mode: "popup",
+          callback: async (resp) => {
+            if (resp?.error === "access_denied") {
+              reject(new Error("Google sign-in was cancelled."));
+              return;
+            }
+            if (!resp || resp.error || !resp.access_token) {
+              reject(new Error(resp?.error_description || resp?.error || "Google sign-in did not complete."));
+              return;
+            }
+            try {
+              await finalizeOAuthLogin("/api/accounts/oauth/google/", {
+                access_token: resp.access_token,
+                portal,
+              }, "Google");
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          },
+          error_callback: (err) => {
+            if (err?.type === "popup_closed") {
+              resolve();
+            } else if (err?.type === "popup_failed_to_open") {
+              reject(new Error("Please allow popups for this site to sign in with Google."));
+            } else {
+              reject(new Error("Google sign-in window could not be completed. Please try again."));
+            }
+          },
+        });
+        client.requestAccessToken({ prompt: "select_account" });
+      });
+    } catch (err) {
+      const msg = err?.message || err?.error || "Google sign-in failed. Please try again.";
+      state.errors.auth = msg;
+      showToast(msg, "error");
+      renderApp();
+      return;
+    }
+    if (btn.isConnected) setButtonLoading(btn, false);
+  }
+
+  document.querySelectorAll(".social-auth-btn").forEach(btn => {
+    btn.addEventListener("click", () => handleSocialAuthClick(btn));
+  });
+
   // Login form -> JWT authentication + hydrate user + load role portal
   document.getElementById("login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
     state.loginEmail = email;
-    const emailErr = validateStrictEmail(email);
+    const emailErr = validateEmail(email);
     if (emailErr) {
       state.errors.auth = emailErr;
       showToast(emailErr, "error");
       renderApp();
       return;
     }
-    const pwErr = validateStrongPassword(password);
-    if (pwErr) {
-      state.errors.auth = pwErr;
-      showToast(pwErr, "error");
+    if (!password) {
+      const pwMsg = "Password is required.";
+      state.errors.auth = pwMsg;
+      showToast(pwMsg, "error");
       renderApp();
       return;
     }
@@ -7434,13 +8509,13 @@ function bindDynamicEvents() {
       setTokens(data.access, data.refresh);
       const u = applyUserProfile(data.user);
       state.loginEmail = null;
-      if (u.role !== "patient") state.pendingBookingDoctorId = null;
+      if (u.role !== "patient") clearPendingBooking();
       state.sidebarOpen = false;
       showToast(`Welcome back, ${u.name}`);
       if (u.role === "doctor") goDoctorTab("dashboard");
       else if (u.role === "admin") goAdminTab("dashboard");
       else if (u.role === "receptionist") goRecTab("dashboard");
-      else goPatientTab("dashboard");
+      else openPatientHome();
       await loadPortalDataForRole(u.role);
       state.chatbotSuggestions = defaultChatSuggestions();
       renderChatbot();
@@ -7560,13 +8635,13 @@ function bindDynamicEvents() {
       state.loginPhone = null;
       state.loginOtpStep = "request";
       state.loginOtpMaskedPhone = "";
-      if (u.role !== "patient") state.pendingBookingDoctorId = null;
+      if (u.role !== "patient") clearPendingBooking();
       state.sidebarOpen = false;
       showToast(`Welcome back, ${u.name}`);
       if (u.role === "doctor") goDoctorTab("dashboard");
       else if (u.role === "admin") goAdminTab("dashboard");
       else if (u.role === "receptionist") goRecTab("dashboard");
-      else goPatientTab("dashboard");
+      else openPatientHome();
       await loadPortalDataForRole(u.role);
       state.chatbotSuggestions = defaultChatSuggestions();
       renderChatbot();
@@ -7590,7 +8665,7 @@ function bindDynamicEvents() {
       renderApp();
       return;
     }
-    const emailErr = validateStrictEmail(email);
+    const emailErr = validateEmail(email);
     if (emailErr) {
       state.errors.auth = emailErr;
       showToast(emailErr, "error");
@@ -7615,10 +8690,21 @@ function bindDynamicEvents() {
     navigate("complete-profile");
   });
 
-  // Complete Profile form -> register + login + patch medical basics + National ID
+  document.getElementById("skip-complete-profile-btn")?.addEventListener("click", async () => {
+    state.tempReg = null;
+    state.errors.auth = null;
+    state.sidebarOpen = false;
+    openPatientHome();
+    await loadPortalDataForRole("patient");
+    state.chatbotSuggestions = defaultChatSuggestions();
+    renderChatbot();
+  });
+
+  // Complete Profile form -> register + login (or OAuth patch) + patch medical basics + National ID
   document.getElementById("complete-profile-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!state.tempReg?.email || !state.tempReg?.password) {
+    const isOAuth = Boolean(state.tempReg?.oauth && getAccessToken());
+    if (!isOAuth && (!state.tempReg?.email || !state.tempReg?.password)) {
       navigate("register");
       return;
     }
@@ -7644,9 +8730,9 @@ function bindDynamicEvents() {
       return;
     }
     state.errors.auth = null;
-    setButtonLoading(submitBtn, true, "Creating account...");
+    setButtonLoading(submitBtn, true, isOAuth ? "Saving..." : "Creating account...");
     try {
-      if (!state.tempReg.registered) {
+      if (!isOAuth && !state.tempReg.registered) {
         await apiRequest("/api/accounts/register/", {
           method: "POST",
           auth: false,
@@ -7681,7 +8767,7 @@ function bindDynamicEvents() {
       state.tempReg = null;
       applyUserProfile(updatedMe);
       showToast("Profile completed! Welcome to One Day Hospital.");
-      goPatientTab("dashboard");
+      openPatientHome();
       await loadPortalDataForRole("patient");
       renderChatbot();
     } catch (err) {
@@ -7697,7 +8783,7 @@ function bindDynamicEvents() {
     const submitBtn = e.target.querySelector('[type="submit"]');
     const email = document.getElementById("forgot-email").value.trim();
     state.resetEmail = email;
-    const emailErr = validateStrictEmail(email);
+    const emailErr = validateEmail(email);
     if (emailErr) {
       state.errors.auth = emailErr;
       showToast(emailErr, "error");
@@ -7852,8 +8938,9 @@ document.getElementById("confirm-yes").addEventListener("click", () => {
   if (action) action();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
-  if (!document.getElementById("confirm-modal").classList.contains("hidden")) closeModal();
+  if (e.key !== "Escape" || document.getElementById("guest-booking-dialog")?.open) return;
+  if (!document.getElementById("booking-modal").classList.contains("hidden")) closeBookingModal();
+  else if (!document.getElementById("confirm-modal").classList.contains("hidden")) closeModal();
   else setSidebar(false);
 });
 
@@ -7882,11 +8969,11 @@ scrollContainer.addEventListener("click", (e) => {
 
 scrollContainer.addEventListener("change", (e) => {
   const input = e.target.closest("[data-photo-input]");
-  if (input) { readPhoto(input.dataset.photoInput, input.files[0]); input.value = ""; }
+  if (input) { readPhoto(input, input.files[0]); input.value = ""; }
 });
 scrollContainer.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-photo-remove]");
-  if (btn) { applyPhoto(btn.dataset.photoRemove, null); showToast("Profile photo removed", "info"); }
+  if (btn) previewPhoto(btn.closest("[data-photo-editor]"), "");
 });
 
 document.getElementById("staff-portal-btn").addEventListener("click", () => {
@@ -7897,17 +8984,13 @@ document.getElementById("mobile-menu-btn").addEventListener("click", () => {
   document.getElementById("mobile-menu").classList.toggle("hidden");
 });
 
-document.getElementById("close-booking-modal").addEventListener("click", () => {
-  const modal = document.getElementById("booking-modal");
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-});
-
-document.getElementById("view-appointments-from-modal").addEventListener("click", () => {
-  const modal = document.getElementById("booking-modal");
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-  goPatientTab("appointments", { apptFilter: "upcoming" });
+document.getElementById("close-booking-modal").addEventListener("click", closeBookingModal);
+document.getElementById("booking-modal").addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  e.preventDefault();
+  const close = document.getElementById("close-booking-modal");
+  const primary = document.getElementById("view-appointments-from-modal");
+  (document.activeElement === close ? primary : close).focus();
 });
 
 function hideSplash() {
@@ -7936,6 +9019,15 @@ document.getElementById("replay-splash-btn").addEventListener("click", () => {
 // =========================================================================
 // FLOATING HOSPITAL ASSISTANT CHATBOT (BOTTOM-LEFT)
 // =========================================================================
+function resetChatSession() {
+  state.chatbotOpen = false;
+  state.chatbotSessionId = "";
+  state.chatbotMessages = [];
+  state.chatbotSuggestions = defaultChatSuggestions();
+  try { localStorage.removeItem("odh_chat_sid"); } catch (e) {}
+  renderChatbot();
+}
+
 function saveChatSessionId(sid) {
   if (!sid) return;
   state.chatbotSessionId = sid;
@@ -7966,14 +9058,17 @@ function defaultChatSuggestions() {
 }
 
 async function loadChatbotHistory() {
+  const session = state.chatbotSessionId;
+  const owner = state.user?.id;
   try {
     const sid = state.chatbotSessionId ? `&session_id=${encodeURIComponent(state.chatbotSessionId)}` : "";
     const data = await apiRequest(`/api/assistant/chat/?lang=${state.lang}${sid}`, {
       optionalAuth: true,
     });
+    if (session !== state.chatbotSessionId || owner !== state.user?.id || state.chatbotLoading) return;
     if (data?.session_id) saveChatSessionId(data.session_id);
     state.chatbotMessages = Array.isArray(data?.messages) ? data.messages : [];
-    if (Array.isArray(data?.suggestions) && data.suggestions.length) {
+    if (data?.suggestions?.length && hasArabicText(data.suggestions[0]) === (state.lang === "ar")) {
       state.chatbotSuggestions = data.suggestions;
     }
   } catch (e) {
@@ -7985,7 +9080,11 @@ async function loadChatbotHistory() {
 
 async function sendChatbotMessage(rawText) {
   const msg = (rawText || "").trim();
+  const session = state.chatbotSessionId;
+  const owner = state.user?.id;
   if (!msg || state.chatbotLoading) return;
+  const input = document.getElementById("chatbot-input");
+  if (input) input.value = "";
   state.chatbotMessages.push({
     id: `tmp-${Date.now()}`,
     sender: "user",
@@ -8004,31 +9103,39 @@ async function sendChatbotMessage(rawText) {
         lang: state.lang,
       },
     });
+    if (session !== state.chatbotSessionId || owner !== state.user?.id) return;
     if (data?.session_id) saveChatSessionId(data.session_id);
     state.chatbotMessages.push({
       id: data?.message_id || `bot-${Date.now()}`,
       sender: "bot",
       message: data?.reply || "",
+      source: data?.source,
       actions: data?.actions || [],
     });
-    if (Array.isArray(data?.suggestions) && data.suggestions.length) {
+    if (data?.suggestions?.length && hasArabicText(data.suggestions[0]) === (state.lang === "ar")) {
       state.chatbotSuggestions = data.suggestions;
     }
   } catch (err) {
     state.chatbotMessages.push({
       id: `err-${Date.now()}`,
       sender: "bot",
-      message: err.message || "Could not reach assistant right now.",
+      message: state.lang === "ar" ? "تعذّر الوصول للمساعد حالياً. جرّب مرة تانية." : "Could not reach the assistant right now. Please try again.",
       actions: [],
     });
   } finally {
     state.chatbotLoading = false;
+    const wasTyping = document.activeElement?.id === "chatbot-input";
     renderChatbot();
+    if (wasTyping) document.getElementById("chatbot-input")?.focus({ preventScroll: true });
   }
 }
 
 async function clearChatbotHistory() {
+  const input = document.getElementById("chatbot-input");
+  if (input) input.value = "";
   const sid = state.chatbotSessionId;
+  state.chatbotSessionId = "";
+  try { localStorage.removeItem("odh_chat_sid"); } catch (e) {}
   state.chatbotMessages = [];
   state.chatbotSuggestions = defaultChatSuggestions();
   renderChatbot();
@@ -8044,6 +9151,8 @@ async function clearChatbotHistory() {
 
 function handleChatAction(action) {
   if (!action) return;
+  state.chatbotOpen = false;
+  renderChatbot();
   if (action.type === "doctor" && action.doctor_id) {
     if (state.user?.role === "patient") {
       goPatientTab("book-step", { doctorId: String(action.doctor_id) });
@@ -8051,12 +9160,13 @@ function handleChatAction(action) {
       navigate("doctor-details", { doctorId: String(action.doctor_id) });
     }
   } else if (action.type === "specialty" && action.specialty) {
-    state.selectedSpecialty = action.specialty;
-    navigate("landing");
-    setTimeout(() => {
-      refreshDoctorsOnly(false);
-      scrollToSection("doctors");
-    }, 60);
+    state.selectedSpecialty = String(action.specialty_id || SPECIALTIES.find(sp => sp.name === action.specialty)?.id || "all");
+    state.searchQuery = "";
+    if (state.user?.role === "patient") {
+      goPatientTab("doctors");
+      return;
+    }
+    navigate("all-doctors");
   } else if (action.type === "portal_tab" && action.tab) {
     if (state.user?.role === "patient") goPatientTab(action.tab);
     else navigate("login", { role: "patient" });
@@ -8072,15 +9182,14 @@ function renderChatbot() {
   const dir = ar ? "rtl" : "ltr";
   const suggestions = state.chatbotSuggestions.length ? state.chatbotSuggestions : defaultChatSuggestions();
   const msgs = state.chatbotMessages;
+  const draft = document.getElementById("chatbot-input")?.value || "";
 
   if (!state.chatbotOpen) {
     root.innerHTML = `
       <button id="chatbot-toggle-btn" type="button" dir="${dir}" aria-label="${ar ? "مساعد المستشفى" : "Hospital Assistant"}"
-        class="group flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-full bg-[#0B2C52] text-white shadow-xl hover:bg-[#103D70] border border-white/15 transition-all hover:scale-[1.03]">
-        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1D63B8] flex items-center justify-center shrink-0">
-          <i data-lucide="bot" class="w-4 h-4 text-white"></i>
-        </span>
-        <span class="text-xs sm:text-sm font-semibold pr-1">${ar ? "المساعد الذكي" : "Hospital Assistant"}</span>
+        title="${ar ? "مساعد المستشفى" : "Hospital Assistant"}"
+        class="flex items-center justify-center w-11 h-11 rounded-full bg-[#1D63B8] text-white shadow-lg hover:bg-[#174F93] border border-white/20 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-blue-300">
+        <i data-lucide="bot" aria-hidden="true" class="w-5 h-5"></i>
       </button>
     `;
     if (window.lucide) lucide.createIcons();
@@ -8104,10 +9213,13 @@ function renderChatbot() {
             <i data-lucide="sparkles" class="w-5 h-5 text-blue-200"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-sm font-bold truncate">${ar ? "مساعد مستشفى اليوم الواحد" : "One Day Hospital AI"}</div>
+            <div class="text-sm font-bold truncate">
+              <span class="sm:hidden">${ar ? "مساعد المستشفى" : "Hospital Assistant"}</span>
+              <span class="hidden sm:inline">${ar ? "مساعد مستشفى اليوم الواحد" : "One Day Hospital AI"}</span>
+            </div>
             <div class="text-[11px] text-blue-200 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>${ar ? "يرد بنفس لغتك · متصل بقاعدة البيانات" : "Replies in your language · Live DB"}</span>
+              <span>${ar ? "اسأل عن الأطباء والمواعيد والحجز" : "Doctors, schedules and bookings"}</span>
             </div>
           </div>
         </div>
@@ -8132,12 +9244,15 @@ function renderChatbot() {
               <span>${ar ? "أهلاً بك في مساعد مستشفى اليوم الواحد 👋" : "Welcome to One Day Hospital AI 👋"}</span>
             </div>
             <p>${ar
-              ? "كلّمني بالعربي أو الإنجليزي زي ChatGPT! اسألني عن الأعراض والتخصص المناسب، أسعار الكشف، المواعيد المتاحة، أو خطوات الحجز."
-              : "Talk to me naturally in English or Arabic just like ChatGPT! Ask about symptoms, specialties, doctor fees, open time slots, or booking steps."}</p>
+              ? "أقدر أساعدك في اختيار التخصص ومعرفة أسعار الكشف والمواعيد وخطوات الحجز. بلاش تبعت بيانات شخصية أو تقارير طبية."
+              : "Ask me about specialties, fees, available appointments or booking steps. Please keep personal information and medical records out of the chat."}</p>
           </div>
         ` : msgs.map((m, idx) => {
           const isUser = m.sender === "user";
           const actions = Array.isArray(m.actions) ? m.actions : [];
+          const source = m.source === "database" ? (ar ? "دليل المستشفى" : "Hospital directory")
+            : m.source === "appointments" ? (ar ? "سجل المواعيد" : "Appointment records")
+            : m.source ? (ar ? "رد بالذكاء الاصطناعي" : "AI response") : "";
           const msgAr = hasArabicText(m.message);
           const msgDir = msgAr ? "rtl" : "ltr";
           return `
@@ -8149,11 +9264,12 @@ function renderChatbot() {
                 <div dir="${msgDir}" class="chat-msg-body rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${msgAr ? "text-right" : "text-left"} ${isUser ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-800"}">
                   ${formatChatText(m.message)}
                   ${!isUser && m.message ? `
-                    <div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-end">
-                      <button type="button" data-chat-copy-idx="${idx}" title="${msgAr ? "نسخ الرد" : "Copy reply"}"
+                    <div dir="${dir}" class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <span class="text-[10px] text-slate-500">${source}</span>
+                      <button type="button" data-chat-copy-idx="${idx}" title="${ar ? "نسخ الرد" : "Copy reply"}"
                         class="chat-copy-btn inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-[#1D63B8] transition">
                         <i data-lucide="copy" class="w-3 h-3"></i>
-                        <span>${msgAr ? "نسخ" : "Copy"}</span>
+                        <span>${ar ? "نسخ" : "Copy"}</span>
                       </button>
                     </div>
                   ` : ""}
@@ -8164,7 +9280,7 @@ function renderChatbot() {
                   ${actions.map((act, aIdx) => `
                     <button type="button" data-chat-msg-idx="${idx}" data-chat-act-idx="${aIdx}"
                       class="chat-action-btn px-2.5 py-1 rounded-lg bg-[#EAF2FC] text-[#0B2C52] border border-blue-200 text-[11px] font-semibold hover:bg-[#1D63B8] hover:text-white transition">
-                      ${escapeHtml(act.label)}
+                      ${escapeHtml(ar ? trText(act.label) : act.label)}
                     </button>
                   `).join("")}
                 </div>
@@ -8185,16 +9301,16 @@ function renderChatbot() {
         ` : ""}
       </div>
 
-      <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto shrink-0">
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5 shrink-0">
         ${suggestions.map(s => `
-          <button type="button" data-chat-suggest="${escapeHtml(s)}" class="chat-suggest-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#EAF2FC] text-slate-700 hover:text-[#0B2C52] text-[11px] font-medium transition">
+          <button type="button" data-chat-suggest="${escapeHtml(s)}" class="chat-suggest-btn max-w-full px-2.5 py-1 rounded-full bg-slate-100 hover:bg-[#EAF2FC] text-slate-700 hover:text-[#0B2C52] text-[11px] font-medium transition">
             ${escapeHtml(s)}
           </button>
         `).join("")}
       </div>
 
       <form id="chatbot-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
-        <input id="chatbot-input" type="text" dir="auto" maxlength="1000" required
+        <input id="chatbot-input" type="text" dir="auto" value="${escapeHtml(draft)}" maxlength="1000" required
           placeholder="${ar ? "اسأل بالعربي أو بالإنجليزي..." : "Message hospital AI in English or Arabic..."}"
           class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#1D63B8]" />
         <button type="submit" ${state.chatbotLoading ? "disabled" : ""}
@@ -8223,7 +9339,6 @@ function renderChatbot() {
     e.preventDefault();
     const inp = document.getElementById("chatbot-input");
     const val = inp?.value || "";
-    if (inp) inp.value = "";
     sendChatbotMessage(val);
   });
   document.querySelectorAll(".chat-suggest-btn").forEach(btn => {
@@ -8235,7 +9350,7 @@ function renderChatbot() {
       if (!m?.message) return;
       try {
         await navigator.clipboard.writeText(m.message);
-        showToast(hasArabicText(m.message) ? "تم نسخ الرد" : "Reply copied", "info");
+        showToast("Reply copied", "info");
       } catch (e) {}
     });
   });
@@ -8250,14 +9365,17 @@ function renderChatbot() {
 
 async function restoreSessionAndBoot() {
   await loadPublicCatalog();
+  state.pendingBooking = readPendingBooking();
+  if (state.pendingBooking && !getAccessToken()) navigate("login", { role: "patient" });
   if (getAccessToken()) {
     try {
       const me = await apiRequest("/api/accounts/me/", { silentAuthFail: true });
       const u = applyUserProfile(me);
+      if (u.role !== "patient") clearPendingBooking();
       if (u.role === "doctor") goDoctorTab("dashboard");
       else if (u.role === "admin") goAdminTab("dashboard");
       else if (u.role === "receptionist") goRecTab("dashboard");
-      else goPatientTab("dashboard");
+      else openPatientHome();
       await loadPortalDataForRole(u.role);
     } catch (err) {
       clearAuthSession();
@@ -8266,6 +9384,22 @@ async function restoreSessionAndBoot() {
   }
   await loadChatbotHistory();
 }
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pw-toggle-btn");
+  if (!btn) return;
+  const targetId = btn.dataset.togglePw;
+  const input = targetId ? document.getElementById(targetId) : btn.parentElement?.querySelector("input");
+  if (!input) return;
+  const showing = input.type === "text";
+  input.type = showing ? "password" : "text";
+  const label = showing ? "Show password" : "Hide password";
+  const translatedLabel = state.lang === "ar" ? trText(label) : label;
+  btn.setAttribute("aria-label", translatedLabel);
+  btn.setAttribute("title", translatedLabel);
+  btn.innerHTML = `<i data-lucide="${showing ? "eye" : "eye-off"}" class="w-4 h-4"></i>`;
+  if (window.lucide) lucide.createIcons();
+});
 
 window.addEventListener("DOMContentLoaded", () => {
   applyTheme();

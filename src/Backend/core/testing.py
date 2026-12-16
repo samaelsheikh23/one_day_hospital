@@ -32,6 +32,8 @@ class BaseAPITestCase(APITestCase):
         cls.patient = cls.patient_user.patient_profile
         cls.patient2_user = cls.make_user('patient', 'mahmoud@example.test', 'Mahmoud Adel')
         cls.patient2 = cls.patient2_user.patient_profile
+        # Use a short, seven-day fixture for date-independent scheduling tests.
+        cls.doctor.schedules.all().delete()
         for weekday in range(7):  # every day 09:00-14:00 -> ten 30-minute slots
             DoctorSchedule.objects.create(
                 doctor=cls.doctor, weekday=weekday,

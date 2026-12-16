@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings as dj_settings
+from django.db import transaction
 from django.db.models import Count, Max, Q, Value
 from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404
@@ -19,14 +20,14 @@ from core.utils import csv_response, day_bounds, local_today, month_range, date_
 from notifications import services as notifications
 from notifications.models import Notification
 
-from . import services, sms
-from .models import User
+from . import oauth, services, sms
+from .models import SocialAccount, User
 
 logger = logging.getLogger(__name__)
 from .permissions import IsAdmin, IsStaffOrDoctor, IsStaffRole, is_staff_role
 from .serializers import (
-    BulkActionSerializer, ChangePasswordSerializer, EmailSerializer,
-    EmailTokenObtainPairSerializer, MeSerializer, MeUpdateSerializer,
+    AppleOAuthSerializer, BulkActionSerializer, ChangePasswordSerializer, EmailSerializer,
+    EmailTokenObtainPairSerializer, GoogleOAuthSerializer, MeSerializer, MeUpdateSerializer,
     PatientListSerializer, PatientProfileSerializer, PatientRegisterSerializer,
     PatientWriteSerializer, PhoneOTPRequestSerializer, PhoneOTPVerifySerializer,
     ResetPasswordSerializer, UserDetailSerializer, UserListSerializer, UserWriteSerializer,
@@ -53,7 +54,10 @@ class CurrentUserView(APIView):
     def get(self, request):
         return Response(MeSerializer(request.user).data)
 
+    @transaction.atomic
     def patch(self, request):
+        # Merge preference and profile changes against the latest committed row.
+        request.user.refresh_from_db(from_queryset=User.objects.select_for_update())
         serializer = MeUpdateSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -83,7 +87,10 @@ class PasswordResetRequestView(APIView):
         serializer = EmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         if (not getattr(dj_settings, 'TESTING', False)
-                and dj_settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend'):
+                and dj_settings.EMAIL_BACKEND in {
+                    'django.core.mail.backends.console.EmailBackend',
+                    'django.core.mail.backends.dummy.EmailBackend',
+                }):
             logger.warning(
                 'Password reset requested while Email SMTP is not configured in src/Backend/.env.'
             )
@@ -189,6 +196,79 @@ class PhoneOTPVerifyView(APIView):
         })
 
 
+def _oauth_token_response(user, is_new_user):
+    refresh = RefreshToken.for_user(user)
+    needs_profile = (
+        user.role == User.Role.PATIENT
+        and (not user.phone_number or not user.national_id)
+    )
+    return Response({
+        'access': str(refresh.access_token),
+        'refresh': str(refresh),
+        'user': MeSerializer(user).data,
+        'is_new_user': is_new_user,
+        'needs_profile_completion': needs_profile,
+    })
+
+
+class GoogleOAuthView(APIView):
+    """Verify a Google OAuth token/code with Google servers and issue JWT tokens."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = GoogleOAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        try:
+            identity = oauth.verify_google_credentials(
+                id_token=(d.get('id_token') or '').strip(),
+                access_token=(d.get('access_token') or '').strip(),
+                code=(d.get('code') or '').strip(),
+                redirect_uri=(d.get('redirect_uri') or '').strip(),
+            )
+        except oauth.OAuthError as exc:
+            logger.warning('Google OAuth failed: %s', exc)
+            return Response({'detail': exc.user_message}, status=status.HTTP_400_BAD_REQUEST)
+
+        user, is_new_user = services.authenticate_social_user(
+            provider=SocialAccount.Provider.GOOGLE,
+            provider_user_id=identity['sub'],
+            email=identity['email'],
+            full_name=identity['full_name'],
+            portal=d.get('portal') or None,
+        )
+        return _oauth_token_response(user, is_new_user)
+
+
+class AppleOAuthView(APIView):
+    """Verify a Sign in with Apple identity token against Apple JWKS and issue JWT tokens."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = AppleOAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        try:
+            identity = oauth.verify_apple_credentials(
+                id_token=d['id_token'].strip(),
+                full_name=(d.get('full_name') or '').strip(),
+            )
+        except oauth.OAuthError as exc:
+            logger.warning('Apple OAuth failed: %s', exc)
+            return Response({'detail': exc.user_message}, status=status.HTTP_400_BAD_REQUEST)
+
+        user, is_new_user = services.authenticate_social_user(
+            provider=SocialAccount.Provider.APPLE,
+            provider_user_id=identity['sub'],
+            email=identity['email'],
+            full_name=identity['full_name'],
+            portal=d.get('portal') or None,
+        )
+        return _oauth_token_response(user, is_new_user)
+
+
 # --------------------------------------------------------------------------
 # user administration (admin)
 # --------------------------------------------------------------------------
@@ -220,7 +300,9 @@ class UserListCreateView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        qs = filter_users(User.objects.all(), request.query_params).order_by('-date_joined', '-pk')
+        qs = filter_users(
+            User.objects.select_related('patient_profile'), request.query_params
+        ).order_by('-date_joined', '-pk')
         # role tabs ignore the role filter itself
         base = filter_users(User.objects.all(), {
             k: v for k, v in request.query_params.items() if k != 'role'})
@@ -242,7 +324,9 @@ class UserListCreateView(APIView):
             notifications.staff_recipients(), Notification.Kind.SYSTEM,
             f'New {user.role} account created', f'{user.display_name} was added by '
             f'{request.user.display_name}.')
-        return Response(UserDetailSerializer(user).data, status=status.HTTP_201_CREATED)
+        data = UserDetailSerializer(user).data
+        data['invitation_email_sent'] = getattr(user, '_invite_email_sent', True)
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class UserDetailView(APIView):
@@ -344,8 +428,12 @@ class PatientListCreateView(APIView):
         serializer = PatientWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response({'id': user.pk, 'patient_id': user.display_id,
-                         'full_name': user.display_name}, status=status.HTTP_201_CREATED)
+        return Response({
+            'id': user.pk,
+            'patient_id': user.display_id,
+            'full_name': user.display_name,
+            'invitation_email_sent': getattr(user, '_invite_email_sent', True),
+        }, status=status.HTTP_201_CREATED)
 
 
 class PatientSummaryView(APIView):

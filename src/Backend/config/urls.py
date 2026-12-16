@@ -13,7 +13,10 @@ def frontend_index(request):
     for candidate in ('index.html', 'one_day_hospital_damanhour_university_hospital.html'):
         html_path = frontend_dir / candidate
         if html_path.is_file():
-            return HttpResponse(html_path.read_text(encoding='utf-8'), content_type='text/html; charset=utf-8')
+            html = html_path.read_text(encoding='utf-8')
+            if '<meta name="odh-api-origin"' not in html and '</head>' in html:
+                html = html.replace('</head>', '  <meta name="odh-api-origin" content="same-origin" />\n</head>', 1)
+            return HttpResponse(html, content_type='text/html; charset=utf-8')
     return JsonResponse({'status': 'ok', 'service': 'One Day Hospital API'})
 
 
@@ -26,10 +29,15 @@ def frontend_asset(filename, content_type):
     return view
 
 
+def health(request):
+    return JsonResponse({'status': 'ok'})
+
+
 urlpatterns = [
+    path('api/health/', health, name='health'),
+    path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config'),
     path('', frontend_index, name='frontend-index'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
-    path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config-js'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
     path('admin/', admin.site.urls),
 

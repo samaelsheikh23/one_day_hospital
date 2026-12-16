@@ -18,15 +18,6 @@ class SpecialtySerializer(serializers.ModelSerializer):
                   'created_at', 'doctor_count', 'doctor_ids']
         read_only_fields = ['id', 'created_at']
 
-    def validate_name(self, value):
-        value = value.strip()
-        qs = Specialty.objects.filter(name__iexact=value)
-        if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
-            raise serializers.ValidationError('A specialty with this name already exists.')
-        return value
-
     def validate_doctor_ids(self, ids):
         found = set(DoctorProfile.objects.filter(pk__in=ids).values_list('pk', flat=True))
         missing = set(ids) - found

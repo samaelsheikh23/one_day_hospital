@@ -1,3 +1,7 @@
+import json
+from unittest.mock import patch
+
+from django.test import override_settings
 from rest_framework.test import APIClient
 
 from appointments.models import Appointment
@@ -13,7 +17,29 @@ class SettingsTests(BaseAPITestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data['currency'], 'EGP')
         self.assertEqual(r.data['time_zone'], 'Africa/Cairo')
+        self.assertIn('support_email', r.data)
+        self.assertIn('support_phone', r.data)
+        self.assertIn('working_hours', r.data)
         self.assertNotIn('password_min_length', r.data)
+
+    def test_admin_updates_website_settings(self):
+        c = self.as_user(self.admin)
+        r = c.put('/api/settings/', {
+            'hospital_name': 'Damanhour Medical Center',
+            'display_name': 'ODH Portal',
+            'support_email': 'help@gmail.com',
+            'support_phone': '+20 100 000 0000',
+            'working_hours': 'Sat - Thu 9am - 5pm',
+            'currency': 'USD',
+            'notify_patients': True,
+            'email_notifications': False,
+            'sms_notifications': True,
+        }, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data['support_email'], 'help@gmail.com')
+        self.assertFalse(r.data['email_notifications'])
+        pub = APIClient().get('/api/settings/public/').data
+        self.assertEqual(pub['support_email'], 'help@gmail.com')
 
     def test_admin_updates_with_validation_and_it_takes_effect(self):
         c = self.as_user(self.admin)
@@ -74,7 +100,9 @@ class SpecialtyTests(BaseAPITestCase):
         self.assertEqual(r.status_code, 201, r.data)
         self.doctor.refresh_from_db()
         self.assertEqual(self.doctor.specialty.name, 'Dentistry')
-        self.assertEqual(c.post('/api/specialties/', {'name': 'dentistry'}, format='json').status_code, 400)
+        duplicate = c.post('/api/specialties/', {'name': 'Dentistry'}, format='json')
+        self.assertEqual(duplicate.status_code, 201, duplicate.data)
+        self.assertNotEqual(duplicate.data['id'], r.data['id'])
         self.assertEqual(c.delete(f"/api/specialties/{r.data['id']}/").status_code, 409)  # has a doctor
         self.assertEqual(c.post(f"/api/specialties/{r.data['id']}/reassign/",
                                 {'to': self.specialty.pk}, format='json').data['moved'], 1)
@@ -120,6 +148,78 @@ class NotificationTests(BaseAPITestCase):
 
 class AssistantChatTests(BaseAPITestCase):
 
+    def test_arabic_directory_keeps_original_names(self):
+        from core.localization import arabic_doctor_name
+        names = {
+            'Ahmed Hassan': 'أحمد حسن', 'Basmala Attia': 'بسملة عطية',
+            'Amr Abd Elkader': 'عمرو عبد القادر', 'Muhammed Abdo': 'محمد عبده',
+            'Mona El-Sayed': 'منى السيد', 'ليلى أحمد': 'ليلى أحمد',
+        }
+        for original, translated in names.items():
+            self.assertEqual(arabic_doctor_name(original), translated)
+        doctor = APIClient().get('/api/doctors/').data['results'][0]
+        self.assertEqual(doctor['full_name'], 'Ahmed Hassan')
+        self.assertEqual(doctor['full_name_ar'], 'أحمد حسن')
+
+    @override_settings(ASSISTANT_PROVIDER='ollama', OLLAMA_MODEL='test-model',
+                       OLLAMA_BASE_URL='http://127.0.0.1:11434')
+    @patch('core.assistant.urllib.request.urlopen')
+    def test_local_model_gets_public_catalog_and_conversation(self, request):
+        request.return_value.__enter__.return_value.read.return_value = json.dumps({
+            'message': {'content': 'د. أحمد حسن متاح في العظام.'},
+        }).encode()
+        client = self.as_user(self.patient_user)
+        self.book(self.patient_user, self.slot())
+        chat = '/api/assistant/chat/'
+        first = client.post(chat, {'message': 'مواعيدي القادمة'}, format='json').data
+        request.assert_not_called()
+        self.assertEqual(first['source'], 'appointments')
+        sid = first['session_id']
+        for msg in ['مين دكتور العظام؟', 'وكشفه بكام؟']:
+            result = client.post(chat, {'session_id': sid, 'message': msg}, format='json').data
+            self.assertEqual(result['source'], 'ollama')
+            self.assertEqual(result['reply'], 'د. أحمد حسن متاح في العظام.')
+            self.assertIn('أحمد حسن', result['actions'][0]['label'])
+        req = request.call_args.args[0]
+        self.assertEqual(req.full_url, 'http://127.0.0.1:11434/api/chat')
+        payload = json.loads(req.data)
+        self.assertEqual(payload['model'], 'test-model')
+        self.assertFalse(payload['stream'])
+        self.assertIn('01212100574', payload['messages'][0]['content'])
+        self.assertIn('أحمد حسن', payload['messages'][0]['content'])
+        self.assertEqual(payload['messages'][-3]['content'], 'مين دكتور العظام؟')
+        self.assertNotIn('APT-', str(payload))
+        self.assertNotIn(self.patient_user.email, str(payload))
+
+    @override_settings(ASSISTANT_PROVIDER='ollama')
+    @patch('core.assistant.urllib.request.urlopen', side_effect=TimeoutError)
+    def test_unavailable_model_uses_current_support_phone(self, request):
+        from core.models import SystemSetting
+        SystemSetting.objects.update_or_create(key='support_phone', defaults={'value': '01200000001'})
+        data = APIClient().post('/api/assistant/chat/', {'message': 'ممكن رقم المستشفى؟'}, format='json').data
+        self.assertEqual(data['source'], 'database')
+        self.assertIn('01200000001', data['reply'])
+        self.assertNotIn('01212100574', data['reply'])
+
+    def test_asking_for_two_slots_is_not_a_private_booking_request(self):
+        c = APIClient()
+        for msg in ['ممكن أول معادين فاضيين يوم السبت؟', 'ممكن أول موعدين لدكتور أحمد؟']:
+            data = c.post('/api/assistant/chat/', {'message': msg}, format='json').data
+            self.assertEqual(data['source'], 'database')
+        for msg in ['معادي امتى؟', 'وريني مواعيدي']:
+            data = c.post('/api/assistant/chat/', {'message': msg}, format='json').data
+            self.assertEqual(data['source'], 'appointments')
+
+    def test_shared_session_cannot_expose_or_clear_another_users_chat(self):
+        endpoint = '/api/assistant/chat/'
+        owner = self.as_user(self.patient_user)
+        entry = owner.post(endpoint, {'message': 'Hello'}, format='json')
+        url = endpoint + '?session_id=' + entry.data['session_id']
+        for other in [self.as_user(self.patient2_user), APIClient()]:
+            self.assertEqual(other.get(url).data['messages'], [])
+            other.delete(url)
+        self.assertEqual(len(owner.get(url).data['messages']), 2)
+
     def test_chat_queries_live_db_and_persists_history(self):
         c = APIClient()
         r = c.post('/api/assistant/chat/', {
@@ -137,7 +237,8 @@ class AssistantChatTests(BaseAPITestCase):
             'lang': 'ar',
         }, format='json')
         self.assertEqual(r2.status_code, 201, r2.data)
-        self.assertIn('Ahmed', r2.data['reply'])
+        self.assertIn('أحمد حسن', r2.data['reply'])
+        self.assertNotIn('Ahmed', r2.data['reply'])
         self.assertTrue(len(r2.data['actions']) >= 1)
 
         # History endpoint returns persisted messages from PostgreSQL
@@ -163,7 +264,7 @@ class AssistantChatTests(BaseAPITestCase):
             'lang': 'ar',
         }, format='json')
         self.assertEqual(r_book.status_code, 201, r_book.data)
-        self.assertIn('Pending', r_book.data['reply'])
+        self.assertIn('قيد الانتظار', r_book.data['reply'])
 
         # Hospital working hours & contact query
         r_loc = c.post('/api/assistant/chat/', {
@@ -190,7 +291,8 @@ class AssistantChatTests(BaseAPITestCase):
         self.assertEqual(r_ar.status_code, 201)
         sid = r_ar.data['session_id']
         self.assertRegex(r_ar.data['reply'], r'[\u0600-\u06FF]')
-        self.assertIn('Orthopedics', r_ar.data['reply'])
+        self.assertIn('العظام', r_ar.data['reply'])
+        self.assertNotIn('Orthopedics', r_ar.data['reply'])
 
         # Follow-up without repeating specialty/doctor uses history
         r_follow = c.post('/api/assistant/chat/', {
@@ -220,10 +322,10 @@ class ContactSupportTests(BaseAPITestCase):
 
         c = APIClient()
         with override_settings(STRICT_AUTH_CONSTRAINTS=True):
-            # Rejects non-gmail or dotted email
+            # Invalid addresses are rejected.
             bad = c.post('/api/contact/', {
                 'name': 'Ali Hassan',
-                'email': 'ali.hassan@gmail.com',
+                'email': 'ali..hassan@example.org',
                 'subject': 'Need help',
                 'message': 'Cannot see my appointment.',
                 'source': 'it_support',
@@ -233,7 +335,7 @@ class ContactSupportTests(BaseAPITestCase):
             mail.outbox.clear()
             ok = c.post('/api/contact/', {
                 'name': 'Ali Hassan',
-                'email': 'alihassan@gmail.com',
+                'email': 'ali.hassan@example.org',
                 'subject': 'IT Support / Help Request',
                 'message': 'Please help me update my schedule.',
                 'source': 'it_support',
@@ -242,6 +344,6 @@ class ContactSupportTests(BaseAPITestCase):
             self.assertEqual(ok.data['emailed_to'], 'samaelsheikh2006@gmail.com')
             self.assertEqual(len(mail.outbox), 1)
             self.assertEqual(mail.outbox[0].to, ['samaelsheikh2006@gmail.com'])
-            self.assertEqual(mail.outbox[0].reply_to, ['alihassan@gmail.com'])
+            self.assertEqual(mail.outbox[0].reply_to, ['ali.hassan@example.org'])
             self.assertIn('IT Support / Help', mail.outbox[0].subject)
             self.assertIn('Please help me update my schedule.', mail.outbox[0].body)

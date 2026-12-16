@@ -94,7 +94,8 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
 
         appt = services.book_appointment(
             patient=patient, doctor=data['doctor'], start_at=data['start_at'],
-            booked_by=request.user, reason_for_visit=data.get('reason_for_visit', ''))
+            booked_by=request.user, visit_type=data['visit_type'],
+            reason_for_visit=data.get('reason_for_visit', ''))
         appt = BASE_QS.prefetch_related('history__changed_by').select_related(
             'record', 'booked_by').get(pk=appt.pk)
         return Response(
@@ -124,14 +125,14 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
 
     @action(detail=True, methods=['post'])
     def confirm(self, request, pk=None):
-        """Check the patient in and record the offline payment (receptionist / admin)."""
+        """Record payment and confirm the appointment (receptionist / admin)."""
         appt = self.get_object()
         if not is_staff_role(request.user):
             raise PermissionDenied('Only reception can confirm appointments.')
         serializer = ConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
-        appt = services.check_in_and_confirm(
+        appt = services.collect_payment_and_confirm(
             appt, by=request.user, method=d['method'], amount=d.get('amount'),
             notes=d.get('notes', ''))
         return self._respond(appt)
@@ -184,7 +185,7 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         if not is_own_doctor:
             raise PermissionDenied('Only the treating doctor can write the visit record.')
         if appt.status not in (Appointment.Status.CONFIRMED, Appointment.Status.COMPLETED):
-            raise ValidationError('A visit record can be written once the patient has arrived.')
+            raise ValidationError('A visit record can be written once payment has been confirmed.')
         record = VisitRecord.objects.filter(appointment=appt).first()
         serializer = VisitRecordSerializer(record, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)

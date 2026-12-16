@@ -18,6 +18,12 @@ class Appointment(models.Model):
         COMPLETED = 'completed', 'Completed'
         CANCELLED = 'cancelled', 'Cancelled'
 
+    class VisitType(models.TextChoices):
+        NEW = 'new', 'New Consultation'
+        FOLLOW_UP = 'follow_up', 'Follow-up Consultation'
+        URGENT = 'urgent', 'Walk-in Urgent'
+
+    # Where the booking was made. All visits take place at the clinic.
     class Channel(models.TextChoices):
         ONLINE = 'online', 'Online'
         RECEPTION = 'reception', 'Reception'
@@ -40,6 +46,7 @@ class Appointment(models.Model):
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    visit_type = models.CharField(max_length=12, choices=VisitType.choices, default=VisitType.NEW)
     reason_for_visit = models.TextField(blank=True)
     channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.ONLINE)
 

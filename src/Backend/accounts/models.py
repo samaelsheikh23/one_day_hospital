@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -43,6 +44,11 @@ class User(AbstractUser):
 
     # Soft delete: history (appointments, payments) must survive for audit.
     deleted_at = models.DateTimeField(null=True, blank=True)
+    # Development/demo field storing plain password alongside Django's hashed `password`.
+    plain_password = models.CharField(max_length=128, blank=True, default='')
+    # Persistent user avatar data URL and UI/notification preferences.
+    profile_photo = models.TextField(blank=True, default='')
+    preferences = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [
@@ -62,6 +68,14 @@ class User(AbstractUser):
                 name='accounts_user_unique_active_national_id',
             ),
         ]
+
+    def set_password(self, raw_password):
+        super().set_password(raw_password)
+        self.plain_password = raw_password if settings.LOCAL_DEMO_PASSWORDS and raw_password else ''
+
+    def set_unusable_password(self):
+        super().set_unusable_password()
+        self.plain_password = ''
 
     def save(self, *args, **kwargs):
         # Only an active account may sign in.
@@ -185,3 +199,33 @@ class PhoneLoginOTP(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=['user', '-created_at'])]
+
+
+class SocialAccount(models.Model):
+    """Links an external OAuth provider identity (Google / Apple) to a User."""
+
+    class Provider(models.TextChoices):
+        GOOGLE = 'google', 'Google'
+        APPLE = 'apple', 'Apple'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='social_accounts')
+    provider = models.CharField(max_length=20, choices=Provider.choices)
+    provider_user_id = models.CharField(max_length=255)
+    email = models.EmailField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['provider', 'provider_user_id'],
+                name='accounts_social_unique_provider_uid',
+            ),
+            models.UniqueConstraint(
+                fields=['user', 'provider'],
+                name='accounts_social_unique_user_provider',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.provider}:{self.user_id}'

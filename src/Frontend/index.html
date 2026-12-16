@@ -18,10 +18,11 @@
     }
   </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=cloud1" />
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -49,19 +50,19 @@
   <div id="toast-container" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-max max-w-[92vw]"></div>
 
   <!-- Booking Confirmation Modal -->
-  <div id="booking-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" aria-describedby="booking-message" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100 fade-in">
       <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+        <span id="booking-icon"><i data-lucide="calendar-check" class="w-6 h-6"></i></span>
       </div>
-      <h3 class="text-xl font-bold text-center text-slate-900 mb-1">Your appointment is booked</h3>
-      <p class="text-sm text-slate-500 text-center mb-5">Your visit has been scheduled successfully.</p>
-      <div id="booking-modal-details" class="bg-[#EAF2FC]/60 rounded-xl p-4 text-sm space-y-2 mb-6 border border-blue-100"></div>
+      <h3 id="booking-title" class="text-xl font-bold text-center text-slate-900 mb-1">Your appointment is booked</h3>
+      <p id="booking-message" class="text-sm text-slate-500 text-center mb-5">Your visit has been scheduled successfully.</p>
+      <div id="booking-modal-details" class="bg-[#EAF2FC]/60 rounded-xl p-3 sm:p-4 text-[13px] sm:text-sm space-y-2 mb-6 border border-blue-100"></div>
       <div class="flex gap-3">
-        <button id="close-booking-modal" type="button" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+        <button id="close-booking-modal" type="button" class="flex-1 py-2.5 px-2 sm:px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
           Close
         </button>
-        <button id="view-appointments-from-modal" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition">
+        <button id="view-appointments-from-modal" type="button" class="flex-1 py-2.5 px-2 sm:px-4 rounded-xl bg-[#0B2C52] text-white font-semibold text-sm hover:bg-[#103D70] transition">
           My Appointments
         </button>
       </div>
@@ -126,6 +127,7 @@
   </header>
 
   <!-- Scrollable Main Content -->
+  <div id="demo-notice" hidden role="status" class="shrink-0 text-center text-xs leading-5 font-medium bg-blue-50 text-blue-900 dark:bg-slate-800 dark:text-blue-100 px-4 py-1"></div>
   <main id="app-root" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth"></main>
 
   <!-- Fixed Non-Scrolling Footer -->
@@ -136,13 +138,13 @@
           <i data-lucide="cross" class="w-3.5 h-3.5 text-blue-300 shrink-0"></i> <span class="truncate">One Day Hospital</span>
         </span>
         <span class="hidden sm:inline text-blue-200/60">·</span>
-        <span class="hidden sm:inline text-blue-100/80 truncate">Damanhour University Hospital</span>
+        <span class="hidden md:inline text-blue-100/80 truncate">Damanhour University Hospital</span>
       </div>
 
-      <div class="hidden lg:flex items-center gap-4 text-blue-100/80 shrink-0">
-        <span class="inline-flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5 text-blue-300"></i> +20 45 331 0000</span>
-        <a href="mailto:samaelsheikh2006@gmail.com" class="inline-flex items-center gap-1 hover:text-white transition"><i data-lucide="mail" class="w-3.5 h-3.5 text-blue-300"></i> samaelsheikh2006@gmail.com</a>
-        <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-300"></i> Damanhour, Beheira, Egypt</span>
+      <div class="flex items-center gap-4 text-blue-100/80 shrink-0">
+        <a id="support-phone" href="tel:01212100574" class="text-[11px] sm:text-xs inline-flex items-center gap-1 hover:text-white transition"><i data-lucide="phone" class="w-3.5 h-3.5 text-blue-300"></i> <bdi dir="ltr" data-no-i18n>01212100574</bdi></a>
+        <a href="mailto:samaelsheikh2006@gmail.com" class="hidden lg:inline-flex items-center gap-1 hover:text-white transition"><i data-lucide="mail" class="w-3.5 h-3.5 text-blue-300"></i> samaelsheikh2006@gmail.com</a>
+        <span class="hidden xl:inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-300"></i> Damanhour, Beheira, Egypt</span>
       </div>
 
       <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 whitespace-nowrap">
@@ -160,7 +162,7 @@
   <!-- Floating Assistant Chatbot (Bottom-Left) -->
   <div id="chatbot-root" data-no-i18n class="fixed bottom-14 sm:bottom-20 left-3 sm:left-4 z-40 max-w-[calc(100vw-1.5rem)]"></div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=cloud1"></script>
+  <script src="app.js?v=cloud1"></script>
 </body>
 </html>

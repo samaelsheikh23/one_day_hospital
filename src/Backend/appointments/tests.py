@@ -23,6 +23,23 @@ class BookingTests(BaseAPITestCase):
         self.assertIn(self.reception.pk, recipients)
         self.assertNotIn(self.patient_user.pk, recipients)
 
+    def test_visit_type_is_independent_of_notes_and_preserved_when_rescheduled(self):
+        c = self.as_user(self.reception)
+        payload = {'patient': self.patient.pk, 'doctor': self.doctor.pk,
+                   'start_at': self.slot().isoformat(), 'reason_for_visit': 'Review results'}
+        invalid = c.post('/api/appointments/', {**payload, 'visit_type': 'online'}, format='json')
+        self.assertEqual(invalid.status_code, 400)
+        created = c.post('/api/appointments/', {**payload, 'visit_type': 'follow_up'}, format='json')
+        self.assertEqual(created.status_code, 201, created.data)
+        pk = created.data['id']
+        r = self.as_user(self.patient_user).post(
+            f'/api/appointments/{pk}/reschedule/', {'start_at': self.slot(hour=11).isoformat()}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data['visit_type'], 'follow_up')
+        self.assertEqual(r.data['reason_for_visit'], 'Review results')
+        self.assertEqual(Appointment.objects.get(pk=pk).visit_type, 'follow_up')
+        self.assertEqual(c.get('/api/appointments/').data['results'][0]['visit_type'], 'follow_up')
+
     def test_second_patient_cannot_take_same_slot(self):
         self.assertEqual(self.book(self.patient_user, self.slot()).status_code, 201)
         r = self.book(self.patient2_user, self.slot())
@@ -79,6 +96,7 @@ class BookingTests(BaseAPITestCase):
                      'approval_status': 'approved'}).doctor_profile
         from schedules.models import DoctorSchedule
         import datetime as dt
+        other.schedules.all().delete()
         for wd in range(7):
             DoctorSchedule.objects.create(doctor=other, weekday=wd,
                                           start_time=dt.time(9), end_time=dt.time(14))

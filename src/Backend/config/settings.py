@@ -33,7 +33,8 @@ def _load_dotenv(env_path):
             os.environ.setdefault(key, val)
 
 
-_load_dotenv(BASE_DIR / '.env')
+if not os.environ.get('DATABASE_URL'):
+    _load_dotenv(BASE_DIR / '.env')
 
 
 def env_bool(name, default):
@@ -45,6 +46,9 @@ def env_list(name, default=''):
 
 
 TESTING = 'test' in sys.argv
+ASSISTANT_PROVIDER = 'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', 'ollama').strip().lower()
+OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3:4b-instruct').strip()
+OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434').rstrip('/')
 STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)
 
 
@@ -53,7 +57,11 @@ STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)
 # ---------------------------------------------------------------------------
 # DEBUG defaults to True for local development only. In production set
 # DJANGO_DEBUG=False.
-DEBUG = env_bool('DJANGO_DEBUG', True)
+DEBUG = env_bool('DJANGO_DEBUG', not os.getenv('DATABASE_URL'))
+LOCAL_DEMO_PASSWORDS = (
+    DEBUG and not os.getenv('DATABASE_URL') and not os.getenv('RENDER')
+    and env_bool('LOCAL_DEMO_PASSWORDS', TESTING)
+)
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
@@ -66,40 +74,26 @@ if not SECRET_KEY:
         )
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
-ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 if DEBUG and not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ['*']
-# Render and Vercel set their external hostnames automatically.
+# Render sets this automatically for web services.
 _render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if _render_host and _render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_render_host)
-for _vercel_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
-    _vh = os.environ.get(_vercel_var, '').strip()
-    if _vh and _vh not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_vh)
-if os.environ.get('VERCEL') and '.vercel.app' not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append('.vercel.app')
 
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 if _render_host:
     _render_origin = f'https://{_render_host}'
     if _render_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_render_origin)
-for _vercel_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
-    _vh = os.environ.get(_vercel_var, '').strip()
-    if _vh:
-        _vo = f'https://{_vh}'
-        if _vo not in CSRF_TRUSTED_ORIGINS:
-            CSRF_TRUSTED_ORIGINS.append(_vo)
-if os.environ.get('VERCEL') and 'https://*.vercel.app' not in CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
-if DEBUG and 'https://*.trycloudflare.com' not in CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS.append('https://*.trycloudflare.com')
+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 
 if not DEBUG:
     # Behind Render's / any reverse proxy's TLS termination.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
+    SECURE_REDIRECT_EXEMPT = [r'^api/health/$']
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', 3600))
@@ -173,7 +167,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.config(
-            conn_max_age=0 if os.environ.get('VERCEL') else 600,
+            conn_max_age=60,
             conn_health_checks=True,
         )
     }
@@ -183,7 +177,7 @@ else:
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': os.environ.get('DB_NAME', 'clinic_booking_db'),
             'USER': os.environ.get('DB_USER', 'postgres'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', 'Ahmed2000'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', 'localhost'),
             'PORT': os.environ.get('DB_PORT', '5432'),
         }
@@ -220,11 +214,7 @@ STORAGES = {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
     'staticfiles': {
-        'BACKEND': (
-            'whitenoise.storage.CompressedStaticFilesStorage'
-            if os.environ.get('VERCEL')
-            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-        ),
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
 
@@ -323,3 +313,8 @@ SMSMISR_SENDER = os.environ.get('SMSMISR_SENDER', '').strip()
 SMSMISR_ENVIRONMENT = os.environ.get('SMSMISR_ENVIRONMENT', '').strip() or '1'
 SMS_WEBHOOK_URL = os.environ.get('SMS_WEBHOOK_URL', '').strip()
 SMS_WEBHOOK_API_KEY = os.environ.get('SMS_WEBHOOK_API_KEY', '').strip()
+
+# Social OAuth (Google Sign-In & Sign in with Apple)
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
+APPLE_CLIENT_ID = os.environ.get('APPLE_CLIENT_ID', '').strip()

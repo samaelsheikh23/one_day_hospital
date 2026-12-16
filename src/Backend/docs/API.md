@@ -14,11 +14,29 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo        # optional demo data, password Demo12345
 python manage.py runserver
-python manage.py test             # 82 tests, needs the same Postgres
+python manage.py test             # requires a test PostgreSQL database
 ```
 Env overrides: `DB_NAME DB_USER DB_PASSWORD DB_HOST DB_PORT DJANGO_SECRET_KEY DJANGO_DEBUG
 DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS EMAIL_BACKEND`. Emails (reset codes, invitations,
 booking notices) print to the console until `EMAIL_BACKEND` points at SMTP.
+
+## Hospital assistant
+
+The default provider is local Ollama. Install Ollama on the Django host and run
+`ollama pull qwen3:4b-instruct` once. Keep Ollama running when serving the site.
+`OLLAMA_BASE_URL` defaults to `http://127.0.0.1:11434`. Set `OLLAMA_MODEL` to use a different installed model.
+Keep this service on the backend. The browser only calls Django.
+
+`POST /api/assistant/chat/` accepts `message`, optional `session_id` and `lang` (`ar` or `en`).
+The result includes `reply`, `source`, `actions`, `suggestions` and `session_id`.
+Use `GET` or `DELETE` with `?session_id=...` to read or clear the current account's conversation.
+The server keeps a transcript until cleared. The model receives a short conversation history and public clinic information.
+Personal appointment lookups use authenticated database queries (`source=appointments`) and the resulting records are omitted from model history.
+If inference is unavailable, built-in booking help responds with `source=database`.
+
+`ASSISTANT_PROVIDER=rules` disables model calls. External services require explicitly selecting
+`openai` or `gemini` and providing the corresponding server-side API key. Review privacy requirements
+before sending any chat content to an external service.
 
 ## Roles
 `patient`, `doctor`, `receptionist`, `admin`. "Staff" below = receptionist + admin.
@@ -28,8 +46,8 @@ booking notices) print to the console until `EMAIL_BACKEND` points at SMTP.
 |---|---|---|
 | POST `login/` (also `/api/token/`) | public | `{email, password, portal?}` -> `{access, refresh, user}`. `portal` = expected role (patient/doctor/receptionist/admin); mismatch looks like a wrong password. Inactive/suspended/deleted accounts are refused. |
 | POST `/api/token/refresh/` | public | `{refresh}` |
-| POST `register/` | public | patient self-signup `{email, password, full_name, phone_number}` |
-| GET/PATCH `me/` | any | profile + role profile. PATCH: `full_name, phone_number, national_id, patient_profile{...}`; changing `email` needs `current_password` |
+| POST `register/` | public | patient self-signup `{email, password, full_name, phone_number, national_id?}` with any valid email domain |
+| GET/PATCH `me/` | any | profile + role profile. PATCH: `full_name, phone_number, national_id, profile_photo, preferences, patient_profile{...}, doctor_profile{...}`; changing `email` needs `current_password` |
 | POST `change-password/` | any | `{current_password, new_password, confirm_password}` |
 | POST `password-reset/request/` -> `verify/` -> `confirm/` | public | email a 6-digit code (10 min, 5 attempts); `{email}`, `{email, code}`, `{email, code, new_password}`. Always answers 200 on request. |
 
@@ -50,10 +68,15 @@ Medical fields (`blood_type, allergies, chronic_conditions, current_medications,
 are hidden from receptionists everywhere; visible to the patient, their doctor and admins.
 
 ## Specialties `/api/specialties/` (public read, admin write)
-CRUD; `doctor_count`; `doctor_ids` on save assigns doctors; DELETE -> 409 while doctors are
-assigned; POST `<id>/reassign/` `{to}` moves them.
+Specialties may share a name. Use IDs for selection and reassignment.
+Each row includes `doctor_count`. On save, `doctor_ids` assigns doctors. DELETE returns 409
+while doctors are assigned. POST `<id>/reassign/` with `{to}` moves them.
 
 ## Doctors `/api/doctors/`
+
+Directory entries include the original `full_name` and the read-only display name `full_name_ar`.
+The Arabic interface uses the latter for display and search. Account edits keep the original spelling.
+
 | | |
 |---|---|
 | GET `/` `?specialty= &q=` | public: only approved + active doctors; admin sees all (`?status=`) |
@@ -67,18 +90,23 @@ assigned; POST `<id>/reassign/` `{to}` moves them.
 | GET/POST `<id>/blocked-slots/`, DELETE `.../<sid>/` | admin, receptionist, that doctor |
 | GET `schedules/overview/?date=&specialty=&q=&include_slots=1` | staff/doctor: the "doctors' schedules" board |
 
-Slots are computed (weekly windows -> date override -> doctor slot length -> blocked -> booked), never stored.
+New doctors start with Saturday–Thursday hours of 09:00–22:00 in Cairo time.
+A whole visit must fit inside clinic hours. A 30-minute visit can start as late as 21:30.
+Slots are computed using weekly windows, date overrides, visit duration, blocked slots and bookings.
 
 ## Appointments `/api/appointments/`
+All visits take place at the clinic. `visit_type` accepts `new` (default), `follow_up`, or `urgent`.
+`channel` identifies where the appointment was booked. Rescheduling keeps the visit type and notes.
+
 Statuses: `pending -> confirmed -> completed`, and `pending|confirmed -> cancelled`.
 Patients see their own, doctors their own, staff all.
 
 | | |
 |---|---|
 | GET `/` | filters `status` (comma list) `doctor specialty patient date date_from date_to month q payment_status method scope=upcoming\|previous ordering=±start_at`; response adds `counts` for the tabs |
-| POST `/` | `{doctor, start_at, reason_for_visit, patient?}` -> pending + unpaid. Patients book for themselves; staff must send `patient`. 409 if the slot is taken |
+| POST `/` | `{doctor, start_at, visit_type?, reason_for_visit?, patient?}` -> pending + unpaid. Patients book for themselves; staff must send `patient`. 409 if the slot is taken |
 | GET `<id>/` | detail: history, payment, patient profile (medical redacted by role), visit record, `actions` the caller may take |
-| POST `<id>/confirm/` | staff: patient arrived + payment recorded `{method: cash\|card, amount?, notes?}` -> confirmed (the only way to confirm) |
+| POST `<id>/confirm/` | staff record an offline payment `{method: cash\|card, amount?, notes?}` -> confirmed (the only way to confirm) |
 | POST `<id>/reschedule/` | patient (own) or staff `{start_at, reason}`; keeps status and payment |
 | POST `<id>/cancel/` | patient (own, future), doctor (own = reject), staff `{reason, note, refund?}`; `reason`: patient_request, doctor_request, hospital, no_show, other. A paid record is preserved; `refund` is staff only |
 | POST `<id>/complete/` | doctor (own) or staff; only from confirmed |
@@ -102,8 +130,11 @@ Offline only: payments are created by `confirm/`. Receipt number = `REC-<year>-<
   currency, default_slot_duration, booking_window_days, notify_patients, password_min_length`.
 * `/api/settings/role-permissions/` (admin) the permission matrix shown on the Roles page.
 
-## Known gaps
+## Profile storage and limitations
 * The role-permission matrix is stored and served, but access rules in code are fixed per role;
   editing the matrix does not change what a role can do yet.
-* Not built: per-user notification preferences, profile photos, visit-report PDF download,
-  medical attachments, online payments (offline-only by design).
+* The profile endpoint stores preferences and a JPEG, PNG or WebP data URL. Send an empty
+  string as `profile_photo` to remove the photo.
+* The project stores a readable copy of passwords in `plain_password`. Use test credentials
+  only. The API does not return this field.
+* Visit-report PDF downloads, medical attachments and online payments are unavailable.
