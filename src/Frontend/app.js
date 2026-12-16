@@ -2222,6 +2222,7 @@ async function loadPublicCatalog() {
     ]);
     if (pubSettings) {
       state.publicSettings = pubSettings;
+      renderChatbot();
       if (pubSettings.time_zone) state.timeZone = pubSettings.time_zone;
     }
     SPECIALTIES = (specsRes?.results || specsRes || []).map(mapSpecialty);
@@ -9310,6 +9311,7 @@ function renderChatbot() {
           const actions = Array.isArray(m.actions) ? m.actions : [];
           const source = m.source === "database" ? (ar ? "دليل المستشفى" : "Hospital directory")
             : m.source === "appointments" ? (ar ? "سجل المواعيد" : "Appointment records")
+            : m.source === "gemini" ? "Google Gemini"
             : m.source ? (ar ? "رد بالذكاء الاصطناعي" : "AI response") : "";
           const msgAr = hasArabicText(m.message);
           const msgDir = msgAr ? "rtl" : "ltr";
@@ -9370,7 +9372,9 @@ function renderChatbot() {
       ${state.publicSettings?.assistant_opt_in ? `
         <label class="flex items-start gap-2 px-3 pb-2 bg-white text-[11px] text-slate-600 leading-4 cursor-pointer shrink-0">
           <input type="checkbox" id="chatbot-use-ai" class="mt-0.5 shrink-0 accent-[#1D63B8]" ${state.chatbotUseAI ? "checked" : ""}>
-          <span>${ar ? "استخدام الذكاء الاصطناعي للأسئلة العامة. قد يحتفظ المزوّد بالرسائل، تجنّب مشاركة أي بيانات شخصية أو طبية." : "Use AI for general questions. The provider may retain messages. Leave out personal and medical details."}</span>
+          <span>${state.publicSettings.assistant_provider === "gemini"
+            ? (ar ? "استخدم Gemini للأسئلة العامة. قد تستخدم Google سؤالك لتحسين خدماتها. تجنّب مشاركة البيانات الشخصية أو الطبية." : "Use Gemini for general questions. Google may use your question to improve its services. Leave out personal and medical details.")
+            : ar ? "استخدام الذكاء الاصطناعي للأسئلة العامة. قد يحتفظ المزوّد بالرسائل، تجنّب مشاركة أي بيانات شخصية أو طبية." : "Use AI for general questions. The provider may retain messages. Leave out personal and medical details."}</span>
         </label>` : ""}
       <form id="chatbot-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
         <input id="chatbot-input" type="text" dir="auto" value="${escapeHtml(draft)}" maxlength="1000" required

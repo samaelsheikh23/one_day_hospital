@@ -32,7 +32,7 @@ The public settings endpoint exposes `email_enabled`, `phone_otp_enabled` and `g
 
 ## Hospital assistant
 
-The default provider is local Ollama. Install Ollama on the Django host and run
+Without a provider or Gemini key, Django defaults to local Ollama. To use it, install Ollama on the Django host and run
 `ollama pull qwen3:4b-instruct` once. Keep Ollama running when serving the site.
 `OLLAMA_BASE_URL` defaults to `http://127.0.0.1:11434`. Set `OLLAMA_MODEL` to use a different installed model.
 Keep this service on the backend. The browser only calls Django.
@@ -44,11 +44,11 @@ The server keeps a transcript until cleared. Local Ollama receives a short conve
 Personal appointment lookups use authenticated database queries (`source=appointments`) and the resulting records are omitted from model history.
 If inference is unavailable, built-in booking help responds with `source=database`.
 
-The hosted demo uses `ASSISTANT_PROVIDER=cloudflare`. An explicit `use_ai: true` opts the current general question into Cloudflare Workers AI. Django sends the current question and the public directory to the Worker. Conversation history and private appointment lookups stay in Django. The API marks generated replies with `source=cloudflare`. Keep `ASSISTANT_WORKER_URL` and the shared `ASSISTANT_TOKEN` in the server environment. Set the same secret in the Worker.
+The hosted assistant uses `ASSISTANT_PROVIDER=gemini`. Set `GEMINI_API_KEY` in the server environment. The default `GEMINI_MODEL` is `gemini-3.1-flash-lite`. Public settings expose the provider name and the opt-in flag.
 
-`ASSISTANT_PROVIDER=rules` disables model calls. External services require explicitly selecting
-`openai` or `gemini` and providing the corresponding server-side API key. Review privacy requirements
-before sending any chat content to an external service.
+Only an explicit `use_ai: true` allows a general question and the public clinic directory to go to the Gemini API. Keep personal and medical information out of these questions. Chat history and personal appointment lookups stay on the server. Generated replies have `source=gemini`. Missing credentials, quota errors and timeouts fall back to directory answers.
+
+Set `ASSISTANT_PROVIDER=rules` to disable model calls.
 
 ## Roles
 `patient`, `doctor`, `receptionist`, `admin`. "Staff" below = receptionist + admin.

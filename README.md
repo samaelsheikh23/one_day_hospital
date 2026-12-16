@@ -51,7 +51,7 @@ Staff sign in through **Staff Portal** in the footer using an account created by
 | [Web interface](src/Frontend) | HTML, JavaScript, Tailwind CSS and Lucide icons. English and right-to-left Arabic with light and dark themes. | GitHub Pages |
 | [REST API](src/Backend) | Django, Django REST Framework and JWT authentication | Vercel |
 | [Scheduling and storage](src/Backend/appointments/models.py) | PostgreSQL with a `btree_gist` exclusion constraint for appointment conflicts | Supabase |
-| [Optional assistant](src/Assistant) | Django answers clinic questions from the directory and schedules. Users can opt in to Llama 3.3 for general questions. | Cloudflare Workers AI |
+| [Optional assistant](src/Backend/core/assistant.py) | Django handles personal appointments locally. Patients can opt in to Gemini 3.1 Flash-Lite for general questions about the clinic. | Google Gemini API |
 
 The published course dataset uses replacement identities. Sign in to those accounts with their assigned passwords. Google sign-in is available for personal accounts. To receive a one-time code, use an email address or phone number linked to your account.
 
@@ -110,7 +110,7 @@ Run the Django checks and test suite from `src/Backend`. The PostgreSQL user nee
 | Google sign-in | Set `GOOGLE_CLIENT_ID` and allow the frontend origin in the OAuth client. |
 | Email codes | Set `OTP_SMTP_ENABLED=True` and supply the SMTP settings on the server. |
 | SMS codes | Configure `HTTPSMS_API_KEY` and `HTTPSMS_FROM_NUMBER`. The Android gateway must stay connected. Carrier charges may apply. |
-| Assistant | Set `ASSISTANT_PROVIDER=rules` for local clinic answers, `ollama` for a local model or `cloudflare` for the hosted worker. The worker and Django share `ASSISTANT_TOKEN`. Set `ASSISTANT_WORKER_URL` in Django. |
+| Assistant | Set `ASSISTANT_PROVIDER=gemini` and `GEMINI_API_KEY` on the server. The default model is `gemini-3.1-flash-lite`. Use `rules` for directory answers only or `ollama` for a local model. |
 
 The [Pages workflow](.github/workflows/pages.yml) publishes `src/Frontend` from `main`. [config.js](src/Frontend/config.js) points to the public API. Deploy Django separately on Vercel with `src/Backend` as the project root.
 

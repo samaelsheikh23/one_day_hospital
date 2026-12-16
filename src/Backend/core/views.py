@@ -24,7 +24,7 @@ class PublicSettingsView(APIView):
     def get(self, request):
         data = {k: v for k, v in services.all_settings().items() if k in services.PUBLIC_SETTING_KEYS}
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
+        data.update(assistant.public_assistant_settings())
         data['phone_otp_enabled'] = sms.is_sms_configured()
         data['email_enabled'] = account_services.otp_mail_available()
         data['google_client_id'] = getattr(dj_settings, 'GOOGLE_CLIENT_ID', '')
@@ -41,13 +41,13 @@ class SystemSettingsView(APIView):
     def get(self, request):
         data = services.all_settings()
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
+        data.update(assistant.public_assistant_settings())
         return Response(data)
 
     def put(self, request):
         data = services.update_settings(request.data, request.user)
         data['time_zone'] = dj_settings.TIME_ZONE
-        data['assistant_opt_in'] = dj_settings.ASSISTANT_PROVIDER == 'cloudflare'
+        data.update(assistant.public_assistant_settings())
         return Response(data)
 
     patch = put

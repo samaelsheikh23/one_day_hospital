@@ -46,7 +46,9 @@ def env_list(name, default=''):
 
 
 TESTING = 'test' in sys.argv
-ASSISTANT_PROVIDER = 'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', 'ollama').strip().lower()
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', '').strip() or 'gemini-3.1-flash-lite'
+_default_assistant = 'gemini' if os.getenv('GEMINI_API_KEY', '').strip() else 'ollama'
+ASSISTANT_PROVIDER = 'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', _default_assistant).strip().lower()
 OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3:4b-instruct').strip()
 OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434').rstrip('/')
 STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)

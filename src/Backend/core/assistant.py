@@ -1,4 +1,4 @@
-"""Bilingual hospital assistant with a local model and a database fallback."""
+"""Bilingual hospital assistant with opt-in cloud inference and a database fallback."""
 
 import datetime as dt
 import json
@@ -17,6 +17,15 @@ from core.services import all_settings
 from core.utils import day_bounds, local_today
 from schedules.services import generate_slots
 from specialties.models import Specialty
+
+EXTERNAL_PROVIDERS = frozenset({'gemini', 'openai', 'cloudflare'})
+
+
+def public_assistant_settings():
+    provider = settings.ASSISTANT_PROVIDER
+    external = provider in EXTERNAL_PROVIDERS
+    return {'assistant_opt_in': external, 'assistant_provider': provider if external else None}
+
 
 AR_WEEKDAYS = {
     0: 'الإثنين', 1: 'الثلاثاء', 2: 'الأربعاء', 3: 'الخميس',
@@ -370,7 +379,7 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
     provider = settings.ASSISTANT_PROVIDER
     if provider not in ('ollama', 'openai', 'gemini', 'cloudflare'):
         return None
-    if provider == 'cloudflare':
+    if provider in EXTERNAL_PROVIDERS:
         # Never forward history, identifiers, credentials or account details to a hosted model.
         history = []
         if re.search(r'@|(?:\d[\s-]*){6}|(?:APT|REC|PAT|DOC)-|password|passcode|otp|كلمة (?:المرور|السر)|رقم قومي', text, re.I):
@@ -430,15 +439,17 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
         if not key:
             return None
         headers['x-goog-api-key'] = key
-        model = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash')
+        model = settings.GEMINI_MODEL
+        if not re.fullmatch(r'gemini-[a-z0-9.-]+', model):
+            return None
+        generation = {'maxOutputTokens': 500}
+        if model == 'gemini-3.1-flash-lite':
+            generation['thinkingConfig'] = {'thinkingLevel': 'minimal'}
         url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
         payload = {
-            'system_instruction': {'parts': [{'text': prompt}]},
-            'contents': [
-                {'role': 'model' if m['role'] == 'assistant' else 'user', 'parts': [{'text': m['content']}]}
-                for m in messages
-            ],
-            'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 500},
+            'systemInstruction': {'parts': [{'text': prompt}]},
+            'contents': [{'role': 'user', 'parts': [{'text': text}]}],
+            'generationConfig': generation,
         }
     try:
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers)
@@ -453,7 +464,11 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
         elif provider == 'openai':
             reply = data['choices'][0]['message']['content']
         else:
-            reply = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
+            candidate = data['candidates'][0]
+            if candidate.get('finishReason', 'STOP') != 'STOP':
+                return None
+            reply = ''.join(part.get('text', '') for part in candidate['content']['parts']
+                            if not part.get('thought'))
         if not isinstance(reply, str) or not reply.strip() or '<think>' in reply or '</think>' in reply:
             return None
         if ar and not re.search(r'[\u0600-\u06ff]', reply):
@@ -504,7 +519,7 @@ def generate_assistant_reply(message, *, user=None, lang='en', history=None, all
     private_query = any(k in text_l for k in (
         'my appointment', 'my booking', 'my upcoming',
     )) or bool(re.search(r'\b[ولب]?(?:مواعيدي|حجوزاتي|حجزي|موعدي|ميعادي|معادي)\b', text_l))
-    skip_model = private_query or (settings.ASSISTANT_PROVIDER == 'cloudflare' and not allow_external)
+    skip_model = private_query or (settings.ASSISTANT_PROVIDER in EXTERNAL_PROVIDERS and not allow_external)
     llm_reply = None if skip_model else _try_llm_reply(
         text, ar, history, specialties, doctors, target_date, sys_cfg)
     if llm_reply:

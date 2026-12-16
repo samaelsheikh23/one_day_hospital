@@ -170,6 +170,42 @@ class AssistantChatTests(BaseAPITestCase):
         self.assertEqual(doctor['full_name'], 'Ahmed Hassan')
         self.assertEqual(doctor['full_name_ar'], 'أحمد حسن')
 
+    @override_settings(ASSISTANT_PROVIDER='gemini', GEMINI_MODEL='gemini-3.1-flash-lite')
+    @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-gemini-key'})
+    @patch('core.assistant.urllib.request.urlopen')
+    def test_gemini_uses_only_opted_in_public_questions(self, request):
+        client = self.as_user(self.patient_user)
+        cfg = client.get('/api/settings/public/').data
+        self.assertTrue(cfg['assistant_opt_in'])
+        self.assertEqual(cfg['assistant_provider'], 'gemini')
+        self.assertNotIn('test-gemini-key', str(cfg))
+        url = '/api/assistant/chat/'
+        sid = client.post(url, {'message': 'Private history'}, format='json').data['session_id']
+        for text in ['My appointments', 'حجوزاتي', 'Contact me at test@example.org', 'رقمي ٠١١٠٠٠٠٠٠٠٠']:
+            client.post(url, {'message': text, 'session_id': sid, 'use_ai': True}, format='json')
+        request.assert_not_called()
+        request.return_value.__enter__.return_value.read.return_value = json.dumps({
+            'candidates': [{'finishReason': 'STOP', 'content': {'parts': [
+                {'text': 'hidden', 'thought': True}, {'text': 'د. أحمد حسن متاح في العظام.'},
+            ]}}],
+        }).encode()
+        question = 'مين دكتور العظام؟'
+        answer = client.post(url, {'message': question, 'lang': 'ar', 'session_id': sid,
+                                   'use_ai': True}, format='json').data
+        self.assertEqual(answer['source'], 'gemini')
+        self.assertEqual(answer['reply'], 'د. أحمد حسن متاح في العظام.')
+        req = request.call_args.args[0]
+        self.assertTrue(req.full_url.endswith('/models/gemini-3.1-flash-lite:generateContent'))
+        self.assertEqual(req.get_header('X-goog-api-key'), 'test-gemini-key')
+        payload = json.loads(req.data)
+        self.assertEqual(payload['contents'], [{'role': 'user', 'parts': [{'text': question}]}])
+        for value in ['Private history', self.patient_user.email, sid, 'test-gemini-key']:
+            self.assertNotIn(value, str(payload) + req.full_url)
+        request.side_effect = TimeoutError
+        fallback = client.post(url, {'message': 'Clinic working hours', 'use_ai': True}, format='json').data
+        self.assertEqual(fallback['source'], 'database')
+        self.assertIn('01212100574', fallback['reply'])
+
     @override_settings(ASSISTANT_PROVIDER='cloudflare')
     @patch.dict('os.environ', {'ASSISTANT_TOKEN': 'test-token', 'ASSISTANT_WORKER_URL': 'https://example.org/chat'})
     @patch('core.assistant.urllib.request.urlopen')
