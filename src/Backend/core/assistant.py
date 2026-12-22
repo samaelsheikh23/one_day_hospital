@@ -365,7 +365,8 @@ def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
     last_date = today + dt.timedelta(days=sys_cfg['booking_window_days'])
     lines = [
         f"{sys_cfg['display_name']} / مستشفى اليوم الواحد, {sys_cfg['hospital_name']}, Beheira, Egypt.",
-        f"Support phone: {sys_cfg['support_phone']}." + (f" Email: {sys_cfg['support_email']}." if sys_cfg['support_email'] else ""),
+        *([f"Support phone: {sys_cfg['support_phone']}."] if sys_cfg['support_phone'] else []),
+        *([f"Email: {sys_cfg['support_email']}."] if sys_cfg['support_email'] else []),
         f"Hours (Egypt): {sys_cfg['working_hours']}. Friday closed.",
         f"Today: {today}. Booking through {last_date}. "
         f"Requested date: {target_date} ({EN_WEEKDAYS_FULL[target_date.weekday()]}).",
@@ -712,13 +713,13 @@ def _database_reply(text, ar, history, specialties, doctors, target_date, explic
     )):
         reply = (
             f'**{hospital_name}** — مستشفى دمنهور الجامعي، دمنهور، البحيرة، مصر.\n'
-            f'• مواعيد العمل: السبت إلى الخميس من 09:00 صباحاً حتى 10:00 مساءً (الجمعة إجازة).\n'
-            f'• الهاتف: {support_phone}'
+            f'• مواعيد العمل: السبت إلى الخميس من 09:00 صباحاً حتى 10:00 مساءً (الجمعة إجازة).'
             if ar else
             f'**{hospital_name}** — Damanhour University Hospital, Damanhour, Beheira, Egypt.\n'
-            f'• Working hours: Saturday–Thursday, 09:00 AM – 10:00 PM (Closed Friday).\n'
-            f'• Phone: {support_phone}'
+            f'• Working hours: Saturday–Thursday, 09:00 AM – 10:00 PM (Closed Friday).'
         )
+        if support_phone:
+            reply += f'\n• الهاتف: {support_phone}' if ar else f'\n• Phone: {support_phone}'
         if support_email:
             reply += f'\n• البريد: {support_email}' if ar else f'\n• Email: {support_email}'
         return {'reply': reply, 'actions': actions, 'suggestions': suggestions}

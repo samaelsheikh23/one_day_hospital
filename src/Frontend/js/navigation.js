@@ -166,6 +166,7 @@ function updateActiveNavUI() {
 // HEADER & AUTH BAR
 // =========================================================================
 function renderHeaderAuth() {
+  notificationMenu.close();
   document.body.classList.toggle("signed-in", Boolean(state.user));
   const desktop = document.getElementById("header-auth-area");
   const mobile = document.getElementById("mobile-auth-area");
@@ -184,13 +185,12 @@ function renderHeaderAuth() {
   const isDoc = state.user?.role === "doctor";
   const isAdm = state.user?.role === "admin";
   const isRec = state.user?.role === "receptionist";
-  const unreadCount = (isAdm ? state.adminNotifications : isRec ? state.recNotifications : isDoc ? state.doctorNotifications : state.notifications).filter(n => n.unread).length;
-
   if (state.user) {
+    const unread = accountNotifications().some(n => n.unread);
     const bellButton = id => `
-      <button type="button" id="${id}" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifications" aria-label="Notifications">
+      <button type="button" id="${id}" aria-controls="notification-dropdown" aria-expanded="false" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 aria-expanded:bg-blue-50 transition" title="Notifications" aria-label="Notifications">
         <i data-lucide="bell" class="w-5 h-5"></i>
-        ${unreadCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>` : ""}
+        <span data-unread-dot ${unread ? "" : "hidden"} class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
       </button>`;
     desktop.innerHTML = `
       ${langButtonHtml()}
@@ -207,8 +207,8 @@ function renderHeaderAuth() {
         <i data-lucide="log-out" class="w-4 h-4"></i>
       </button>
     `;
+    mobileQuick.insertAdjacentHTML("beforeend", bellButton("mobile-bell-btn"));
     mobile.innerHTML = `
-      ${bellButton("mobile-bell-btn")}
       <button type="button" id="mobile-portal-btn" class="flex-1 py-2 px-3 rounded-lg bg-[#0B2C52] text-white text-sm font-semibold">My Dashboard</button>
       <button type="button" id="mobile-logout-btn" data-logout class="py-2 px-3 rounded-lg bg-rose-50 text-rose-700 text-sm font-semibold">Logout</button>
     `;
@@ -293,7 +293,7 @@ function bindNavigationEvents() {
     btn.addEventListener("click", () => openTab("dashboard"));
   });
   document.querySelectorAll("#header-bell-btn, #mobile-bell-btn").forEach(btn => {
-    btn.addEventListener("click", () => openTab("notifications"));
+    btn.addEventListener("click", () => notificationMenu.toggle(btn));
   });
 }
 

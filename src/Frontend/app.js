@@ -17,8 +17,11 @@ function renderApp() {
   }
   const supportLink = document.getElementById("support-phone");
   if (supportLink) {
-    const phone = state.publicSettings?.support_phone || "01212100574";
-    supportLink.href = "tel:" + phone.replace(/[^+0-9]/g, "");
+    const phone = state.publicSettings?.support_phone || "";
+    supportLink.classList.toggle("hidden", !phone);
+    supportLink.classList.toggle("inline-flex", Boolean(phone));
+    if (phone) supportLink.href = "tel:" + phone.replace(/[^+0-9]/g, "");
+    else supportLink.removeAttribute("href");
     supportLink.querySelector("bdi").textContent = phone;
   }
   const root = document.getElementById("app-root");
@@ -101,6 +104,7 @@ document.getElementById("confirm-yes").addEventListener("click", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || document.getElementById("guest-booking-dialog")?.open) return;
+  if (notificationMenu.close(true)) return;
   if (!document.getElementById("booking-modal").classList.contains("hidden")) closeBookingModal();
   else if (!document.getElementById("confirm-modal").classList.contains("hidden")) closeModal();
   else setSidebar(false);

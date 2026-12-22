@@ -16,6 +16,35 @@ body {
 body.signed-in .guest-only {
   display: none;
 }
+/* Keep the wide hospital facade visible on portrait screens. */
+@media (orientation: portrait) {
+  #splash-screen {
+    padding-top: min(26vw, 22dvh);
+  }
+  #splash-screen > img {
+    height: min(66vw, 55dvh);
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+}
+html.dark #splash-screen #splash-progress,
+html.dark #splash-screen #skip-splash-btn {
+  background-color: white !important;
+  color: #0B2C52 !important;
+}
+#notification-dropdown:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: min(30rem, calc(100dvh - 6rem));
+  overflow-wrap: anywhere;
+}
+#notification-status:not(:empty) {
+  padding: .75rem 1rem;
+}
+#notification-list button:focus-visible {
+  outline: 2px solid #1D63B8;
+  outline-offset: -2px;
+}
 #main-footer {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

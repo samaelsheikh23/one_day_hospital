@@ -130,7 +130,7 @@ const createSessionState = () => ({
     hospitalName: "Damanhour University Hospital",
     displayName: "One Day Hospital",
     supportEmail: "",
-    supportPhone: "01212100574",
+    supportPhone: "",
     workingHours: "Saturday – Thursday · 09:00 AM – 10:00 PM",
     currency: "EGP",
     notifyPatients: true,

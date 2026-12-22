@@ -503,7 +503,7 @@ async function loadPortalDataForRole(role) {
           hospitalName: sysRes.hospital_name || "Damanhour University Hospital",
           displayName: sysRes.display_name || "One Day Hospital",
           supportEmail: sysRes.support_email || "",
-          supportPhone: sysRes.support_phone || "01212100574",
+          supportPhone: sysRes.support_phone || "",
           workingHours: sysRes.working_hours || "Saturday – Thursday · 09:00 AM – 10:00 PM",
           currency: sysRes.currency || "EGP",
           notifyPatients: sysRes.notify_patients !== false,

@@ -22,7 +22,7 @@ def frontend_asset(filename, content_type):
     def view(request):
         asset_path = settings.BASE_DIR.parent / 'Frontend' / filename
         if asset_path.is_file():
-            return HttpResponse(asset_path.read_text(encoding='utf-8'), content_type=content_type)
+            return HttpResponse(asset_path.read_bytes(), content_type=content_type)
         return HttpResponse(status=404)
     return view
 
@@ -39,6 +39,7 @@ urlpatterns = [
     path('api/health/', health, name='health'),
     path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config'),
     path('', frontend_index, name='frontend-index'),
+    path('hospital.png', frontend_asset('hospital.png', 'image/png'), name='frontend-splash'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
     path('js/<slug:name>.js', frontend_script, name='frontend-script'),

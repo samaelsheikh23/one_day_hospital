@@ -665,7 +665,7 @@ function renderAdminPortal() {
               <div><div class="text-xs text-slate-400">Hospital Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.hospitalName)}</div></div>
               <div><div class="text-xs text-slate-400">Website / Display Name</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.displayName)}</div></div>
               <div><div class="text-xs text-slate-400">Support Email</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportEmail || "—")}</div></div>
-              <div><div class="text-xs text-slate-400">Support Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportPhone || "01212100574")}</div></div>
+              <div><div class="text-xs text-slate-400">Support Phone</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.supportPhone || "—")}</div></div>
               <div><div class="text-xs text-slate-400">Working Hours</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}</div></div>
               <div><div class="text-xs text-slate-400">Currency</div><div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(ss.currency)}</div></div>
             </div>
@@ -702,7 +702,7 @@ function renderAdminPortal() {
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital Name</label><input type="text" id="ass-name" required value="${escapeHtml(ss.hospitalName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Website / Display Name</label><input type="text" id="ass-display" required value="${escapeHtml(ss.displayName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Email</label><input type="email" id="ass-email" value="${escapeHtml(ss.supportEmail || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Phone</label><input type="text" id="ass-phone" required value="${escapeHtml(ss.supportPhone || "01212100574")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Support Phone</label><input type="tel" id="ass-phone" value="${escapeHtml(ss.supportPhone || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Working Hours</label><input type="text" id="ass-hours" required value="${escapeHtml(ss.workingHours || "Saturday – Thursday · 09:00 AM – 10:00 PM")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">Currency</label>

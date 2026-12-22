@@ -238,7 +238,7 @@ function portalShell({ role, roleLabel, name, subtitle, items, tabAttr, tabClass
                       <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? "text-[#1D63B8]" : "text-slate-400"}"></i>
                       <span>${item.label}</span>
                     </span>
-                    ${item.badge ? `<span class="px-1.5 py-0.5 rounded-full bg-[#0B2C52] text-white text-[10px]">${item.badge}</span>` : ""}
+                    ${item.id === "notifications" ? `<span data-notification-count ${item.badge ? "" : "hidden"} class="px-1.5 py-0.5 rounded-full bg-[#0B2C52] text-white text-[10px]">${item.badge}</span>` : ""}
                   </button>`;
               }).join("")}
             </nav>

@@ -17,8 +17,8 @@ class SettingsTests(BaseAPITestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data['currency'], 'EGP')
         self.assertEqual(r.data['time_zone'], 'Africa/Cairo')
-        self.assertIn('support_email', r.data)
-        self.assertIn('support_phone', r.data)
+        self.assertEqual(r.data['support_email'], 'info@onedayhospital.dmu.edu.eg')
+        self.assertEqual(r.data['support_phone'], '')
         self.assertIn('working_hours', r.data)
         self.assertNotIn('password_min_length', r.data)
 
@@ -40,6 +40,8 @@ class SettingsTests(BaseAPITestCase):
         self.assertFalse(r.data['email_notifications'])
         pub = APIClient().get('/api/settings/public/').data
         self.assertEqual(pub['support_email'], 'help@gmail.com')
+        self.assertEqual(c.put('/api/settings/', {'support_phone': ''}, format='json').status_code, 200)
+        self.assertEqual(APIClient().get('/api/settings/public/').data['support_phone'], '')
 
     def test_admin_updates_with_validation_and_it_takes_effect(self):
         c = self.as_user(self.admin)
@@ -205,7 +207,8 @@ class AssistantChatTests(BaseAPITestCase):
         request.side_effect = TimeoutError
         fallback = client.post(url, {'message': 'Clinic working hours', 'use_ai': True}, format='json').data
         self.assertEqual(fallback['source'], 'database')
-        self.assertIn('01212100574', fallback['reply'])
+        self.assertIn('info@onedayhospital.dmu.edu.eg', fallback['reply'])
+        self.assertNotIn('Phone:', fallback['reply'])
         for message, lang, label in [
             ('What are the clinic hours?', 'en', '10:00 PM'),
             ('How do I book?', 'en', 'Confirm Booking'),
@@ -262,7 +265,8 @@ class AssistantChatTests(BaseAPITestCase):
         payload = json.loads(req.data)
         self.assertEqual(payload['model'], 'test-model')
         self.assertFalse(payload['stream'])
-        self.assertIn('01212100574', payload['messages'][0]['content'])
+        self.assertIn('info@onedayhospital.dmu.edu.eg', payload['messages'][0]['content'])
+        self.assertNotIn('Support phone:', payload['messages'][0]['content'])
         self.assertIn('أحمد حسن', payload['messages'][0]['content'])
         self.assertEqual(payload['messages'][-3]['content'], 'مين دكتور العظام؟')
         self.assertNotIn('APT-', str(payload))
@@ -397,7 +401,7 @@ class ContactSupportTests(BaseAPITestCase):
     def test_disabled_mail_does_not_publish_or_store_a_private_inbox(self):
         from core.models import ContactMessage
 
-        self.assertEqual(APIClient().get('/api/settings/public/').data['support_email'], '')
+        self.assertEqual(APIClient().get('/api/settings/public/').data['support_email'], 'info@onedayhospital.dmu.edu.eg')
         result = APIClient().post('/api/contact/', {
             'name': 'Ali Hassan', 'email': 'ali@example.org',
             'subject': 'Clinic hours', 'message': 'When does the clinic open?',

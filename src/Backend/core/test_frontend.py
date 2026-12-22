@@ -19,6 +19,12 @@ class LocalScripts(HTMLParser):
 
 @skipUnless((settings.BASE_DIR.parent / 'Frontend').is_dir(), 'Backend-only deployment')
 class FrontendAssetsTests(SimpleTestCase):
+    def test_splash_uses_the_same_image_as_the_static_site(self):
+        self.assertContains(self.client.get('/'), 'src="hospital.png"')
+        response = self.client.get('/hospital.png')
+        self.assertEqual(response['Content-Type'], 'image/png')
+        self.assertEqual(response.content, (settings.BASE_DIR.parent / 'Frontend' / 'hospital.png').read_bytes())
+
     def test_local_page_serves_all_scripts_once_before_boot(self):
         parser = LocalScripts()
         parser.feed(self.client.get('/').content.decode())
