@@ -46,9 +46,6 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-max max-w-[92vw]"></div>
-
   <!-- Booking Confirmation Modal -->
   <div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" aria-describedby="booking-message" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100 fade-in">
@@ -127,6 +124,11 @@
       <div id="mobile-auth-area" class="flex flex-wrap gap-2"></div>
     </div>
   </header>
+
+  <!-- Keep notifications below the header even when the mobile menu expands. -->
+  <div class="relative z-[60] shrink-0 pointer-events-none">
+    <div id="toast-container" role="status" aria-live="polite" class="absolute top-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 w-max max-w-[92vw]"></div>
+  </div>
 
   <!-- Scrollable Main Content -->
   <main id="app-root" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth"></main>
