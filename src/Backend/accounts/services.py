@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
+from django.core import signing
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import get_connection, send_mail
 from django.core.validators import validate_email
@@ -404,6 +405,7 @@ def send_phone_otp(phone_number, *, portal=None):
 
     user = find_user_by_phone(phone_number, portal=portal)
     record, code = _issue_code(PhoneLoginOTP, user, phone_number=normalize_phone(phone_number))
+    delivery_token = None
     ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if not getattr(settings, 'TESTING', False):
         if sms.is_sms_configured():
@@ -416,7 +418,9 @@ def send_phone_otp(phone_number, *, portal=None):
             else:
                 otp_text = f'Your One Day Hospital login OTP is {code}. Valid for {ttl} minutes.'
             try:
-                sms.send_sms(user.phone_number, otp_text)
+                receipt = sms.send_sms(user.phone_number, otp_text)
+                if sms.active_sms_provider() == 'httpsms':
+                    delivery_token = signing.dumps([record.pk, receipt], salt='login-sms-status')
             except sms.SMSDeliveryError:
                 PhoneLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
                 raise
@@ -430,7 +434,24 @@ def send_phone_otp(phone_number, *, portal=None):
                     'Please sign in with your email and password or contact support.'
                 ),
             )
-    return user, code
+    return user, delivery_token
+
+
+def phone_otp_status(token):
+    from . import sms
+
+    try:
+        record_id, message_id = signing.loads(token, salt='login-sms-status', max_age=120)
+    except signing.BadSignature:
+        raise ValidationError({'detail': 'Invalid or expired delivery reference.'}) from None
+    active = PhoneLoginOTP.objects.filter(pk=record_id, used_at__isnull=True)
+    if not active.exists() or sms.active_sms_provider() != 'httpsms':
+        return 'unavailable'
+    delivery = sms.httpsms_status(message_id)
+    if delivery == 'failed':
+        # Only invalidate this request, even if the user already requested a new code.
+        active.update(used_at=timezone.now())
+    return delivery
 
 
 def _consume_login_code(model, user, code, **fields):

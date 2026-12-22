@@ -228,8 +228,9 @@ function renderLogin() {
       ` : state.loginOtpStep === "verify" ? `
         <div class="space-y-3.5">
           <div class="bg-[#EAF2FC] border border-blue-200 rounded-xl p-3 text-xs text-slate-700">
-            ${emailCode ? "Enter the 6-digit code sent to your registered email" : state.loginOtpChannel === "whatsapp" ? "Enter the 6-digit OTP sent via WhatsApp to" : "Enter the 6-digit OTP sent to"}
+            ${emailCode ? "Enter the 6-digit code sent to your registered email" : state.loginOtpChannel === "whatsapp" ? "Enter the 6-digit OTP sent via WhatsApp to" : "SMS verification for"}
             <bdi class="font-semibold break-all">${escapeHtml(emailCode ? state.loginEmail : state.loginOtpMaskedPhone || state.loginPhone)}</bdi>
+            ${!emailCode && state.loginOtpChannel === "sms" ? '<p id="sms-delivery" role="status" class="mt-1 font-semibold"></p>' : ""}
             <p class="mt-1">Codes expire after 10 minutes. Wait one minute before requesting another.</p>
           </div>
           <form id="login-otp-verify-form" class="space-y-4">
@@ -243,7 +244,7 @@ function renderLogin() {
             </button>
           </form>
           <div class="flex items-center justify-between text-xs pt-1">
-            <button type="button" id="resend-login-otp-btn" class="font-semibold text-[#1D63B8] hover:underline">Resend OTP</button>
+            <button type="button" id="resend-login-otp-btn" class="font-semibold text-[#1D63B8] hover:underline disabled:opacity-60 disabled:cursor-not-allowed">Resend OTP</button>
             <button type="button" id="change-login-phone-btn" class="text-slate-500 hover:text-[#0B2C52]">${emailCode ? "Change email address" : "Change phone number"}</button>
           </div>
         </div>

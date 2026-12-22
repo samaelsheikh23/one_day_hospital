@@ -26,6 +26,7 @@ The public settings endpoint exposes `email_enabled`, `phone_otp_enabled` and `g
 
 - `POST /api/accounts/email-otp/request/` accepts `email` and optionally `portal`. Only an active account in the selected portal receives an email.
 - `POST /api/accounts/login-otp/request/` accepts `phone_number` and optionally `portal`. The gateway can queue the SMS before the device sends it.
+- For httpSMS, pass the returned `delivery_token` to `POST /api/accounts/login-otp/status/` within two minutes. The response contains only `status`. A message can be `pending`, `sent`, `delivered` or `failed`. Only `delivered` confirms receipt. A failed delivery invalidates that code. A temporary lookup error returns `unknown` and leaves the code usable. A used or replaced code returns `unavailable`.
 - Replace `request/` with `verify/` and send the same fields plus `code` to get access and refresh tokens. Login and password recovery use separate single-use codes. Codes expire after ten minutes and five failed attempts.
 - Allow one minute between requests. Each account can request up to five SMS codes and ten email login codes in 24 hours. The installation caps SMS requests at `OTP_SMS_DAILY_LIMIT` (default 20) for the same period.
 - `POST /api/accounts/oauth/google/` accepts the Google access token and selected portal. The server verifies the application and email before assigning a session.

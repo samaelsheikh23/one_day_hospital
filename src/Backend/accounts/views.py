@@ -176,7 +176,7 @@ class PhoneOTPRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
         try:
-            user, _ = services.send_phone_otp(
+            user, delivery_token = services.send_phone_otp(
                 d['phone_number'],
                 portal=d.get('portal') or None,
             )
@@ -187,14 +187,25 @@ class PhoneOTPRequestView(APIView):
         detail = (
             'Verification OTP sent to your WhatsApp.'
             if channel == 'whatsapp'
-            else 'Verification OTP sent via SMS to your phone number.'
+            else 'SMS requested. Delivery may take a moment.'
         )
         return Response({
             'detail': detail,
             'channel': channel,
             'masked_phone': services.mask_phone(user.phone_number),
+            'delivery_token': delivery_token,
             'expires_in_minutes': dj_settings.PASSWORD_RESET_CODE_TTL_MINUTES,
         })
+
+
+class PhoneOTPStatusView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        token = request.data.get('delivery_token') if isinstance(request.data, dict) else None
+        if not isinstance(token, str) or not token or len(token) > 256:
+            raise ValidationError({'detail': 'Invalid or expired delivery reference.'})
+        return Response({'status': services.phone_otp_status(token)})
 
 
 class PhoneOTPVerifyView(APIView):

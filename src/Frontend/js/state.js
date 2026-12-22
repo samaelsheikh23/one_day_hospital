@@ -64,6 +64,7 @@ const createSessionState = () => ({
   loginOtpStep: "request",
   loginOtpMaskedPhone: "",
   loginOtpChannel: "",
+  loginSms: null,
   tempReg: null,
   pendingBooking: null,
   chatbotOpen: false,

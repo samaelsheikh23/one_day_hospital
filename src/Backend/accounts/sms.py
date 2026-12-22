@@ -5,8 +5,12 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
+from uuid import UUID
 
 from django.conf import settings
+
+SMS_UNAVAILABLE = 'SMS delivery failed. Sign in with your password or use email OTP if available.'
+HTTPSMS_FAILURES = {'failed', 'expired', 'cancelled'}
 
 
 class SMSDeliveryError(Exception):
@@ -160,18 +164,47 @@ def _send_via_httpsms(to_phone, message):
         else:
             senders.append(fallback)
 
-    last_error = None
-    for sender in senders:
+    for index, sender in enumerate(senders):
         try:
-            return _post_json(
+            response = _post_json(
                 'https://api.httpsms.com/v1/messages/send',
                 {'content': message, 'from': sender, 'to': to_phone},
                 {'x-api-key': _cfg('HTTPSMS_API_KEY')},
                 'httpSMS',
             )
         except SMSDeliveryError as exc:
-            last_error = exc
-    raise last_error
+            # A timeout can mean the first SIM already queued the message.
+            if index == 0 and len(senders) > 1 and getattr(exc.__cause__, 'code', None) in (400, 422):
+                continue
+            raise
+        data = response.get('data') if isinstance(response, dict) else None
+        if (not isinstance(data, dict) or response.get('status', 'success') != 'success'
+                or data.get('status') in HTTPSMS_FAILURES):
+            raise SMSDeliveryError('httpSMS did not accept the SMS.', user_message=SMS_UNAVAILABLE)
+        try:
+            return str(UUID(str(data.get('id'))))
+        except ValueError:
+            raise SMSDeliveryError('Missing httpSMS message ID.', user_message=SMS_UNAVAILABLE) from None
+
+
+def httpsms_status(message_id):
+    """Read one outgoing message. Never return or log the gateway's message content."""
+    request = urllib.request.Request(
+        f'https://api.httpsms.com/v1/messages/{UUID(message_id)}',
+        headers={'x-api-key': _cfg('HTTPSMS_API_KEY'), 'Accept': 'application/json'},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=4) as response:
+            result = json.load(response)
+    except (OSError, ValueError):
+        return 'unknown'
+    data = result.get('data') if isinstance(result, dict) else None
+    if not isinstance(data, dict) or data.get('id') != message_id:
+        return 'unknown'
+    status = data.get('status')
+    if status in HTTPSMS_FAILURES:
+        return 'failed'
+    return status if status in ('sent', 'delivered') else 'pending'
 
 
 def _send_via_smsgate(to_phone, message):

@@ -7,6 +7,7 @@ urlpatterns = [
     path('email-otp/request/', views.EmailOTPRequestView.as_view(), name='email-otp-request'),
     path('email-otp/verify/', views.EmailOTPVerifyView.as_view(), name='email-otp-verify'),
     path('login-otp/request/', views.PhoneOTPRequestView.as_view(), name='login-otp-request'),
+    path('login-otp/status/', views.PhoneOTPStatusView.as_view(), name='login-otp-status'),
     path('login-otp/verify/', views.PhoneOTPVerifyView.as_view(), name='login-otp-verify'),
     path('oauth/google/', views.GoogleOAuthView.as_view(), name='oauth-google'),
     path('oauth/apple/', views.AppleOAuthView.as_view(), name='oauth-apple'),

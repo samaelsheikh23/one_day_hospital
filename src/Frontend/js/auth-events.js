@@ -1,3 +1,47 @@
+// Keep the form and any digits already typed in place while the Android gateway sends the SMS.
+function updateSmsStatus() {
+  const label = document.getElementById("sms-delivery");
+  if (!label || !state.loginSms) return;
+  const messages = {
+    pending: "SMS requested. Delivery may take a moment.",
+    sent: "SMS sent. Enter the 6-digit code when it arrives.",
+    delivered: "SMS delivered. Enter the 6-digit code.",
+    failed: "SMS delivery failed. Sign in with your password or use email OTP if available.",
+    unknown: "Delivery is unconfirmed. Enter the code if it arrives or try another sign-in method.",
+  };
+  const { status } = state.loginSms;
+  label.textContent = state.lang === "ar" ? trText(messages[status]) : messages[status];
+  label.classList.toggle("text-rose-700", status === "failed");
+  document.getElementById("login-otp-verify-form").hidden = status === "failed";
+}
+
+async function trackLoginSms(sms) {
+  const current = () => state.loginSms === sms && state.loginOtpStep === "verify"
+    && state.route === "login" && state.loginMethod === "phone";
+  for (const delay of [2500, 5000, 10000, 15000, 15000, 15000]) {
+    await new Promise(resolve => setTimeout(resolve, delay));
+    if (!current()) return;
+    try {
+      const result = await apiRequest("/api/accounts/login-otp/status/", {
+        method: "POST", auth: false, body: { delivery_token: sms.token },
+      });
+      if (!current()) return;
+      if (["sent", "delivered", "failed"].includes(result.status)) {
+        sms.status = result.status;
+        updateSmsStatus();
+        return;
+      }
+      if (result.status === "unavailable") break;
+    } catch (err) {
+      if (err.status === 400 || err.status === 404) break;
+    }
+  }
+  if (current()) {
+    sms.status = "unknown";
+    updateSmsStatus();
+  }
+}
+
 function bindAuthEvents() {
   // Role tabs on Staff Login
   document.querySelectorAll(".role-tab-btn").forEach(btn => {
@@ -227,9 +271,13 @@ function bindAuthEvents() {
       if (!button.isConnected) return;
       state.loginOtpMaskedPhone = res.masked_phone || "";
       state.loginOtpChannel = res.channel;
+      state.loginSms = res.channel === "sms" ? {
+        token: res.delivery_token, status: "pending", resendAt: Date.now() + 60000,
+      } : null;
       state.loginOtpStep = "verify";
-      showToast(res.channel === "email" ? "If the account exists, a sign-in code was sent."
-        : res.channel === "whatsapp" ? "Verification OTP sent to your WhatsApp" : "SMS requested. Delivery may take a moment.", "info");
+      if (state.loginSms?.token) trackLoginSms(state.loginSms);
+      if (!state.loginSms) showToast(res.channel === "email" ? "If the account exists, a sign-in code was sent."
+        : "Verification OTP sent to your WhatsApp", "info");
     } catch (err) {
       if (!button.isConnected) return;
       state.errors.auth = err.message;
@@ -293,7 +341,20 @@ function bindAuthEvents() {
     renderApp();
   });
 
-  document.getElementById("resend-login-otp-btn")?.addEventListener("click", e => requestLoginCode(e.currentTarget));
+  const resend = document.getElementById("resend-login-otp-btn");
+  if (resend && state.loginMethod === "phone" && state.loginSms) {
+    updateSmsStatus();
+    const countdown = () => {
+      if (!resend.isConnected) return;
+      const seconds = Math.max(0, Math.ceil((state.loginSms.resendAt - Date.now()) / 1000));
+      resend.disabled = seconds > 0;
+      const label = state.lang === "ar" ? trText("Resend OTP") : "Resend OTP";
+      resend.textContent = seconds ? `${label} (${seconds})` : label;
+      if (seconds) setTimeout(countdown, 1000);
+    };
+    countdown();
+  }
+  resend?.addEventListener("click", e => requestLoginCode(e.currentTarget));
 
   document.getElementById("login-otp-verify-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

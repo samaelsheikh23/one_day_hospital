@@ -1,6 +1,9 @@
 import datetime as dt
+import json
+from unittest.mock import MagicMock, patch
 
 from django.core import mail
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -469,7 +472,8 @@ class EmailOTPLoginTests(BaseAPITestCase):
 
 class PhoneOTPLoginTests(BaseAPITestCase):
 
-    def test_phone_otp_request_and_verify_returns_jwt(self):
+    @patch('accounts.services.secrets.randbelow', return_value=123456)
+    def test_phone_otp_request_and_verify_returns_jwt(self, _random):
         self.patient_user.phone_number = '010 1234 5678'
         self.patient_user.save()
         c = APIClient()
@@ -490,9 +494,8 @@ class PhoneOTPLoginTests(BaseAPITestCase):
         }, format='json')
         self.assertEqual(bad.status_code, 400)
 
-        # Retrieve freshly generated OTP (request again to be certain of code in DEBUG or service)
-        from accounts.services import send_phone_otp
-        _, code = send_phone_otp('01012345678', portal='patient')
+        code = '123456'
+        self.assertNotIn(code, str(req.data))
 
         # Portal mismatch fails
         wrong_portal = c.post('/api/accounts/login-otp/verify/', {
@@ -546,8 +549,9 @@ class PhoneOTPLoginTests(BaseAPITestCase):
 
         # Phone OTP verify works with Arabic-Indic digits too
         from accounts.services import send_phone_otp
-        _, code = send_phone_otp('٠١٠ ١٢٣٤ ٥٦٧٨', portal='patient')
-        ar_code = code.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+        with patch('accounts.services.secrets.randbelow', return_value=12345):
+            send_phone_otp('٠١٠ ١٢٣٤ ٥٦٧٨', portal='patient')
+        ar_code = '٠١٢٣٤٥'
         res = APIClient().post('/api/accounts/login-otp/verify/', {
             'phone_number': '٠١٠١٢٣٤٥٦٧٨',
             'code': ar_code,
@@ -557,10 +561,6 @@ class PhoneOTPLoginTests(BaseAPITestCase):
         self.assertIn('access', res.data)
 
     def test_phone_otp_sends_real_sms_without_exposing_dev_otp(self):
-        import json
-        from unittest.mock import MagicMock, patch
-        from django.test import override_settings
-
         fake_resp = MagicMock()
         fake_resp.read.return_value = json.dumps({'sid': 'SM123'}).encode('utf-8')
         fake_resp.__enter__.return_value = fake_resp
@@ -596,8 +596,6 @@ class PhoneOTPLoginTests(BaseAPITestCase):
         self.assertIn('login+OTP+is+', body_str)
 
     def test_missing_sms_or_smtp_config_is_rejected_outside_testing(self):
-        from django.test import override_settings
-
         with override_settings(
             TESTING=False,
             GREENAPI_ID_INSTANCE='',
@@ -634,12 +632,8 @@ class PhoneOTPLoginTests(BaseAPITestCase):
             self.assertNotIn('EMAIL_HOST', mail_err.data['detail'])
 
     def test_phone_otp_sends_via_httpsms_and_smsgate(self):
-        import json
-        from unittest.mock import MagicMock, patch
-        from django.test import override_settings
-
         fake_resp = MagicMock()
-        fake_resp.read.return_value = json.dumps({'data': {'id': 'msg-1'}}).encode('utf-8')
+        fake_resp.read.return_value = json.dumps({'data': {'id': '01ddbc5d-ea86-47db-8faf-d21c223fb743'}}).encode()
         fake_resp.__enter__.return_value = fake_resp
         fake_resp.__exit__.return_value = False
 
@@ -752,6 +746,76 @@ class PhoneOTPLoginTests(BaseAPITestCase):
         ok_confirm = c.post('/api/accounts/password-reset/confirm/', {
             'email': 'sama@example.test', 'code': code, 'new_password': 'FifthAttempt1x'}, format='json')
         self.assertEqual(ok_confirm.status_code, 200, ok_confirm.data)
+
+
+@override_settings(TESTING=False, GREENAPI_ID_INSTANCE='', TWILIO_ACCOUNT_SID='',
+                   HTTPSMS_API_KEY='test-key', HTTPSMS_FROM_NUMBER='01099998888',
+                   HTTPSMS_FALLBACK_FROM_NUMBER='01299998888')
+class SMSDeliveryTests(BaseAPITestCase):
+    request_url = '/api/accounts/login-otp/request/'
+    status_url = '/api/accounts/login-otp/status/'
+    number = {'phone_number': '01012345678', 'portal': 'patient'}
+    message_id = '01ddbc5d-ea86-47db-8faf-d21c223fb743'
+
+    def response(self, status):
+        result = MagicMock()
+        result.__enter__.return_value.read.return_value = json.dumps({
+            'data': {'id': self.message_id, 'status': status, 'content': 'private SMS text'},
+        }).encode()
+        return result
+
+    def request_code(self):
+        with patch('urllib.request.urlopen', return_value=self.response('pending')), \
+                patch('accounts.services.secrets.randbelow', return_value=123456):
+            response = self.client.post(self.request_url, self.number)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('sent', response.data['detail'])
+        self.assertNotIn('123456', str(response.data))
+        return {'delivery_token': response.data['delivery_token']}
+
+    def test_pending_then_failed_blocks_only_the_failed_code(self):
+        token = self.request_code()
+        for status in ('pending', 'failed'):
+            with patch('urllib.request.urlopen', return_value=self.response(status)) as read:
+                result = self.client.post(self.status_url, token)
+            self.assertEqual(result.data, {'status': status})
+            self.assertEqual(read.call_args.args[0].get_method(), 'GET')
+            self.assertTrue(read.call_args.args[0].full_url.endswith('/messages/' + self.message_id))
+        result = self.client.post('/api/accounts/login-otp/verify/', {**self.number, 'code': '123456'})
+        self.assertEqual(result.status_code, 400)
+
+    def test_temporary_status_outage_does_not_invalidate_a_delivered_code(self):
+        token = self.request_code()
+        with patch('urllib.request.urlopen', side_effect=TimeoutError):
+            self.assertEqual(self.client.post(self.status_url, token).data, {'status': 'unknown'})
+        for status in ('sent', 'delivered'):
+            with patch('urllib.request.urlopen', return_value=self.response(status)):
+                self.assertEqual(self.client.post(self.status_url, token).data, {'status': status})
+        verified = self.client.post('/api/accounts/login-otp/verify/', {**self.number, 'code': '123456'})
+        self.assertEqual(verified.status_code, 200)
+
+    def test_invalid_expired_and_superseded_references_never_query_the_gateway(self):
+        token = self.request_code()
+        with patch('urllib.request.urlopen') as read:
+            for invalid in ('', self.message_id, token['delivery_token'] + 'x'):
+                self.assertEqual(self.client.post(self.status_url, {'delivery_token': invalid}).status_code, 400)
+            with patch('django.core.signing.time.time', return_value=timezone.now().timestamp() + 130):
+                self.assertEqual(self.client.post(self.status_url, token).status_code, 400)
+            self.request_code()
+            self.assertEqual(self.client.post(self.status_url, token).data, {'status': 'unavailable'})
+            read.assert_not_called()
+
+    def test_ambiguous_send_timeout_does_not_queue_a_second_sms(self):
+        with patch('urllib.request.urlopen', side_effect=TimeoutError) as send:
+            self.assertEqual(self.client.post(self.request_url, self.number).status_code, 400)
+            send.assert_called_once()
+
+    def test_gateway_rejection_cannot_show_as_success(self):
+        with patch('urllib.request.urlopen', return_value=self.response('failed')):
+            result = self.client.post(self.request_url, self.number)
+        self.assertEqual(result.status_code, 400)
+        self.assertNotIn('private SMS text', str(result.data))
+        self.assertNotIn('delivery_token', result.data)
 
 
 class PatientIdentifiersTests(BaseAPITestCase):
