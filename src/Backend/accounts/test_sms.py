@@ -1,7 +1,7 @@
 """Gateway behavior at the transport boundary. No network access is needed."""
 
 import json
-from unittest.mock import patch
+from unittest.mock import create_autospec, patch
 from urllib.parse import parse_qs
 
 from django.test import SimpleTestCase, override_settings
@@ -22,6 +22,12 @@ DISABLED = {key: '' for config in PROVIDERS.values() for key in config}
 
 @override_settings(**DISABLED, HTTPSMS_FALLBACK_FROM_NUMBER='', SMS_WEBHOOK_API_KEY='')
 class GatewayTests(SimpleTestCase):
+    def test_sender_only_needs_an_injected_gateway(self):
+        gateway = create_autospec(sms.MessageGateway, instance=True)
+        sender = sms.MessageSender(gateway)
+        self.assertIs(sender.send('010 0000 0002', 'hello'), gateway.send.return_value)
+        gateway.send.assert_called_once_with('+201000000002', 'hello')
+
     def test_provider_order_and_message_formats(self):
         phone = '+201000000002'
         for index, provider in enumerate(PROVIDERS):
