@@ -241,6 +241,8 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '').strip() or 587)
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '').strip() or 15)
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER or 'no-reply@example.org'
+CONTACT_US_SMTP_ENABLED = not TESTING and env_bool('CONTACT_US_SMTP_ENABLED', False)
+# IT Support has a separate inbox. Contact Us uses the hospital's public support_email.
 SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip() or EMAIL_HOST_USER
 
 AUTH_USER_MODEL = 'accounts.User'

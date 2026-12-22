@@ -117,6 +117,7 @@ Run the Django checks and test suite from `src/Backend`. The PostgreSQL user nee
 | --- | --- |
 | Google sign-in | Set `GOOGLE_CLIENT_ID` and allow the frontend origin in the OAuth client. |
 | Email codes | Set `OTP_SMTP_ENABLED=True` and supply the SMTP settings on the server. |
+| Contact Us | Messages go to the hospital email in website settings. Set `CONTACT_US_SMTP_ENABLED=True` to use the server's SMTP settings when general email is disabled. A blank hospital email saves inquiries without forwarding them. IT Support uses `SUPPORT_EMAIL` separately. |
 | SMS codes | Configure `HTTPSMS_API_KEY` and `HTTPSMS_FROM_NUMBER`. The Android gateway must stay connected. Carrier charges may apply. |
 | Assistant | Set `ASSISTANT_PROVIDER=gemini` and `GEMINI_API_KEY` on the server. The default model is `gemini-3.1-flash-lite`. Use `rules` for directory answers only or `ollama` for a local model. |
 

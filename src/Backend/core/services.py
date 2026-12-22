@@ -1,5 +1,7 @@
 """System settings with typed defaults, plus the role/permission matrix."""
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from rest_framework.exceptions import ValidationError
 
 from .models import SystemSetting
@@ -105,6 +107,11 @@ def validate_setting(key, value):
             raise ValidationError({key: f"Must be one of: {', '.join(d['choices'])}."})
         if len(value) > d.get('max_length', 255):
             raise ValidationError({key: 'Too long.'})
+        if key == 'support_email':
+            try:
+                validate_email(value)
+            except DjangoValidationError as exc:
+                raise ValidationError({key: 'Enter a valid email address.'}) from exc
     return value
 
 

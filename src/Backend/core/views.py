@@ -2,7 +2,7 @@ import logging
 import uuid
 
 from django.conf import settings as dj_settings
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMessage, get_connection
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -183,8 +183,15 @@ class ContactMessageView(APIView):
             raise ValidationError({'message': 'Message is too long (max 3000 characters).'})
 
         user = request.user if request.user.is_authenticated else None
-        support_email = dj_settings.SUPPORT_EMAIL
-        deliver = bool(support_email) and dj_settings.EMAIL_BACKEND != 'django.core.mail.backends.dummy.EmailBackend'
+        backend = dj_settings.EMAIL_BACKEND
+        if source == ContactMessage.Source.IT_SUPPORT:
+            support_email = dj_settings.SUPPORT_EMAIL
+        else:
+            support_email = services.get_setting('support_email')
+            if dj_settings.CONTACT_US_SMTP_ENABLED:
+                backend = 'django.core.mail.backends.smtp.EmailBackend'
+
+        deliver = bool(support_email) and backend != 'django.core.mail.backends.dummy.EmailBackend'
 
         record = ContactMessage.objects.create(
             name=name,
@@ -193,7 +200,7 @@ class ContactMessageView(APIView):
             message=message,
             source=source,
             user=user,
-            emailed_to=support_email if deliver else '',
+            emailed_to='',
         )
 
         if not deliver:
@@ -215,7 +222,6 @@ class ContactMessageView(APIView):
             f'Subject: {subject}\n\n'
             f'Message:\n{message}\n'
         )
-        is_smtp = dj_settings.EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend'
         try:
             mail = EmailMessage(
                 subject=f'[One Day Hospital - {source_label}] {subject}',
@@ -223,8 +229,10 @@ class ContactMessageView(APIView):
                 from_email=dj_settings.DEFAULT_FROM_EMAIL,
                 to=[support_email],
                 reply_to=[email],
+                connection=get_connection(backend=backend),
             )
-            mail.send(fail_silently=not is_smtp)
+            if not mail.send(fail_silently=False):
+                raise RuntimeError('Support email was not accepted.')
         except Exception:
             logger.exception('Failed to send support inquiry email for ContactMessage #%s', record.pk)
             return Response(
@@ -232,6 +240,8 @@ class ContactMessageView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        record.emailed_to = support_email
+        record.save(update_fields=['emailed_to'])
         return Response(
             {
                 'id': record.pk,

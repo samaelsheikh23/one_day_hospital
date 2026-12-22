@@ -1,10 +1,13 @@
 import json
 from unittest.mock import patch
 
+from django.core import mail
+from django.core.mail.backends.locmem import EmailBackend
 from django.test import override_settings
 from rest_framework.test import APIClient
 
 from appointments.models import Appointment
+from core.models import ContactMessage
 from core.testing import BaseAPITestCase
 from notifications.models import Notification
 from specialties.models import Specialty
@@ -45,6 +48,7 @@ class SettingsTests(BaseAPITestCase):
 
     def test_admin_updates_with_validation_and_it_takes_effect(self):
         c = self.as_user(self.admin)
+        self.assertEqual(c.put('/api/settings/', {'support_email': 'invalid'}, format='json').status_code, 400)
         self.assertEqual(c.put('/api/settings/', {'booking_window_days': 0}, format='json').status_code, 400)
         self.assertEqual(c.put('/api/settings/', {'nope': 1}, format='json').status_code, 400)
         self.assertEqual(c.put('/api/settings/', {'currency': 'GBP'}, format='json').status_code, 400)
@@ -60,7 +64,6 @@ class SettingsTests(BaseAPITestCase):
         self.assertEqual(r.status_code, 400)
 
     def test_notify_patients_switch_controls_email(self):
-        from django.core import mail
         self.as_user(self.admin).put('/api/settings/', {'notify_patients': False}, format='json')
         mail.outbox.clear()
         self.book(self.patient_user, self.slot())
@@ -397,25 +400,64 @@ class AssistantChatTests(BaseAPITestCase):
 
 class ContactSupportTests(BaseAPITestCase):
 
+    inquiry = {
+        'name': 'Ali Hassan', 'email': 'ali@example.org',
+        'subject': 'Clinic hours', 'message': 'When does the clinic open?',
+    }
+
+    @override_settings(SUPPORT_EMAIL='old-inbox@example.org')
+    def test_contact_us_uses_the_hospital_address_and_replies_to_the_visitor(self):
+        result = APIClient().post('/api/contact/', {
+            **self.inquiry, 'source': 'contact', 'to': 'other@example.org',
+        }, format='json')
+        self.assertEqual(result.status_code, 201, result.data)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].recipients(), ['info@onedayhospital.dmu.edu.eg'])
+        self.assertEqual(mail.outbox[0].reply_to, ['ali@example.org'])
+        self.assertEqual(ContactMessage.objects.get(pk=result.data['id']).emailed_to, mail.outbox[0].to[0])
+
+    @override_settings(SUPPORT_EMAIL='old-inbox@example.org')
+    def test_contact_us_follows_admin_changes_without_falling_back_to_the_old_inbox(self):
+        admin = self.as_user(self.admin)
+        for address in ('hospital@example.org', ''):
+            updated = admin.patch('/api/settings/', {'support_email': address}, format='json')
+            self.assertEqual(updated.status_code, 200, updated.data)
+            result = APIClient().post('/api/contact/', self.inquiry, format='json')
+            self.assertEqual(result.status_code, 201, result.data)
+            self.assertEqual(ContactMessage.objects.get(pk=result.data['id']).emailed_to, address)
+        self.assertEqual([m.recipients() for m in mail.outbox], [['hospital@example.org']])
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend',
+                       CONTACT_US_SMTP_ENABLED=True, SUPPORT_EMAIL='it@example.org')
+    def test_contact_smtp_works_when_general_email_is_disabled(self):
+        client = APIClient()
+        with patch('core.views.get_connection', return_value=EmailBackend()) as smtp:
+            result = client.post('/api/contact/', self.inquiry, format='json')
+            self.assertEqual(result.status_code, 201, result.data)
+            client.post('/api/contact/', {**self.inquiry, 'source': 'it_support'}, format='json')
+        smtp.assert_called_once_with(backend='django.core.mail.backends.smtp.EmailBackend')
+        self.assertEqual([m.recipients() for m in mail.outbox], [['info@onedayhospital.dmu.edu.eg']])
+
+    @override_settings(CONTACT_US_SMTP_ENABLED=True)
+    def test_failed_delivery_keeps_inquiry_without_marking_it_sent_or_retrying_elsewhere(self):
+        with patch('core.views.get_connection') as smtp, self.assertLogs('core.views', level='ERROR'):
+            smtp.return_value.send_messages.return_value = 0
+            result = APIClient().post('/api/contact/', self.inquiry, format='json')
+        self.assertEqual(result.status_code, 400)
+        self.assertEqual(ContactMessage.objects.get().emailed_to, '')
+        smtp.return_value.send_messages.assert_called_once()
+
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend', SUPPORT_EMAIL='inbox@example.org')
     def test_disabled_mail_does_not_publish_or_store_a_private_inbox(self):
-        from core.models import ContactMessage
-
         self.assertEqual(APIClient().get('/api/settings/public/').data['support_email'], 'info@onedayhospital.dmu.edu.eg')
-        result = APIClient().post('/api/contact/', {
-            'name': 'Ali Hassan', 'email': 'ali@example.org',
-            'subject': 'Clinic hours', 'message': 'When does the clinic open?',
-        }, format='json')
+        result = APIClient().post('/api/contact/', self.inquiry, format='json')
         self.assertEqual(result.status_code, 201)
         self.assertNotIn('emailed_to', result.data)
         self.assertNotIn('demo', result.data['detail'].lower())
         self.assertEqual(ContactMessage.objects.get(pk=result.data['id']).emailed_to, '')
 
     @override_settings(SUPPORT_EMAIL='inbox@example.org')
-    def test_contact_and_it_support_sends_email_to_support(self):
-        from django.core import mail
-        from django.test import override_settings
-
+    def test_it_support_sends_email_to_support(self):
         c = APIClient()
         with override_settings(STRICT_AUTH_CONSTRAINTS=True):
             # Invalid addresses are rejected.
