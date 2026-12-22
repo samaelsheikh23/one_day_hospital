@@ -131,5 +131,6 @@ Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALL
 
 - **Software Engineering course** · [Team and responsibilities](TEAM.md) · [Project requirements](docs/requirements.md)
 - **Design and implementation** · [Architecture decision](docs/adr/ADR-001-layered-architecture.md) · [UML diagrams](docs/diagrams) · [API reference](src/Backend/docs/API.md)
+- **Engineering practices** · [Design patterns](docs/patterns.md) · [Refactoring log](docs/refactoring-log.md) · [Contributing](CONTRIBUTING.md)
 
 Potential future work includes appointment reminders, waiting lists and online payments.

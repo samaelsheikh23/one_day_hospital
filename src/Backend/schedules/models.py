@@ -5,6 +5,7 @@ from django.db.models import F, Q
 
 class Weekday(models.IntegerChoices):
     """Same numbering as Python's date.weekday(): Monday = 0 ... Sunday = 6."""
+
     MONDAY = 0, 'Monday'
     TUESDAY = 1, 'Tuesday'
     WEDNESDAY = 2, 'Wednesday'
@@ -17,9 +18,7 @@ class Weekday(models.IntegerChoices):
 class DoctorSchedule(models.Model):
     """One recurring weekly working window (a doctor can have several per day)."""
 
-    doctor = models.ForeignKey(
-        'accounts.DoctorProfile', on_delete=models.CASCADE, related_name='schedules'
-    )
+    doctor = models.ForeignKey('accounts.DoctorProfile', on_delete=models.CASCADE, related_name='schedules')
     weekday = models.PositiveSmallIntegerField(choices=Weekday.choices)
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -46,9 +45,7 @@ class ScheduleOverride(models.Model):
         DAY_OFF = 'day_off', 'Day off'
         CUSTOM_HOURS = 'custom_hours', 'Custom hours'
 
-    doctor = models.ForeignKey(
-        'accounts.DoctorProfile', on_delete=models.CASCADE, related_name='overrides'
-    )
+    doctor = models.ForeignKey('accounts.DoctorProfile', on_delete=models.CASCADE, related_name='overrides')
     date = models.DateField()
     kind = models.CharField(max_length=15, choices=Kind.choices)
     start_time = models.TimeField(null=True, blank=True)
@@ -58,11 +55,10 @@ class ScheduleOverride(models.Model):
     class Meta:
         ordering = ['date']
         constraints = [
-            models.UniqueConstraint(
-                fields=['doctor', 'date'], name='schedules_override_one_per_day'
-            ),
+            models.UniqueConstraint(fields=['doctor', 'date'], name='schedules_override_one_per_day'),
             models.CheckConstraint(
-                condition=Q(kind='day_off') | (
+                condition=Q(kind='day_off')
+                | (
                     Q(kind='custom_hours')
                     & Q(start_time__isnull=False)
                     & Q(end_time__isnull=False)
@@ -89,7 +85,5 @@ class BlockedSlot(models.Model):
     class Meta:
         ordering = ['start_at']
         constraints = [
-            models.UniqueConstraint(
-                fields=['doctor', 'start_at'], name='schedules_blocked_slot_unique'
-            ),
+            models.UniqueConstraint(fields=['doctor', 'start_at'], name='schedules_blocked_slot_unique'),
         ]

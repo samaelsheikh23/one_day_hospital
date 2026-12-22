@@ -24,6 +24,7 @@ def frontend_asset(filename, content_type):
         if asset_path.is_file():
             return HttpResponse(asset_path.read_bytes(), content_type=content_type)
         return HttpResponse(status=404)
+
     return view
 
 
@@ -37,14 +38,17 @@ def health(request):
 
 urlpatterns = [
     path('api/health/', health, name='health'),
-    path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config'),
+    path(
+        'config.js',
+        frontend_asset('config.js', 'application/javascript; charset=utf-8'),
+        name='frontend-config',
+    ),
     path('', frontend_index, name='frontend-index'),
     path('hospital.jpg', frontend_asset('hospital.jpg', 'image/jpeg'), name='frontend-splash'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
     path('js/<slug:name>.js', frontend_script, name='frontend-script'),
     path('admin/', admin.site.urls),
-
     path('api/accounts/', include('accounts.urls')),
     path('api/doctors/', include('accounts.doctor_urls')),
     path('api/doctors/', include('schedules.urls')),
@@ -55,7 +59,6 @@ urlpatterns = [
     path('api/contact/', ContactMessageView.as_view(), name='contact-message'),
     path('api/', include('appointments.urls')),
     path('api/', include('reports.urls')),
-
     # Login (email + password) and token refresh
     path('api/token/', LoginView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

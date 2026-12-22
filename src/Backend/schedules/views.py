@@ -1,4 +1,3 @@
-
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -22,7 +21,8 @@ from .serializers import BlockedSlotSerializer, OverrideSerializer, WindowSerial
 def get_doctor(pk):
     return get_object_or_404(
         DoctorProfile.objects.select_related('user', 'specialty'),
-        pk=pk, user__deleted_at__isnull=True,
+        pk=pk,
+        user__deleted_at__isnull=True,
     )
 
 
@@ -69,22 +69,28 @@ class WeeklyScheduleView(APIView):
         for w in serializer.validated_data:
             for other in by_day.setdefault(w['weekday'], []):
                 if w['start_time'] < other['end_time'] and other['start_time'] < w['end_time']:
-                    raise ValidationError(
-                        {'windows': 'Working windows on the same day cannot overlap.'})
+                    raise ValidationError({'windows': 'Working windows on the same day cannot overlap.'})
             by_day[w['weekday']].append(w)
 
         DoctorSchedule.objects.filter(doctor=doctor).delete()
         DoctorSchedule.objects.bulk_create(
-            [DoctorSchedule(doctor=doctor, **w) for w in serializer.validated_data])
+            [DoctorSchedule(doctor=doctor, **w) for w in serializer.validated_data]
+        )
         outside = services.live_appointments_outside_schedule(doctor)
-        return Response({
-            'windows': WindowSerializer(DoctorSchedule.objects.filter(doctor=doctor), many=True).data,
-            'affected_appointments': [
-                {'id': a.id, 'code': a.code, 'start_at': a.start_at,
-                 'patient': a.patient.user.display_name}
-                for a in outside
-            ],
-        })
+        return Response(
+            {
+                'windows': WindowSerializer(DoctorSchedule.objects.filter(doctor=doctor), many=True).data,
+                'affected_appointments': [
+                    {
+                        'id': a.id,
+                        'code': a.code,
+                        'start_at': a.start_at,
+                        'patient': a.patient.user.display_name,
+                    }
+                    for a in outside
+                ],
+            }
+        )
 
 
 class OverrideListView(APIView):
@@ -94,8 +100,11 @@ class OverrideListView(APIView):
         doctor = get_doctor(pk)
         if request.user.role == User.Role.DOCTOR and request.user.pk != doctor.pk:
             raise PermissionDenied()
-        since = parse_date(request.query_params['from'], 'from') if 'from' in request.query_params \
+        since = (
+            parse_date(request.query_params['from'], 'from')
+            if 'from' in request.query_params
             else local_today()
+        )
         qs = ScheduleOverride.objects.filter(doctor=doctor, date__gte=since)
         return Response(OverrideSerializer(qs, many=True).data)
 
@@ -112,8 +121,10 @@ class OverrideListView(APIView):
         override = serializer.save(doctor=doctor)
         start, end = day_bounds(date)
         affected = Appointment.objects.filter(
-            doctor=doctor, status__in=Appointment.ACTIVE_STATUSES,
-            start_at__gte=start, start_at__lt=end,
+            doctor=doctor,
+            status__in=Appointment.ACTIVE_STATUSES,
+            start_at__gte=start,
+            start_at__lt=end,
         ).count()
         return Response(
             {**OverrideSerializer(override).data, 'affected_appointments': affected},
@@ -142,12 +153,14 @@ class SlotListView(APIView):
         date = parse_date(request.query_params.get('date'))
         staff = request.user.is_authenticated and is_staff_role(request.user)
         slots = services.generate_slots(doctor, date)
-        return Response({
-            'doctor': doctor.pk,
-            'date': date,
-            'slot_duration_minutes': doctor.slot_duration_minutes,
-            'slots': [serialize_slot(s, staff=staff) for s in slots],
-        })
+        return Response(
+            {
+                'doctor': doctor.pk,
+                'date': date,
+                'slot_duration_minutes': doctor.slot_duration_minutes,
+                'slots': [serialize_slot(s, staff=staff) for s in slots],
+            }
+        )
 
 
 class BlockedSlotView(APIView):
@@ -190,12 +203,16 @@ class ScheduleOverviewView(APIView):
     permission_classes = [IsStaffOrDoctor]
 
     def get(self, request):
-        date = parse_date(request.query_params['date']) if 'date' in request.query_params \
-            else local_today()
-        doctors = DoctorProfile.objects.filter(
-            user__deleted_at__isnull=True, user__status=User.Status.ACTIVE,
-            approval_status=DoctorProfile.Approval.APPROVED,
-        ).select_related('user', 'specialty').order_by('user__first_name', 'user__last_name')
+        date = parse_date(request.query_params['date']) if 'date' in request.query_params else local_today()
+        doctors = (
+            DoctorProfile.objects.filter(
+                user__deleted_at__isnull=True,
+                user__status=User.Status.ACTIVE,
+                approval_status=DoctorProfile.Approval.APPROVED,
+            )
+            .select_related('user', 'specialty')
+            .order_by('user__first_name', 'user__last_name')
+        )
         if request.user.role == User.Role.DOCTOR:
             doctors = doctors.filter(pk=request.user.pk)
         if request.query_params.get('specialty'):
@@ -203,34 +220,42 @@ class ScheduleOverviewView(APIView):
         q = request.query_params.get('q', '').strip()
         if q:
             from django.db.models import Q
+
             doctors = doctors.filter(
-                Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
-                | Q(user__email__icontains=q))
+                Q(user__first_name__icontains=q)
+                | Q(user__last_name__icontains=q)
+                | Q(user__email__icontains=q)
+            )
 
         include_slots = request.query_params.get('include_slots') in ('1', 'true')
         rows = []
         for doctor in doctors:
             slots = services.generate_slots(doctor, date)
             windows = services.windows_for_date(doctor, date)
-            counts = {k: sum(1 for s in slots if s['status'] == k)
-                      for k in ('available', 'booked', 'blocked', 'past')}
+            counts = {
+                k: sum(1 for s in slots if s['status'] == k)
+                for k in ('available', 'booked', 'blocked', 'past')
+            }
             row = {
                 'id': doctor.pk,
                 'full_name': doctor.user.display_name,
                 'specialty': {'id': doctor.specialty_id, 'name': doctor.specialty.name},
                 'clinic': doctor.clinic,
                 'on_duty': bool(windows),
-                'hours': [{'start': s.strftime('%H:%M'), 'end': e.strftime('%H:%M')}
-                          for s, e in (
-                              (timezone.localtime(s), timezone.localtime(e)) for s, e in windows)],
+                'hours': [
+                    {'start': s.strftime('%H:%M'), 'end': e.strftime('%H:%M')}
+                    for s, e in ((timezone.localtime(s), timezone.localtime(e)) for s, e in windows)
+                ],
                 'total_slots': len(slots),
                 **counts,
             }
             if include_slots:
                 row['slots'] = [serialize_slot(s, staff=True) for s in slots]
             rows.append(row)
-        return Response({
-            'date': date,
-            'doctors_on_duty': sum(1 for r in rows if r['on_duty']),
-            'doctors': rows,
-        })
+        return Response(
+            {
+                'date': date,
+                'doctors_on_duty': sum(1 for r in rows if r['on_duty']),
+                'doctors': rows,
+            }
+        )

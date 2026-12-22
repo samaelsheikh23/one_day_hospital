@@ -4,7 +4,7 @@ from django.db.models import Q, Value
 from django.db.models.functions import Concat, Replace
 from django.utils import timezone
 
-from core.utils import day_bounds, month_range, date_range_bounds, parse_date
+from core.utils import date_range_bounds, day_bounds, month_range, parse_date
 
 from .models import Appointment
 
@@ -17,17 +17,19 @@ def search(qs, q, *, receipts=False):
         _patient_name=Concat('patient__user__first_name', Value(' '), 'patient__user__last_name'),
         _phone=Replace('patient__user__phone_number', Value(' '), Value('')),
     )
-    cond = (Q(_patient_name__icontains=q)
-            | Q(patient__user__email__icontains=q)
-            | Q(patient__user__phone_number__icontains=q))
+    cond = (
+        Q(_patient_name__icontains=q)
+        | Q(patient__user__email__icontains=q)
+        | Q(patient__user__phone_number__icontains=q)
+    )
     digits = re.sub(r'\D', '', q)
     if len(digits) >= 4:
         cond |= Q(_phone__icontains=digits)
     if m := re.fullmatch(r'#?(\d{1,9})', q):
         cond |= Q(patient_id=int(m.group(1)))
-    if m := re.fullmatch(r'APT-(\d+)', q, re.I):
+    if m := re.fullmatch(r'APT-(\d+)', q, re.IGNORECASE):
         cond |= Q(pk=int(m.group(1)))
-    if receipts and (m := re.fullmatch(r'REC-\d{4}-(\d+)', q, re.I)):
+    if receipts and (m := re.fullmatch(r'REC-\d{4}-(\d+)', q, re.IGNORECASE)):
         cond |= Q(payment__pk=int(m.group(1)))
     return qs.filter(cond)
 

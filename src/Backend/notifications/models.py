@@ -3,7 +3,6 @@ from django.db import models
 
 
 class Notification(models.Model):
-
     class Kind(models.TextChoices):
         BOOKING = 'booking', 'Booking'
         PAYMENT = 'payment', 'Payment'
@@ -17,8 +16,11 @@ class Notification(models.Model):
     title = models.CharField(max_length=150)
     message = models.TextField(blank=True)
     appointment = models.ForeignKey(
-        'appointments.Appointment', null=True, blank=True,
-        on_delete=models.CASCADE, related_name='notifications',
+        'appointments.Appointment',
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name='notifications',
     )
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

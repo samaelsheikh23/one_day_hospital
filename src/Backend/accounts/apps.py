@@ -14,5 +14,6 @@ class AccountsConfig(AppConfig):
             if instance.role == User.Role.PATIENT:
                 PatientProfile.objects.get_or_create(user=instance)
 
-        post_save.connect(ensure_patient_profile, sender=User, weak=False,
-                          dispatch_uid='accounts_ensure_patient_profile')
+        post_save.connect(
+            ensure_patient_profile, sender=User, weak=False, dispatch_uid='accounts_ensure_patient_profile'
+        )

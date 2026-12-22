@@ -43,10 +43,12 @@ def _http_json(url, *, data=None, headers=None, timeout=10):
         raw = exc.read().decode('utf-8', errors='replace')
         try:
             err_json = json.loads(raw)
-        except Exception:
+        except ValueError, RecursionError:
             err_json = {}
         msg = err_json.get('error_description') or err_json.get('error') or f'HTTP {exc.code}'
-        raise OAuthError(f'OAuth provider error: {msg}', 'Google/Apple sign-in verification failed. Please try again.')
+        raise OAuthError(
+            f'OAuth provider error: {msg}', 'Google/Apple sign-in verification failed. Please try again.'
+        )
     except urllib.error.URLError as exc:
         raise OAuthError(
             f'OAuth network error: {exc.reason}',
@@ -61,9 +63,7 @@ def _is_truthy(val):
 
 
 def _google_userinfo_from_access_token(access_token, expected_client_id):
-    token_info = _http_json(
-        f'{GOOGLE_TOKENINFO_ENDPOINT}?access_token={urllib.parse.quote(access_token)}'
-    )
+    token_info = _http_json(f'{GOOGLE_TOKENINFO_ENDPOINT}?access_token={urllib.parse.quote(access_token)}')
     token_audiences = {
         (token_info.get('aud') or '').strip(),
         (token_info.get('azp') or '').strip(),
@@ -83,12 +83,16 @@ def _google_userinfo_from_access_token(access_token, expected_client_id):
     email = (profile.get('email') or token_info.get('email') or '').strip().lower()
     verified = profile.get('email_verified', token_info.get('email_verified'))
     if not sub or not email:
-        raise OAuthError('Google profile missing sub or email.', 'Your Google account did not share an email address.')
+        raise OAuthError(
+            'Google profile missing sub or email.', 'Your Google account did not share an email address.'
+        )
     if not _is_truthy(verified):
-        raise OAuthError('Google email is not verified.', 'Please verify your Google email address before signing in.')
+        raise OAuthError(
+            'Google email is not verified.', 'Please verify your Google email address before signing in.'
+        )
     full_name = (
         profile.get('name')
-        or f"{profile.get('given_name', '')} {profile.get('family_name', '')}".strip()
+        or f'{profile.get("given_name", "")} {profile.get("family_name", "")}'.strip()
         or email.split('@')[0]
     )
     return {
@@ -111,14 +115,18 @@ def _google_userinfo_from_id_token(id_token, expected_client_id):
     if info.get('exp') and int(info['exp']) <= int(time.time()):
         raise OAuthError('Google ID token expired.', 'Google sign-in session expired. Please try again.')
     if not _is_truthy(info.get('email_verified')):
-        raise OAuthError('Google email not verified.', 'Please verify your Google email address before signing in.')
+        raise OAuthError(
+            'Google email not verified.', 'Please verify your Google email address before signing in.'
+        )
     sub = (info.get('sub') or '').strip()
     email = (info.get('email') or '').strip().lower()
     if not sub or not email:
-        raise OAuthError('Google ID token missing sub or email.', 'Your Google account did not share an email address.')
+        raise OAuthError(
+            'Google ID token missing sub or email.', 'Your Google account did not share an email address.'
+        )
     full_name = (
         info.get('name')
-        or f"{info.get('given_name', '')} {info.get('family_name', '')}".strip()
+        or f'{info.get("given_name", "")} {info.get("family_name", "")}'.strip()
         or email.split('@')[0]
     )
     return {
@@ -200,9 +208,13 @@ def verify_apple_credentials(*, id_token='', full_name=''):
     sub = (claims.get('sub') or '').strip()
     email = (claims.get('email') or '').strip().lower()
     if not sub or not email:
-        raise OAuthError('Apple token missing sub or email.', 'Your Apple account did not share an email address.')
+        raise OAuthError(
+            'Apple token missing sub or email.', 'Your Apple account did not share an email address.'
+        )
     if 'email_verified' in claims and not _is_truthy(claims.get('email_verified')):
-        raise OAuthError('Apple email is not verified.', 'Please verify your Apple email address before signing in.')
+        raise OAuthError(
+            'Apple email is not verified.', 'Please verify your Apple email address before signing in.'
+        )
 
     return {
         'provider': 'apple',

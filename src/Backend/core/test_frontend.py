@@ -23,7 +23,9 @@ class FrontendAssetsTests(SimpleTestCase):
         self.assertContains(self.client.get('/'), 'src="hospital.jpg"')
         response = self.client.get('/hospital.jpg')
         self.assertEqual(response['Content-Type'], 'image/jpeg')
-        self.assertEqual(response.content, (settings.BASE_DIR.parent / 'Frontend' / 'hospital.jpg').read_bytes())
+        self.assertEqual(
+            response.content, (settings.BASE_DIR.parent / 'Frontend' / 'hospital.jpg').read_bytes()
+        )
 
     def test_local_page_serves_all_scripts_once_before_boot(self):
         parser = LocalScripts()
@@ -31,9 +33,10 @@ class FrontendAssetsTests(SimpleTestCase):
         self.assertEqual(parser.paths[-1], 'app.js')
         self.assertEqual(len(parser.paths), len(set(parser.paths)))
         directory = settings.BASE_DIR.parent / 'Frontend' / 'js'
-        self.assertSetEqual(set(parser.paths), {'config.js', 'app.js'} | {
-            f'js/{path.name}' for path in directory.glob('*.js')
-        })
+        self.assertSetEqual(
+            set(parser.paths),
+            {'config.js', 'app.js'} | {f'js/{path.name}' for path in directory.glob('*.js')},
+        )
         for path in parser.paths:
             with self.subTest(path=path):
                 response = self.client.get('/' + path)
