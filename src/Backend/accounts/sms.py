@@ -9,6 +9,8 @@ from abc import ABC, abstractmethod
 
 from django.conf import settings
 
+GATEWAY_TIMEOUT_SECONDS = 15
+
 
 class SMSDeliveryError(Exception):
     """Raised when SMS gateway configuration or delivery fails."""
@@ -55,7 +57,7 @@ def _post_json(url, payload, headers, provider_name):
         method='POST',
     )
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=GATEWAY_TIMEOUT_SECONDS) as resp:
             raw = resp.read().decode('utf-8', errors='replace')
             try:
                 parsed = json.loads(raw)
@@ -146,7 +148,7 @@ class TwilioGateway(MessageGateway):
             method='POST',
         )
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with urllib.request.urlopen(req, timeout=GATEWAY_TIMEOUT_SECONDS) as resp:
                 body = json.loads(resp.read().decode('utf-8'))
                 return body.get('sid')
         except urllib.error.HTTPError as exc:
@@ -164,21 +166,20 @@ class HttpSMSGateway(MessageGateway):
     name = 'httpsms'
     required_settings = ('HTTPSMS_API_KEY', 'HTTPSMS_FROM_NUMBER')
 
-    def send(self, to_phone: str, message: str) -> object:
+    @staticmethod
+    def sender_numbers(to_phone):
         primary = to_e164_egypt(_cfg('HTTPSMS_FROM_NUMBER'))
-        fallback_raw = _cfg('HTTPSMS_FALLBACK_FROM_NUMBER')
-        fallback = to_e164_egypt(fallback_raw) if fallback_raw else ''
+        fallback = to_e164_egypt(_cfg('HTTPSMS_FALLBACK_FROM_NUMBER'))
+        if not fallback or fallback == primary:
+            return (primary,)
+        # Prefer the other SIM when the recipient is the primary number.
+        if to_phone == primary:
+            return fallback, primary
+        return primary, fallback
 
-        # Avoid sending from a SIM to itself when a second SIM is available.
-        senders = [primary]
-        if fallback and fallback != primary:
-            if to_phone == primary:
-                senders = [fallback, primary]
-            else:
-                senders.append(fallback)
-
+    def send(self, to_phone: str, message: str) -> object:
         last_error = None
-        for sender in senders:
+        for sender in self.sender_numbers(to_phone):
             try:
                 return _post_json(
                     'https://api.httpsms.com/v1/messages/send',
