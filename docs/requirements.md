@@ -128,6 +128,22 @@ As an admin, I want to view basic summaries of appointment activity, so that I c
 **Priority:** Won't Have (for the first version)  
 As a patient, I want to pay online for an appointment, so that I can complete payment remotely. This feature is excluded from the MVP; payment is recorded offline at the hospital.
 
+### US-27 — Reset a Forgotten Password
+**Priority:** Should Have  
+As a registered user, I want to verify my identity with a six-digit code sent to my registered email address and set a new password, so that I can regain access to my account.
+
+### US-28 — Write a Visit Report
+**Priority:** Should Have  
+As the treating doctor, I want to record the diagnosis, prescription, and clinical notes for a confirmed visit, so that I can refer to the treatment plan at the patient's next appointment.
+
+### US-29 — View My Medical Records
+**Priority:** Should Have  
+As a patient, I want to review the diagnoses, prescriptions, and notes from my completed visits, so that I can follow my doctor's instructions after leaving the hospital.
+
+### US-30 — Contact the Hospital
+**Priority:** Could Have  
+As a visitor, I want to send an inquiry to the hospital through the Contact Us form, so that the hospital team can reply to my email without requiring me to create an account.
+
 ---
 
 ## 3. Acceptance Criteria — Top 5 User Stories
@@ -259,10 +275,14 @@ All required form fields must be validated before data is saved. Invalid submiss
 - View doctor profiles.
 - View daily schedule.
 - Search and filter appointments.
+- Reset a forgotten password with an email verification code.
+- Write a visit report with the diagnosis, prescription, and clinical notes.
+- View medical records from completed visits.
 
 ### Could Have
 - Appointment notifications.
 - Basic hospital summaries/reports.
+- Contact the hospital through the public inquiry form.
 
 ### Won't Have in the MVP
 - Online payment. It may be considered for a future version.
