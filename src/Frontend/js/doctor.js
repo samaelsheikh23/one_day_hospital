@@ -698,7 +698,9 @@ function bindDoctorEvents() {
         },
       });
       applyUserProfile(me);
+      const session = sessionVersion;
       await loadPublicCatalog();
+      if (session !== sessionVersion) return;
       showToast("Doctor profile updated");
       goDoctorTab("profile");
     } catch (err) {
@@ -815,7 +817,7 @@ function bindDoctorEvents() {
       }
       state.editingDocReport = false;
       showToast(wasConfirmed ? "Visit report saved & appointment completed" : "Visit report updated");
-      await loadPortalDataForRole("doctor");
+      if (!await loadPortalDataForRole("doctor")) return;
       await loadAppointmentDetail(appt.rawId, "doctor");
     } catch (err) {
       showToast(err.message, "error");

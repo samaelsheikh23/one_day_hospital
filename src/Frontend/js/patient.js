@@ -729,7 +729,7 @@ function bindPatientEvents() {
       });
       state.selectedSlot = "";
       state.selectedSlotIso = "";
-      await loadPortalDataForRole("patient");
+      if (!await loadPortalDataForRole("patient")) return;
       goPatientTab("appointments", { apptFilter: "upcoming" });
       showVisitConfirmation(mapPatientAppointment(updated), appt);
     } catch (err) {

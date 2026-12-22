@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=signup9" />
+  <link rel="stylesheet" href="styles.css?v=nav1" />
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -47,7 +47,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast-container" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-max max-w-[92vw]"></div>
+  <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-max max-w-[92vw]"></div>
 
   <!-- Booking Confirmation Modal -->
   <div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" aria-describedby="booking-message" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -97,17 +97,17 @@
           </div>
         </button>
 
-        <nav class="hidden md:flex items-center gap-1" aria-label="Primary">
-          <button type="button" data-scroll-sec="home" class="scroll-nav-btn nav-link px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Home</button>
-          <button type="button" data-scroll-sec="about" class="scroll-nav-btn nav-link px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">About Us</button>
-          <button type="button" data-scroll-sec="specialties" class="scroll-nav-btn nav-link px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Specialties</button>
-          <button type="button" data-scroll-sec="doctors" class="scroll-nav-btn nav-link px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Doctors</button>
-          <button type="button" data-scroll-sec="contact" class="scroll-nav-btn nav-link px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Contact Us</button>
+        <nav class="guest-only hidden lg:flex items-center xl:gap-1 whitespace-nowrap" aria-label="Primary">
+          <button type="button" data-scroll-sec="home" class="scroll-nav-btn nav-link px-2 xl:px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Home</button>
+          <button type="button" data-scroll-sec="about" class="scroll-nav-btn nav-link px-2 xl:px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">About Us</button>
+          <button type="button" data-scroll-sec="specialties" class="scroll-nav-btn nav-link px-2 xl:px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Specialties</button>
+          <button type="button" data-scroll-sec="doctors" class="scroll-nav-btn nav-link px-2 xl:px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Doctors</button>
+          <button type="button" data-scroll-sec="contact" class="scroll-nav-btn nav-link px-2 xl:px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#0B2C52] hover:bg-slate-100/70 transition">Contact Us</button>
         </nav>
 
-        <div class="hidden md:flex items-center gap-2 shrink-0" id="header-auth-area"></div>
+        <div class="hidden lg:flex items-center gap-2 shrink-0" id="header-auth-area"></div>
 
-        <div class="flex md:hidden items-center gap-1.5 shrink-0">
+        <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <div id="mobile-quick-toggles" class="flex items-center gap-1.5"></div>
           <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0" aria-label="Toggle Menu">
             <i data-lucide="menu" class="w-5 h-5"></i>
@@ -116,13 +116,15 @@
       </div>
     </div>
 
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2.5 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto">
-      <button type="button" data-scroll-sec="home" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
-      <button type="button" data-scroll-sec="about" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">About Us</button>
-      <button type="button" data-scroll-sec="specialties" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Specialties</button>
-      <button type="button" data-scroll-sec="doctors" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Doctors</button>
-      <button type="button" data-scroll-sec="contact" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contact Us</button>
-      <div id="mobile-auth-area" class="pt-2 border-t border-slate-100 flex flex-wrap gap-2"></div>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-2.5 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+      <nav class="guest-only space-y-1 pb-2 border-b border-slate-100" aria-label="Primary">
+        <button type="button" data-scroll-sec="home" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
+        <button type="button" data-scroll-sec="about" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">About Us</button>
+        <button type="button" data-scroll-sec="specialties" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Specialties</button>
+        <button type="button" data-scroll-sec="doctors" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Doctors</button>
+        <button type="button" data-scroll-sec="contact" class="scroll-nav-btn mobile-nav-link w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contact Us</button>
+      </nav>
+      <div id="mobile-auth-area" class="flex flex-wrap gap-2"></div>
     </div>
   </header>
 
@@ -150,8 +152,8 @@
         <button id="replay-splash-btn" type="button" class="inline-flex items-center gap-1 text-blue-200 hover:text-white transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Splash</span>
         </button>
-        <span class="text-blue-200/40">|</span>
-        <button id="staff-portal-btn" type="button" class="text-blue-200 hover:text-white transition font-medium">
+        <span class="guest-only text-blue-200/40">|</span>
+        <button id="staff-portal-btn" type="button" class="guest-only text-blue-200 hover:text-white transition font-medium">
           Staff Portal
         </button>
       </div>
@@ -165,17 +167,17 @@
   <!-- Deferred classic scripts share state and run in this order, including on file://. -->
   <script defer src="js/i18n.js?v=split2"></script>
   <script defer src="js/utils.js?v=split1"></script>
-  <script defer src="js/state.js?v=split2"></script>
-  <script defer src="js/api.js?v=split1"></script>
-  <script defer src="js/data.js?v=split2"></script>
-  <script defer src="js/ui.js?v=split1"></script>
-  <script defer src="js/navigation.js?v=split2"></script>
-  <script defer src="js/booking.js?v=split1"></script>
+  <script defer src="js/state.js?v=nav1"></script>
+  <script defer src="js/api.js?v=nav1"></script>
+  <script defer src="js/data.js?v=nav1"></script>
+  <script defer src="js/ui.js?v=nav1"></script>
+  <script defer src="js/navigation.js?v=nav1"></script>
+  <script defer src="js/booking.js?v=nav1"></script>
   <script defer src="js/directory.js?v=split1"></script>
-  <script defer src="js/patient.js?v=split2"></script>
-  <script defer src="js/doctor.js?v=split2"></script>
-  <script defer src="js/admin.js?v=split2"></script>
-  <script defer src="js/reception.js?v=split2"></script>
+  <script defer src="js/patient.js?v=nav1"></script>
+  <script defer src="js/doctor.js?v=nav1"></script>
+  <script defer src="js/admin.js?v=nav1"></script>
+  <script defer src="js/reception.js?v=nav1"></script>
   <script defer src="js/auth.js?v=split1"></script>
   <script defer src="js/auth-events.js?v=split2"></script>
   <script defer src="js/chatbot.js?v=split1"></script>

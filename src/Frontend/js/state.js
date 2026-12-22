@@ -25,19 +25,25 @@ let reportRequestSeq = 0;
 let detailRequestSeq = 0;
 
 const state = {
-  route: "landing", // landing, all-doctors, patient-portal, doctor-details, login, register, complete-profile, forgot-password, verify-email, reset-password, password-updated
-  activeSection: "home",
+  route: "landing",
   timeZone: "Africa/Cairo",
-  loading: { public: true, slots: false, portal: false, reports: false, detail: false },
-  errors: { public: null, slots: null, portal: null, auth: null, reports: null, detail: null },
   publicSettings: null,
+  theme: "light",
+  chatbotSessionId: (() => { try { return localStorage.getItem("odh_chat_sid") || ""; } catch (e) { return ""; } })(),
+};
+
+// Keep the public catalog and display preferences when resetting an account.
+const createSessionState = () => ({
+  activeSection: "home",
+  loading: { public: state.loading?.public ?? true, slots: false, portal: false, reports: false, detail: false },
+  errors: { public: state.errors?.public ?? null, slots: null, portal: null, auth: null, reports: null, detail: null },
   patientTab: "dashboard",
   apptFilter: "upcoming",
   notifFilter: "all",
   selectedSpecialty: "all",
   searchQuery: "",
-  selectedDoctorId: "",
-  selectedDate: "",
+  selectedDoctorId: DOCTORS[0]?.id || "",
+  selectedDate: getTodayIso(),
   selectedSlot: "",
   selectedSlotIso: "",
   availableSlots: [],
@@ -57,13 +63,13 @@ const state = {
   loginPhone: null,
   loginOtpStep: "request",
   loginOtpMaskedPhone: "",
+  loginOtpChannel: "",
+  tempReg: null,
   pendingBooking: null,
   chatbotOpen: false,
   chatbotExpanded: false,
   chatbotUseAI: false,
   chatbotLoading: false,
-  theme: "light",
-  chatbotSessionId: (() => { try { return localStorage.getItem("odh_chat_sid") || ""; } catch (e) { return ""; } })(),
   chatbotMessages: [],
   chatbotSuggestions: [],
   contactSource: "contact",
@@ -116,6 +122,7 @@ const state = {
     id: "", rawId: null, name: "", title: "", email: "", phone: "", department: "", lastLogin: ""
   },
   adminUsers: [],
+  adminDoctors: [],
   adminPayments: [],
   adminPermissions: {},
   adminNotifications: [],
@@ -142,8 +149,8 @@ const state = {
   recBookPatientId: "",
   recBookVisitType: "new",
   recBookNotes: "",
-  recBookDoctorId: "",
-  recBookDate: "",
+  recBookDoctorId: DOCTORS[0]?.id || "",
+  recBookDate: getTodayIso(),
   recBookSlotIso: "",
   recBookSlots: [],
   recPatients: [],
@@ -153,6 +160,6 @@ const state = {
   },
   recNotifications: [],
   recSettings: { deskAlerts: true, paymentSound: true, language: "English" }
-};
-state.selectedDate = getTodayIso();
-state.recBookDate = getTodayIso();
+});
+
+Object.assign(state, createSessionState());

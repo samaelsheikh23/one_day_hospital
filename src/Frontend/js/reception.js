@@ -621,7 +621,7 @@ function bindReceptionEvents() {
       state.recBookVisitType = "new";
       state.recBookNotes = "";
       state.recBookSlotIso = "";
-      await loadPortalDataForRole("receptionist");
+      if (!await loadPortalDataForRole("receptionist")) return;
       goRecTab("appointments", { apptFilter: "upcoming" });
     } catch (err) {
       showToast(err.message, "error");
@@ -679,7 +679,7 @@ function bindReceptionEvents() {
       } else {
         showToast("Patient registered");
       }
-      await loadPortalDataForRole("receptionist");
+      if (!await loadPortalDataForRole("receptionist")) return;
       goRecTab("patients");
     } catch (err) {
       showToast(err.message, "error");

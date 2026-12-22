@@ -89,7 +89,7 @@ function renderAdminPortal() {
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4">
             <div class="text-xs text-slate-500 font-medium">Active Doctors</div>
-            <div class="text-2xl font-bold text-slate-900 mt-1">${st.doctors ?? DOCTORS.length}</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${st.doctors ?? state.adminDoctors.length}</div>
             <div class="text-[11px] text-[#1D63B8] font-semibold mt-1">Across ${SPECIALTIES.length} specialties</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4">
@@ -313,7 +313,7 @@ function renderAdminPortal() {
               ${passwordInputHtml({ id: "auf-password", attrs: 'autocomplete="new-password" minlength="8"', placeholder: isEdit ? "Leave blank to keep current password" : "Min 8 chars, A-Z, a-z, 0-9 &amp; symbol (e.g. @, #, !)" })}
             </div>
             ${(() => {
-              const docRec = isEdit && u.role === "Doctor" ? DOCTORS.find(x => x.rawId === u.rawId) : null;
+              const docRec = isEdit && u.role === "Doctor" ? state.adminDoctors.find(x => x.rawId === u.rawId) : null;
               return `
                 <div id="auf-doctor-fields" class="${u.role === "Doctor" ? "" : "hidden"} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                   <div>
@@ -348,7 +348,7 @@ function renderAdminPortal() {
           <button type="button" data-adm-tab="add-user" data-adm-default-role="Doctor" class="adm-tab-btn px-4 py-2 rounded-xl bg-[#0B2C52] text-white text-xs font-semibold hover:bg-[#103D70]">+ Add Doctor</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${DOCTORS.map(doc => {
+          ${state.adminDoctors.map(doc => {
             const docState = doc.userStatus !== "active" ? capitalize(doc.userStatus) : (doc.approvalStatus !== "approved" ? capitalize(doc.approvalStatus) : "Active");
             const docStateCls = docState === "Active" ? "text-emerald-600" : (docState === "Pending" ? "text-amber-600" : "text-rose-600");
             return `
@@ -376,7 +376,7 @@ function renderAdminPortal() {
     `;
   } else if (state.adminTab === "appointments") {
     const allAppts = state.doctorAppointments;
-    const selectedDoc = state.adminApptDoctorId ? DOCTORS.find(d => d.id === state.adminApptDoctorId) : null;
+    const selectedDoc = state.adminApptDoctorId ? state.adminDoctors.find(d => d.id === state.adminApptDoctorId) : null;
     const q = state.adminApptSearch.trim().toLowerCase();
     const filtered = allAppts.filter(a => {
       const matchDoc = !state.adminApptDoctorId || a.doctorId === state.adminApptDoctorId;
@@ -865,7 +865,7 @@ function bindAdminEvents() {
         try {
           await apiRequest(`/api/accounts/users/${u.rawId}/`, { method: "DELETE" });
           showToast("User deleted", "info");
-          await loadPortalDataForRole("admin");
+          if (!await loadPortalDataForRole("admin")) return;
           goAdminTab("users");
         } catch (err) {
           showToast(err.message, "error");
@@ -935,7 +935,7 @@ function bindAdminEvents() {
         }
         await apiRequest(`/api/accounts/users/${u.rawId}/`, { method: "PATCH", body: payload });
         showToast("User profile updated");
-        await loadPortalDataForRole("admin");
+        if (!await loadPortalDataForRole("admin")) return;
         goAdminTab("user-profile");
       } else {
         if (roleVal === "doctor" && !payload.doctor?.specialty) {
@@ -949,7 +949,7 @@ function bindAdminEvents() {
         } else {
           showToast("New user created");
         }
-        await loadPortalDataForRole("admin");
+        if (!await loadPortalDataForRole("admin")) return;
         goAdminTab("users");
       }
     } catch (err) {

@@ -13,6 +13,9 @@ body {
   flex-shrink: 0;
   position: relative;
 }
+body.signed-in .guest-only {
+  display: none;
+}
 #main-footer {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

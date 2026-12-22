@@ -17,6 +17,7 @@ const TOKEN_KEYS = {
 
 let refreshTokenPromise = null;
 let sessionExpiredHandled = false;
+let sessionVersion = 0;
 
 function getAccessToken() {
   try { return localStorage.getItem(TOKEN_KEYS.access); } catch (e) { return null; }
@@ -35,27 +36,17 @@ function setTokens(access, refresh) {
 }
 
 function clearAuthSession() {
+  sessionVersion++;
+  refreshTokenPromise = null;
   try {
     localStorage.removeItem(TOKEN_KEYS.access);
     localStorage.removeItem(TOKEN_KEYS.refresh);
   } catch (e) {}
-  state.profilePhoto = "";
-  state.user = null;
+  Object.assign(state, createSessionState());
+  for (const target of Object.keys(slotsRequestSeq)) slotsRequestSeq[target]++;
+  reportRequestSeq++;
+  detailRequestSeq++;
   resetChatSession();
-  state.bookingNotes = "";
-  state.bookingVisitType = "new";
-  state.recBookVisitType = "new";
-  state.recBookNotes = "";
-  state.appointments = [];
-  state.records = [];
-  state.notifications = [];
-  state.doctorAppointments = [];
-  state.doctorNotifications = [];
-  state.adminUsers = [];
-  state.adminPayments = [];
-  state.adminNotifications = [];
-  state.recPatients = [];
-  state.recNotifications = [];
 }
 
 const FIELD_LABELS = {
@@ -111,6 +102,7 @@ async function refreshAccessToken() {
   if (refreshTokenPromise) return refreshTokenPromise;
   const refresh = getRefreshToken();
   if (!refresh) return null;
+  const session = sessionVersion;
   refreshTokenPromise = (async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/token/refresh/`, {
@@ -120,7 +112,7 @@ async function refreshAccessToken() {
       });
       if (!res.ok) return null;
       const data = await res.json();
-      if (data?.access) {
+      if (data?.access && session === sessionVersion) {
         setTokens(data.access, data.refresh || refresh);
         return data.access;
       }
@@ -128,7 +120,7 @@ async function refreshAccessToken() {
     } catch (e) {
       return null;
     } finally {
-      refreshTokenPromise = null;
+      if (session === sessionVersion) refreshTokenPromise = null;
     }
   })();
   return refreshTokenPromise;
@@ -146,6 +138,11 @@ async function apiRequest(path, options = {}) {
     _retried = false,
   } = options;
 
+  // A response from a signed-out account must not restore it or redirect the guest.
+  const session = sessionVersion;
+  function checkSession() {
+    if (auth && session !== sessionVersion) throw new DOMException("Session ended", "AbortError");
+  }
   const headers = { Accept: responseType === "blob" ? "*/*" : "application/json" };
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (body !== undefined && !isFormData) {
@@ -187,9 +184,11 @@ async function apiRequest(path, options = {}) {
     }
   }
 
+  checkSession();
   if (res.status === 401 && auth) {
     if (!_retried && getRefreshToken()) {
       const newAccess = await refreshAccessToken();
+      checkSession();
       if (newAccess) {
         return apiRequest(path, { ...options, _retried: true });
       }
@@ -198,11 +197,12 @@ async function apiRequest(path, options = {}) {
       clearAuthSession();
       return apiRequest(path, { ...options, auth: false, optionalAuth: false, _retried: true });
     }
+    const role = state.loginRole;
     clearAuthSession();
     if (!silentAuthFail && !sessionExpiredHandled) {
       sessionExpiredHandled = true;
       showToast("Your session expired. Please sign in again.", "error");
-      navigate("login", { role: state.loginRole || "patient" });
+      navigate("login", { role });
     }
     const err = new Error("Session expired.");
     err.status = 401;
@@ -232,6 +232,7 @@ async function apiRequest(path, options = {}) {
     data = text ? { detail: isHtml ? "Something went wrong on the server. Please try again in a moment." : text } : null;
   }
 
+  checkSession();
   if (!res.ok) {
     const err = new Error(extractApiError(data, res.status));
     err.status = res.status;

@@ -153,7 +153,7 @@ function goRecTab(tab, opts = {}) {
 }
 
 function updateActiveNavUI() {
-  document.querySelectorAll(".nav-link").forEach(btn => {
+  document.querySelectorAll(".nav-link, .mobile-nav-link").forEach(btn => {
     const isActive = (state.route === "landing" && btn.dataset.scrollSec === state.activeSection)
       || (["all-doctors", "doctor-details"].includes(state.route) && btn.dataset.scrollSec === "doctors");
     btn.classList.toggle("bg-blue-50", isActive);
@@ -166,6 +166,7 @@ function updateActiveNavUI() {
 // HEADER & AUTH BAR
 // =========================================================================
 function renderHeaderAuth() {
+  document.body.classList.toggle("signed-in", Boolean(state.user));
   const desktop = document.getElementById("header-auth-area");
   const mobile = document.getElementById("mobile-auth-area");
   const mobileQuick = document.getElementById("mobile-quick-toggles");
@@ -186,29 +187,30 @@ function renderHeaderAuth() {
   const unreadCount = (isAdm ? state.adminNotifications : isRec ? state.recNotifications : isDoc ? state.doctorNotifications : state.notifications).filter(n => n.unread).length;
 
   if (state.user) {
+    const bellButton = id => `
+      <button type="button" id="${id}" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifications" aria-label="Notifications">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        ${unreadCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>` : ""}
+      </button>`;
     desktop.innerHTML = `
       ${langButtonHtml()}
       ${themeButtonHtml()}
-      <button type="button" id="header-bell-btn" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifications">
-        <i data-lucide="bell" class="w-5 h-5"></i>
-        ${unreadCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>` : ""}
-      </button>
+      ${bellButton("header-bell-btn")}
       <button type="button" id="header-portal-btn" class="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
         ${avatarHtml(state.user.role, state.user.name, "w-7 h-7 text-xs")}
         <div class="text-left leading-tight">
-          <div class="text-xs font-semibold text-slate-900">${state.user.name}</div>
+          <div class="max-w-48 truncate text-xs font-semibold text-slate-900">${escapeHtml(state.user.name)}</div>
           <div class="text-[10px] text-[#1D63B8] font-medium">${isAdm ? (state.route === "admin-portal" ? "Admin Portal" : "Open Admin Portal") : isRec ? (state.route === "receptionist-portal" ? "Receptionist Portal" : "Open Reception Portal") : isDoc ? (state.route === "doctor-portal" ? "Doctor Portal" : "Open Doctor Portal") : (state.route === "patient-portal" ? "Patient Portal" : "Open Dashboard")}</div>
         </div>
       </button>
-      <button id="logout-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Logout">
+      <button id="logout-btn" data-logout type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Logout" aria-label="Logout">
         <i data-lucide="log-out" class="w-4 h-4"></i>
       </button>
     `;
     mobile.innerHTML = `
-      ${langButtonHtml()}
-      ${themeButtonHtml()}
+      ${bellButton("mobile-bell-btn")}
       <button type="button" id="mobile-portal-btn" class="flex-1 py-2 px-3 rounded-lg bg-[#0B2C52] text-white text-sm font-semibold">My Dashboard</button>
-      <button type="button" id="mobile-logout-btn" class="py-2 px-3 rounded-lg bg-rose-50 text-rose-700 text-sm font-semibold">Logout</button>
+      <button type="button" id="mobile-logout-btn" data-logout class="py-2 px-3 rounded-lg bg-rose-50 text-rose-700 text-sm font-semibold">Logout</button>
     `;
   } else {
     desktop.innerHTML = `
@@ -218,13 +220,21 @@ function renderHeaderAuth() {
       <button type="button" data-route="register" class="nav-route px-3.5 py-1.5 rounded-xl text-sm font-semibold text-[#0B2C52] border border-slate-200 hover:bg-slate-50 transition">Register</button>
     `;
     mobile.innerHTML = `
-      ${langButtonHtml()}
-      ${themeButtonHtml()}
       <button type="button" data-route="login" class="nav-route flex-1 py-2 px-3 rounded-xl bg-[#0B2C52] text-white text-sm font-semibold">Login</button>
       <button type="button" data-route="register" class="nav-route flex-1 py-2 px-3 rounded-xl border border-slate-200 text-slate-800 text-sm font-semibold">Register</button>
     `;
   }
   updateActiveNavUI();
+}
+
+function logout() {
+  const wasAdmin = state.user?.role === "admin";
+  clearAuthSession();
+  // Rebuild the guest page even if the account was already viewing it.
+  navigate("landing");
+  document.getElementById("toast-container").replaceChildren();
+  showToast("Signed out successfully", "info");
+  if (wasAdmin || state.errors.public) loadPublicCatalog();
 }
 
 function bindNavigationEvents() {
@@ -270,31 +280,21 @@ function bindNavigationEvents() {
     });
   });
 
-  const logout = () => {
-    const wasAdmin = state.user?.role === "admin";
-    clearAuthSession();
-    state.sidebarOpen = false;
-    clearPendingBooking();
-    state.loginIdentity = "";
-    state.loginEmail = null;
-    state.loginPhone = null;
-    state.loginOtpStep = "request";
-    state.loginOtpMaskedPhone = "";
-    showToast("Signed out successfully", "info");
-    scrollToSection("home");
-    if (wasAdmin) loadPublicCatalog();
-    renderChatbot();
+  if (!state.user) return;
+  document.querySelectorAll("[data-logout]").forEach(btn => {
+    btn.addEventListener("click", logout);
+  });
+  const goToTab = { patient: goPatientTab, doctor: goDoctorTab, admin: goAdminTab, receptionist: goRecTab }[state.user.role];
+  const openTab = tab => {
+    document.getElementById("mobile-menu").classList.add("hidden");
+    goToTab(tab);
   };
-  document.getElementById("logout-btn")?.addEventListener("click", logout);
-  document.getElementById("pt-logout-btn")?.addEventListener("click", logout);
-  document.getElementById("mobile-logout-btn")?.addEventListener("click", logout);
-
-  document.getElementById("doc-logout-btn")?.addEventListener("click", logout);
-  document.getElementById("adm-logout-btn")?.addEventListener("click", logout);
-  document.getElementById("rec-logout-btn")?.addEventListener("click", logout);
-  document.getElementById("header-portal-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("dashboard") : state.user?.role === "receptionist" ? goRecTab("dashboard") : state.user?.role === "doctor" ? goDoctorTab("dashboard") : goPatientTab("dashboard"));
-  document.getElementById("mobile-portal-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("dashboard") : state.user?.role === "receptionist" ? goRecTab("dashboard") : state.user?.role === "doctor" ? goDoctorTab("dashboard") : goPatientTab("dashboard"));
-  document.getElementById("header-bell-btn")?.addEventListener("click", () => state.user?.role === "admin" ? goAdminTab("notifications") : state.user?.role === "receptionist" ? goRecTab("notifications") : state.user?.role === "doctor" ? goDoctorTab("notifications") : goPatientTab("notifications"));
+  document.querySelectorAll("#header-portal-btn, #mobile-portal-btn").forEach(btn => {
+    btn.addEventListener("click", () => openTab("dashboard"));
+  });
+  document.querySelectorAll("#header-bell-btn, #mobile-bell-btn").forEach(btn => {
+    btn.addEventListener("click", () => openTab("notifications"));
+  });
 }
 
 async function openRoleHome(role) {

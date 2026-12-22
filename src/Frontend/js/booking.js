@@ -51,7 +51,8 @@ function confirmCancelAppointment(appt) {
         });
         appt.status = "cancelled";
         appt.backendStatus = "cancelled";
-        await loadPortalDataForRole(state.user?.role);
+        const session = sessionVersion;
+        if (!await loadPortalDataForRole(state.user?.role)) return;
         if (
           (state.route === "patient-portal" && state.patientTab === "appointment-details") ||
           (state.route === "doctor-portal" && state.doctorTab === "appointment-details") ||
@@ -59,6 +60,7 @@ function confirmCancelAppointment(appt) {
         ) {
           await loadAppointmentDetail(appt.rawId, state.user?.role);
         }
+        if (session !== sessionVersion) return;
         openModal({ title: "Your appointment is cancelled", message: "The cancellation was completed successfully.", details, yes: "Done", done: true });
       } catch (err) {
         showToast(err.message, "error");
@@ -196,14 +198,12 @@ async function bookCurrentDoctor(triggerBtn = null) {
     state.bookingVisitType = "new";
     state.selectedSlot = "";
     state.selectedSlotIso = "";
-    await loadPortalDataForRole("patient");
+    if (!await loadPortalDataForRole("patient")) return false;
     if (state.route === "doctor-details") {
       loadDoctorSlots(doc.id, state.selectedDate || getTodayIso(), "booking");
     }
 
     showVisitConfirmation(appt);
-    renderHeaderAuth();
-    if (state.lang === "ar") translateTree(document.getElementById("main-header"));
     return true;
   } catch (err) {
     showToast(err.message, "error");

@@ -387,7 +387,10 @@ async function loadDoctorSlots(doctorId, date, target = "booking", requestedSlot
   }
 }
 
+// Return false when the caller must stop before opening a tab or confirmation.
 async function loadPortalDataForRole(role) {
+  if (!state.user || role !== state.user.role) return false;
+  const session = sessionVersion;
   state.loading.portal = true;
   state.errors.portal = null;
   renderApp();
@@ -399,6 +402,7 @@ async function loadPortalDataForRole(role) {
         apiRequest("/api/medical-record/"),
         apiRequest("/api/notifications/?page_size=100"),
       ]);
+      if (session !== sessionVersion) return false;
       state.patientDashboard = dashRes;
       state.appointments = (apptRes?.results || []).map(mapPatientAppointment);
       state.records = (recRes?.results || []).map(r => ({
@@ -420,6 +424,7 @@ async function loadPortalDataForRole(role) {
         apiRequest(`/api/doctors/${docId}/schedule/`),
         apiRequest("/api/notifications/?page_size=100"),
       ]);
+      if (session !== sessionVersion) return false;
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       const windows = Array.isArray(schedRes) ? schedRes : [];
       const durLabel = `${state.doctorProfile.slotDuration || 30} mins`;
@@ -444,6 +449,7 @@ async function loadPortalDataForRole(role) {
         apiRequest("/api/notifications/?page_size=100"),
         apiRequest(`/api/doctors/schedules/overview/?date=${today}&include_slots=1`).catch(() => null),
       ]);
+      if (session !== sessionVersion) return false;
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       const patients = patRes?.results || [];
       patients.forEach(p => rememberDisplayName(p));
@@ -475,9 +481,11 @@ async function loadPortalDataForRole(role) {
         apiRequest("/api/settings/role-permissions/").catch(() => null),
         apiRequest("/api/settings/").catch(() => null),
       ]);
+      if (session !== sessionVersion) return false;
       state.adminDashboard = dashRes;
       state.adminUsers = (usersRes?.results || []).map(mapAdminUser);
-      if (docsRes?.results) DOCTORS = docsRes.results.map(mapDoctor);
+      // The admin list includes doctors who aren't in the public directory.
+      state.adminDoctors = (docsRes?.results || []).map(mapDoctor);
       state.doctorAppointments = (apptRes?.results || []).map(mapStaffAppointment);
       state.adminPayments = (payRes?.results || []).map(mapPaymentRow);
       state.adminPaymentsSummary = paySumRes;
@@ -506,12 +514,16 @@ async function loadPortalDataForRole(role) {
       await loadAdminReport(state.adminReportTab);
     }
   } catch (err) {
+    if (session !== sessionVersion) return false;
     state.errors.portal = err.message;
     showToast(err.message, "error");
   } finally {
-    state.loading.portal = false;
-    renderApp();
+    if (session === sessionVersion) {
+      state.loading.portal = false;
+      renderApp();
+    }
   }
+  return session === sessionVersion;
 }
 
 async function loadAdminReport(tabKey) {

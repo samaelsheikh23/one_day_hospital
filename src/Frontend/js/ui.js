@@ -49,7 +49,7 @@ function showToast(message, type = "success") {
     : type === "info"
     ? "bg-[#0B2C52] text-white"
     : "bg-emerald-600 text-white";
-  toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors}`;
+  toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors}`;
   const text = state.lang === "ar" ? trText(String(message ?? "")) : String(message ?? "");
   toast.innerHTML = `<i data-lucide="${type === "error" ? "alert-circle" : "check-circle-2"}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(text)}</span>`;
   container.appendChild(toast);
@@ -253,7 +253,7 @@ function portalShell({ role, roleLabel, name, subtitle, items, tabAttr, tabClass
                 </a>` : ""}
               <button type="button" data-scroll-sec="contact" data-support-contact="1" class="scroll-nav-btn text-[11px] font-semibold text-[#1D63B8] hover:underline mt-1.5 inline-block"><span>Contact Support</span> <span class="rtl-flip inline-block">→</span></button>
             </div>
-            <button id="${logoutId}" type="button" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+            <button id="${logoutId}" data-logout type="button" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
               <i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span>
             </button>
           </div>
