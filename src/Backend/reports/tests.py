@@ -2,15 +2,18 @@ from core.testing import BaseAPITestCase
 
 
 class DashboardAndReportTests(BaseAPITestCase):
-
     def setUp(self):
         a = self.book(self.patient_user, self.slot(hour=10)).data['id']
         self.book(self.patient2_user, self.slot(hour=11))
         self.as_user(self.reception).post(f'/api/appointments/{a}/confirm/', {}, format='json')
 
     def test_every_role_gets_its_dashboard(self):
-        expect = {'admin': self.admin, 'receptionist': self.reception,
-                  'doctor': self.doctor_user, 'patient': self.patient_user}
+        expect = {
+            'admin': self.admin,
+            'receptionist': self.reception,
+            'doctor': self.doctor_user,
+            'patient': self.patient_user,
+        }
         for role, user in expect.items():
             r = self.as_user(user).get('/api/dashboard/')
             self.assertEqual(r.status_code, 200, (role, r.data))
@@ -43,6 +46,7 @@ class DashboardAndReportTests(BaseAPITestCase):
 
     def test_payment_report_counts_only_received_money(self):
         from django.utils import timezone
+
         month = timezone.localdate().strftime('%Y-%m')
         r = self.as_user(self.admin).get(f'/api/reports/payments/?month={month}').data
         self.assertEqual(float(r['totals']['revenue_received']), 250.0)

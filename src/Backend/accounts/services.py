@@ -18,8 +18,13 @@ from core.exceptions import Conflict
 from core.services import get_setting
 
 from .models import (
-    DoctorProfile, EmailLoginOTP, PasswordResetCode, PatientProfile, PhoneLoginOTP,
-    SocialAccount, User,
+    DoctorProfile,
+    EmailLoginOTP,
+    PasswordResetCode,
+    PatientProfile,
+    PhoneLoginOTP,
+    SocialAccount,
+    User,
 )
 
 logger = logging.getLogger(__name__)
@@ -50,21 +55,23 @@ def validate_strict_egyptian_phone(phone, *, required=False):
             raise ValidationError({'phone_number': 'Phone number is required.'})
         return ''
     if re.search(r'[A-Za-z]', raw):
-        raise ValidationError({
-            'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
-        })
+        raise ValidationError(
+            {'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'}
+        )
     compact = re.sub(r'[\s\-()]+', '', raw)
     if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
         if not EGYPT_PHONE_RE.fullmatch(compact):
-            raise ValidationError({
-                'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
-            })
+            raise ValidationError(
+                {
+                    'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
+                }
+            )
         return compact
     normalized = normalize_phone(compact)
     if not EGYPT_PHONE_RE.fullmatch(normalized):
-        raise ValidationError({
-            'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'
-        })
+        raise ValidationError(
+            {'phone_number': 'Phone number must be 11 Egyptian digits starting with 010, 011, 012, or 015.'}
+        )
     return normalized
 
 
@@ -86,16 +93,20 @@ def validate_password_strength(password, *, field='password'):
     if strict and not re.search(r'[^A-Za-z0-9\s]', password):
         problems.append('a special character (e.g. \\, @, #, !)')
     if problems:
-        raise ValidationError({field: f"Password must include {', '.join(problems)}."})
+        raise ValidationError({field: f'Password must include {", ".join(problems)}.'})
     return password
 
 
 def sync_user_password(user):
     """If `plain_password` was edited directly in the database, sync Django's hash."""
-    if settings.LOCAL_DEMO_PASSWORDS and user is not None and user.plain_password:
-        if not user.has_usable_password() or not user.check_password(user.plain_password):
-            user.set_password(user.plain_password)
-            user.save(update_fields=['password'])
+    if (
+        settings.LOCAL_DEMO_PASSWORDS
+        and user is not None
+        and user.plain_password
+        and (not user.has_usable_password() or not user.check_password(user.plain_password))
+    ):
+        user.set_password(user.plain_password)
+        user.save(update_fields=['password'])
 
 
 def verify_and_sync_user_password(user, raw_password):
@@ -113,15 +124,17 @@ def verify_and_sync_user_password(user, raw_password):
 
 def validate_full_name(name):
     cleaned = re.sub(r'\s+', ' ', (name or '').strip())
-    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True):
-        if len(cleaned) < 2 or not re.search(r'[^\W\d_]', cleaned, re.UNICODE):
-            raise ValidationError({'full_name': 'Enter a valid full name (at least 2 letters).'})
+    if getattr(settings, 'STRICT_AUTH_CONSTRAINTS', True) and (
+        len(cleaned) < 2 or not re.search(r'[^\W\d_]', cleaned, re.UNICODE)
+    ):
+        raise ValidationError({'full_name': 'Enter a valid full name (at least 2 letters).'})
     return cleaned
 
 
 # --------------------------------------------------------------------------
 # names and usernames
 # --------------------------------------------------------------------------
+
 
 def split_full_name(full_name):
     parts = (full_name or '').strip().split(None, 1)
@@ -141,9 +154,20 @@ def unique_username(base):
 # creation
 # --------------------------------------------------------------------------
 
+
 @transaction.atomic
-def create_user(*, role, email, password=None, full_name='', phone_number=None,
-                username=None, invite=False, profile=None, **extra):
+def create_user(
+    *,
+    role,
+    email,
+    password=None,
+    full_name='',
+    phone_number=None,
+    username=None,
+    invite=False,
+    profile=None,
+    **extra,
+):
     """Create a user with the profile row its role needs.
 
     `password=None` makes the account unusable until the owner sets one via a
@@ -175,6 +199,7 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
         PatientProfile.objects.update_or_create(user=user, defaults=profile)
     elif role == User.Role.DOCTOR:
         from schedules.services import create_default_schedule
+
         doctor = DoctorProfile.objects.create(user=user, **profile)
         create_default_schedule(doctor)
 
@@ -182,7 +207,7 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
     if invite and user.email and not password:
         try:
             send_reset_code(user, invitation=True)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - an invitation backend must not undo account creation
             # Never fail user creation if SMTP is unreachable or misconfigured.
             user._invite_email_sent = False
             logger.warning('Failed to send invitation email to %s: %s', user.email, exc)
@@ -193,21 +218,22 @@ def create_user(*, role, email, password=None, full_name='', phone_number=None,
 # deletion (soft)
 # --------------------------------------------------------------------------
 
+
 def soft_delete_user(user, *, acting_user):
     from appointments.models import Appointment
 
     if user.pk == acting_user.pk:
         raise Conflict('You cannot delete your own account.')
     if user.role == User.Role.ADMIN:
-        remaining = User.objects.filter(
-            role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True
-        ).exclude(pk=user.pk).count()
+        remaining = (
+            User.objects.filter(role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True)
+            .exclude(pk=user.pk)
+            .count()
+        )
         if remaining == 0:
             raise Conflict('You cannot delete the last active administrator.')
 
-    live = Appointment.objects.filter(
-        status__in=Appointment.ACTIVE_STATUSES, start_at__gte=timezone.now()
-    )
+    live = Appointment.objects.filter(status__in=Appointment.ACTIVE_STATUSES, start_at__gte=timezone.now())
     if user.role == User.Role.DOCTOR:
         live = live.filter(doctor_id=user.pk)
     elif user.role == User.Role.PATIENT:
@@ -232,12 +258,15 @@ def ensure_admin_remains(user, *, new_status=None, new_role=None):
     if user.role != User.Role.ADMIN or user.status != User.Status.ACTIVE:
         return
     losing_admin = (new_status and new_status != User.Status.ACTIVE) or (
-        new_role and new_role != User.Role.ADMIN)
+        new_role and new_role != User.Role.ADMIN
+    )
     if not losing_admin:
         return
-    others = User.objects.filter(
-        role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True
-    ).exclude(pk=user.pk).count()
+    others = (
+        User.objects.filter(role=User.Role.ADMIN, status=User.Status.ACTIVE, deleted_at__isnull=True)
+        .exclude(pk=user.pk)
+        .count()
+    )
     if others == 0:
         raise Conflict('You cannot disable or demote the last active administrator.')
 
@@ -246,11 +275,13 @@ def ensure_admin_remains(user, *, new_status=None, new_role=None):
 # reset codes
 # --------------------------------------------------------------------------
 
+
 def otp_mail_available():
     if settings.OTP_SMTP_ENABLED:
         return bool(settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
     return settings.EMAIL_BACKEND not in {
-        'django.core.mail.backends.console.EmailBackend', 'django.core.mail.backends.dummy.EmailBackend',
+        'django.core.mail.backends.console.EmailBackend',
+        'django.core.mail.backends.dummy.EmailBackend',
     }
 
 
@@ -274,9 +305,11 @@ def _issue_code(model, user, **fields):
             cursor.execute('SELECT pg_advisory_xact_lock(%s)', [920031 if is_sms else 920032])
         recent = model.objects.filter(created_at__gte=now - timedelta(days=1))
         personal = recent.filter(user=user)
-        if (personal.filter(created_at__gte=now - timedelta(seconds=60)).exists()
-                or personal.count() >= (5 if is_sms else 10)
-                or recent.count() >= (settings.OTP_SMS_DAILY_LIMIT if is_sms else 80)):
+        if (
+            personal.filter(created_at__gte=now - timedelta(seconds=60)).exists()
+            or personal.count() >= (5 if is_sms else 10)
+            or recent.count() >= (settings.OTP_SMS_DAILY_LIMIT if is_sms else 80)
+        ):
             raise ValidationError({'detail': 'Too many code requests. Please wait before trying again.'})
     code = f'{secrets.randbelow(1_000_000):06d}'
     model.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
@@ -291,13 +324,17 @@ def send_reset_code(user, *, invitation=False):
     ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if invitation:
         subject = 'Your One Day Hospital account invitation'
-        body = (f'Hello {user.display_name},\n\nAn account was created for you. '
-                f'Use this code to set your password: {code}\n'
-                f'The code expires in {ttl} minutes.\n')
+        body = (
+            f'Hello {user.display_name},\n\nAn account was created for you. '
+            f'Use this code to set your password: {code}\n'
+            f'The code expires in {ttl} minutes.\n'
+        )
     else:
         subject = 'Your One Day Hospital verification code'
-        body = (f'Your verification code is {code}.\n'
-                f'It expires in {ttl} minutes. If you did not ask for it, ignore this email.\n')
+        body = (
+            f'Your verification code is {code}.\n'
+            f'It expires in {ttl} minutes. If you did not ask for it, ignore this email.\n'
+        )
     try:
         _mail_code(subject, body, user)
     except Exception:
@@ -314,8 +351,11 @@ def _check_code(user, code, *, allow_verified=False):
     record = _latest_code(user)
     ttl = timedelta(minutes=settings.PASSWORD_RESET_CODE_TTL_MINUTES)
     already_verified = allow_verified and record is not None and record.verified_at is not None
-    if (record is None or timezone.now() - record.created_at > ttl
-            or (record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS and not already_verified)):
+    if (
+        record is None
+        or timezone.now() - record.created_at > ttl
+        or (record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS and not already_verified)
+    ):
         raise ValidationError({'code': 'The code has expired. Request a new one.'})
     if not already_verified:
         record.attempts += 1
@@ -377,7 +417,7 @@ def mask_phone(phone):
     digits = normalize_phone(phone)
     if len(digits) <= 4:
         return '••••'
-    return f"{'•' * max(4, len(digits) - 4)}{digits[-4:]}"
+    return f'{"•" * max(4, len(digits) - 4)}{digits[-4:]}'
 
 
 def find_user_by_phone(phone, *, portal=None):
@@ -385,7 +425,11 @@ def find_user_by_phone(phone, *, portal=None):
     if len(target) < 8:
         raise ValidationError({'phone_number': 'Enter a valid phone number.'})
 
-    qs = User.objects.filter(deleted_at__isnull=True).exclude(phone_number__isnull=True).exclude(phone_number='')
+    qs = (
+        User.objects.filter(deleted_at__isnull=True)
+        .exclude(phone_number__isnull=True)
+        .exclude(phone_number='')
+    )
     matches = [u for u in qs if normalize_phone(u.phone_number) == target]
     if portal:
         portal_matches = [u for u in matches if u.role == portal]
@@ -395,7 +439,9 @@ def find_user_by_phone(phone, *, portal=None):
     if active_matches:
         return active_matches[0]
     if matches:
-        raise ValidationError({'phone_number': 'This account is inactive or suspended. Contact administration.'})
+        raise ValidationError(
+            {'phone_number': 'This account is inactive or suspended. Contact administration.'}
+        )
     raise ValidationError({'phone_number': 'No active account is registered with this phone number.'})
 
 
@@ -418,10 +464,17 @@ def send_phone_otp(phone_number, *, portal=None, sender=None):
 def _consume_login_code(model, user, code, **fields):
     ttl = timedelta(minutes=settings.PASSWORD_RESET_CODE_TTL_MINUTES)
     with transaction.atomic():
-        record = (model.objects.select_for_update()
-                  .filter(user=user, used_at__isnull=True, **fields).order_by('-created_at').first())
-        if (record is None or timezone.now() - record.created_at > ttl
-                or record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS):
+        record = (
+            model.objects.select_for_update()
+            .filter(user=user, used_at__isnull=True, **fields)
+            .order_by('-created_at')
+            .first()
+        )
+        if (
+            record is None
+            or timezone.now() - record.created_at > ttl
+            or record.attempts >= settings.PASSWORD_RESET_MAX_ATTEMPTS
+        ):
             raise ValidationError({'code': 'The OTP code has expired. Request a new one.'})
         record.attempts += 1
         correct = check_password(to_ascii_digits(code).strip(), record.code_hash)
@@ -442,8 +495,12 @@ def verify_phone_otp(phone_number, code, *, portal=None):
 
 
 def _active_email_user(email, portal):
-    users = User.objects.filter(email__iexact=normalize_email(email), deleted_at__isnull=True,
-                                status=User.Status.ACTIVE, is_active=True)
+    users = User.objects.filter(
+        email__iexact=normalize_email(email),
+        deleted_at__isnull=True,
+        status=User.Status.ACTIVE,
+        is_active=True,
+    )
     return (users.filter(role=portal) if portal else users).first()
 
 
@@ -455,10 +512,13 @@ def send_email_otp(email, *, portal=None):
         return
     record, code = _issue_code(EmailLoginOTP, user, email=user.email.lower())
     try:
-        _mail_code('One Day Hospital sign-in code',
-                   f'Your sign-in code is {code}. It expires in {settings.PASSWORD_RESET_CODE_TTL_MINUTES} '
-                   'minutes. Do not share it. Ignore this message if you did not request it.', user)
-    except Exception:
+        _mail_code(
+            'One Day Hospital sign-in code',
+            f'Your sign-in code is {code}. It expires in {settings.PASSWORD_RESET_CODE_TTL_MINUTES} '
+            'minutes. Do not share it. Ignore this message if you did not request it.',
+            user,
+        )
+    except Exception:  # noqa: BLE001 - invalidate the code for failures from any email backend
         EmailLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
         raise ValidationError({'detail': 'Could not send the verification email. Please try again later.'})
 
@@ -474,6 +534,7 @@ def verify_email_otp(email, code, *, portal=None):
 # social OAuth sign-in (Google / Apple)
 # --------------------------------------------------------------------------
 
+
 @transaction.atomic
 def authenticate_social_user(*, provider, provider_user_id, email, full_name='', portal=None):
     """Find or create a user from a verified Google/Apple OAuth identity."""
@@ -484,8 +545,7 @@ def authenticate_social_user(*, provider, provider_user_id, email, full_name='',
         raise ValidationError({'detail': 'Social account did not provide a valid verified email.'})
 
     social = (
-        SocialAccount.objects
-        .select_related('user')
+        SocialAccount.objects.select_related('user')
         .filter(provider=provider, provider_user_id=provider_user_id, user__deleted_at__isnull=True)
         .first()
     )
@@ -502,18 +562,20 @@ def authenticate_social_user(*, provider, provider_user_id, email, full_name='',
             raise AuthenticationFailed('No active account matches the selected portal.')
     else:
         if portal and portal != User.Role.PATIENT:
-            raise ValidationError({
-                'detail': 'Staff accounts are created by the hospital admin. No staff account is linked to this email.'
-            })
+            raise ValidationError(
+                {
+                    'detail': 'Staff accounts are created by the hospital admin. No staff account is linked to this email.'
+                }
+            )
         if (
             User.objects.filter(email__iexact=clean_email, deleted_at__isnull=False).exists()
             or SocialAccount.objects.filter(
                 provider=provider, provider_user_id=provider_user_id, user__deleted_at__isnull=False
             ).exists()
         ):
-            raise ValidationError({
-                'detail': 'This email belongs to a deactivated account. Contact hospital administration.'
-            })
+            raise ValidationError(
+                {'detail': 'This email belongs to a deactivated account. Contact hospital administration.'}
+            )
         user = create_user(
             role=User.Role.PATIENT,
             email=clean_email,

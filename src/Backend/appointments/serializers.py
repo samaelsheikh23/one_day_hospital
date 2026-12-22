@@ -38,24 +38,44 @@ class AppointmentListSerializer(serializers.ModelSerializer):
     payment_status = serializers.SerializerMethodField()
     fee = serializers.SerializerMethodField()
     cancellation_reason_label = serializers.CharField(
-        source='get_cancellation_reason_display', read_only=True)
+        source='get_cancellation_reason_display', read_only=True
+    )
 
     class Meta:
         model = Appointment
         fields = [
-            'id', 'code', 'patient', 'doctor', 'start_at', 'end_at', 'status', 'payment_status',
-            'fee', 'channel', 'visit_type', 'reason_for_visit', 'cancellation_reason',
-            'cancellation_reason_label', 'created_at',
+            'id',
+            'code',
+            'patient',
+            'doctor',
+            'start_at',
+            'end_at',
+            'status',
+            'payment_status',
+            'fee',
+            'channel',
+            'visit_type',
+            'reason_for_visit',
+            'cancellation_reason',
+            'cancellation_reason_label',
+            'created_at',
         ]
 
     def get_patient(self, appt):
         user = appt.patient.user
-        data = {'id': user.pk, 'patient_id': user.display_id, 'full_name': user.display_name,
-                'full_name_ar': user.full_name_ar,
-                'phone_number': user.phone_number}
+        data = {
+            'id': user.pk,
+            'patient_id': user.display_id,
+            'full_name': user.display_name,
+            'full_name_ar': user.full_name_ar,
+            'phone_number': user.phone_number,
+        }
         request = self.context.get('request')
         if request is not None and request.user.role in (
-                User.Role.ADMIN, User.Role.RECEPTIONIST, User.Role.PATIENT):
+            User.Role.ADMIN,
+            User.Role.RECEPTIONIST,
+            User.Role.PATIENT,
+        ):
             data['email'] = user.email
         profile = appt.patient
         data['gender'] = profile.gender
@@ -65,7 +85,8 @@ class AppointmentListSerializer(serializers.ModelSerializer):
     def get_doctor(self, appt):
         doctor = appt.doctor
         return {
-            'id': doctor.pk, 'full_name': doctor.user.display_name,
+            'id': doctor.pk,
+            'full_name': doctor.user.display_name,
             'specialty': {'id': doctor.specialty_id, 'name': doctor.specialty.name},
             'clinic': doctor.clinic,
         }
@@ -84,8 +105,17 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Payment
-        fields = ['id', 'receipt_number', 'amount', 'method', 'status', 'received_by',
-                  'paid_at', 'refunded_at', 'notes']
+        fields = [
+            'id',
+            'receipt_number',
+            'amount',
+            'method',
+            'status',
+            'received_by',
+            'paid_at',
+            'refunded_at',
+            'notes',
+        ]
 
 
 class HistorySerializer(serializers.ModelSerializer):
@@ -93,8 +123,17 @@ class HistorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AppointmentHistory
-        fields = ['id', 'action', 'from_status', 'to_status', 'from_start_at', 'to_start_at',
-                  'note', 'changed_by', 'created_at']
+        fields = [
+            'id',
+            'action',
+            'from_status',
+            'to_status',
+            'from_start_at',
+            'to_start_at',
+            'note',
+            'changed_by',
+            'created_at',
+        ]
 
 
 class VisitRecordSerializer(serializers.ModelSerializer):
@@ -114,8 +153,15 @@ class AppointmentDetailSerializer(AppointmentListSerializer):
 
     class Meta(AppointmentListSerializer.Meta):
         fields = AppointmentListSerializer.Meta.fields + [
-            'payment', 'history', 'booked_by', 'confirmed_at', 'completed_at', 'cancelled_at',
-            'patient_profile', 'record', 'actions',
+            'payment',
+            'history',
+            'booked_by',
+            'confirmed_at',
+            'completed_at',
+            'cancelled_at',
+            'patient_profile',
+            'record',
+            'actions',
         ]
 
     def get_payment(self, appt):
@@ -128,16 +174,20 @@ class AppointmentDetailSerializer(AppointmentListSerializer):
     def get_patient_profile(self, appt):
         user = self._user()
         # Medical details: the patient, their doctor on this visit, and administrators.
-        medical = (user.role == User.Role.ADMIN
-                   or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)
-                   or (user.role == User.Role.DOCTOR and appt.doctor_id == user.pk))
+        medical = (
+            user.role == User.Role.ADMIN
+            or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)
+            or (user.role == User.Role.DOCTOR and appt.doctor_id == user.pk)
+        )
         return PatientProfileSerializer(appt.patient, context={'include_medical': medical}).data
 
     def get_record(self, appt):
         user = self._user()
-        allowed = (user.role == User.Role.ADMIN
-                   or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)
-                   or (user.role == User.Role.DOCTOR and appt.doctor_id == user.pk))
+        allowed = (
+            user.role == User.Role.ADMIN
+            or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)
+            or (user.role == User.Role.DOCTOR and appt.doctor_id == user.pk)
+        )
         record = getattr(appt, 'record', None) if hasattr(appt, 'record') else None
         return VisitRecordSerializer(record).data if allowed and record else None
 
@@ -147,11 +197,15 @@ class AppointmentDetailSerializer(AppointmentListSerializer):
 
 class AppointmentCreateSerializer(serializers.Serializer):
     doctor = serializers.PrimaryKeyRelatedField(
-        queryset=DoctorProfile.objects.select_related('user', 'specialty'))
+        queryset=DoctorProfile.objects.select_related('user', 'specialty')
+    )
     start_at = serializers.DateTimeField()
     patient = serializers.PrimaryKeyRelatedField(
-        queryset=PatientProfile.objects.select_related('user'), required=False)
-    visit_type = serializers.ChoiceField(choices=Appointment.VisitType.choices, default=Appointment.VisitType.NEW)
+        queryset=PatientProfile.objects.select_related('user'), required=False
+    )
+    visit_type = serializers.ChoiceField(
+        choices=Appointment.VisitType.choices, default=Appointment.VisitType.NEW
+    )
     reason_for_visit = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
 
@@ -181,8 +235,20 @@ class PaymentRowSerializer(AppointmentListSerializer):
     paid_at = serializers.SerializerMethodField()
 
     class Meta(AppointmentListSerializer.Meta):
-        fields = ['id', 'code', 'receipt_number', 'patient', 'doctor', 'start_at', 'fee',
-                  'method', 'payment_status', 'received_by', 'paid_at', 'status']
+        fields = [
+            'id',
+            'code',
+            'receipt_number',
+            'patient',
+            'doctor',
+            'start_at',
+            'fee',
+            'method',
+            'payment_status',
+            'received_by',
+            'paid_at',
+            'status',
+        ]
 
     def _payment(self, appt):
         return getattr(appt, 'payment', None) if hasattr(appt, 'payment') else None

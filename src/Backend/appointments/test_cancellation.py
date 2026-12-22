@@ -17,9 +17,11 @@ class CancellationTests(BaseAPITestCase):
         mail.outbox.clear()
 
     def recipients(self):
-        return list(Notification.objects.filter(
-            appointment_id=self.pk, title='Appointment cancelled'
-        ).values_list('recipient_id', flat=True))
+        return list(
+            Notification.objects.filter(appointment_id=self.pk, title='Appointment cancelled').values_list(
+                'recipient_id', flat=True
+            )
+        )
 
     def test_patient_cancellation_notifies_doctor_and_staff_once(self):
         client = self.as_user(self.patient_user)
@@ -34,7 +36,9 @@ class CancellationTests(BaseAPITestCase):
     def test_reception_cancellation_respects_email_preferences(self):
         SystemSetting.objects.update_or_create(key='notify_patients', defaults={'value': False})
         with self.captureOnCommitCallbacks(execute=True):
-            result = self.as_user(self.reception).post(self.url, {'reason': 'other', 'refund': True}, format='json')
+            result = self.as_user(self.reception).post(
+                self.url, {'reason': 'other', 'refund': True}, format='json'
+            )
         self.assertEqual(result.status_code, 200)
         self.assertCountEqual(self.recipients(), [self.doctor_user.pk, self.patient_user.pk])
         self.assertFalse(mail.outbox)
@@ -42,12 +46,11 @@ class CancellationTests(BaseAPITestCase):
         self.assertEqual([row['action'] for row in result.data['history']], ['created', 'cancelled'])
 
     def test_rolled_back_cancellation_leaves_no_alert_or_email(self):
-        with self.captureOnCommitCallbacks(execute=True) as callbacks:
-            with transaction.atomic():
-                result = self.as_user(self.patient_user).post(self.url, {'reason': 'other'}, format='json')
-                self.assertEqual(result.status_code, 200)
-                self.assertTrue(self.recipients())
-                transaction.set_rollback(True)
+        with self.captureOnCommitCallbacks(execute=True) as callbacks, transaction.atomic():
+            result = self.as_user(self.patient_user).post(self.url, {'reason': 'other'}, format='json')
+            self.assertEqual(result.status_code, 200)
+            self.assertTrue(self.recipients())
+            transaction.set_rollback(True)
         self.assertEqual(Appointment.objects.get(pk=self.pk).status, Appointment.Status.PENDING)
         self.assertFalse(self.recipients())
         self.assertFalse(callbacks)
@@ -59,4 +62,6 @@ class CancellationTests(BaseAPITestCase):
         result = client.post(self.url, {'reason': 'other'}, format='json')
         self.assertEqual(result.status_code, 200)
         self.assertEqual(Payment.objects.get(appointment_id=self.pk).status, Payment.Status.PAID)
-        self.assertEqual([row['action'] for row in result.data['history']], ['created', 'confirmed', 'cancelled'])
+        self.assertEqual(
+            [row['action'] for row in result.data['history']], ['created', 'confirmed', 'cancelled']
+        )

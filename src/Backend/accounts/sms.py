@@ -114,7 +114,7 @@ class GreenAPIGateway(MessageGateway):
         instance_id = _cfg('GREENAPI_ID_INSTANCE')
         token = _cfg('GREENAPI_API_TOKEN')
         url = f'{api_url}/waInstance{instance_id}/sendMessage/{token}'
-        chat_id = f"{to_phone.lstrip('+')}@c.us"
+        chat_id = f'{to_phone.lstrip("+")}@c.us'
         return _post_json(
             url,
             {'chatId': chat_id, 'message': message},
@@ -132,12 +132,14 @@ class TwilioGateway(MessageGateway):
         token = _cfg('TWILIO_AUTH_TOKEN')
         from_num = _cfg('TWILIO_FROM_NUMBER')
         url = f'https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json'
-        data = urllib.parse.urlencode({
-            'To': to_phone,
-            'From': from_num,
-            'Body': message,
-        }).encode('utf-8')
-        auth = base64.b64encode(f'{sid}:{token}'.encode('utf-8')).decode('ascii')
+        data = urllib.parse.urlencode(
+            {
+                'To': to_phone,
+                'From': from_num,
+                'Body': message,
+            }
+        ).encode('utf-8')
+        auth = base64.b64encode(f'{sid}:{token}'.encode()).decode('ascii')
         req = urllib.request.Request(
             url,
             data=data,
@@ -155,7 +157,7 @@ class TwilioGateway(MessageGateway):
             raw = exc.read().decode('utf-8', errors='replace')
             try:
                 err_msg = json.loads(raw).get('message') or raw
-            except Exception:
+            except ValueError, AttributeError, RecursionError:
                 err_msg = raw or str(exc)
             raise SMSDeliveryError(f'Twilio SMS failed: {err_msg}') from exc
         except Exception as exc:
@@ -198,7 +200,7 @@ class SMSGateGateway(MessageGateway):
 
     def send(self, to_phone: str, message: str) -> object:
         url = _cfg('SMSGATE_URL') or 'https://api.sms-gate.app/3rdparty/v1/message'
-        creds = f"{_cfg('SMSGATE_USERNAME')}:{_cfg('SMSGATE_PASSWORD')}"
+        creds = f'{_cfg("SMSGATE_USERNAME")}:{_cfg("SMSGATE_PASSWORD")}'
         auth = base64.b64encode(creds.encode('utf-8')).decode('ascii')
         return _post_json(
             url,
@@ -225,7 +227,7 @@ class SMSMisrGateway(MessageGateway):
         }
         resp = _post_json('https://smsmisr.com/api/SMS/', payload, {}, 'SMSMisr')
         if isinstance(resp, dict) and str(resp.get('code', '')) not in ('', '1901', '6000'):
-            raise SMSDeliveryError(f"SMSMisr rejected message (code {resp.get('code')}): {resp}")
+            raise SMSDeliveryError(f'SMSMisr rejected message (code {resp.get("code")}): {resp}')
         return resp
 
 
@@ -264,8 +266,12 @@ class UnconfiguredGateway(MessageGateway):
 class GatewayFactory:
     # The first fully configured provider wins, even if several are available.
     providers = (
-        GreenAPIGateway, TwilioGateway, HttpSMSGateway,
-        SMSGateGateway, SMSMisrGateway, WebhookGateway,
+        GreenAPIGateway,
+        TwilioGateway,
+        HttpSMSGateway,
+        SMSGateGateway,
+        SMSMisrGateway,
+        WebhookGateway,
     )
 
     @classmethod

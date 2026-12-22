@@ -14,7 +14,11 @@ from . import sms
 # A developer's environment must never choose a provider for a test.
 PROVIDERS = {
     'greenapi': {'GREENAPI_ID_INSTANCE': '123', 'GREENAPI_API_TOKEN': 'example'},
-    'twilio': {'TWILIO_ACCOUNT_SID': 'sid', 'TWILIO_AUTH_TOKEN': 'example', 'TWILIO_FROM_NUMBER': '+12025550123'},
+    'twilio': {
+        'TWILIO_ACCOUNT_SID': 'sid',
+        'TWILIO_AUTH_TOKEN': 'example',
+        'TWILIO_FROM_NUMBER': '+12025550123',
+    },
     'httpsms': {'HTTPSMS_API_KEY': 'example', 'HTTPSMS_FROM_NUMBER': '01000000001'},
     'smsgate': {'SMSGATE_USERNAME': 'test', 'SMSGATE_PASSWORD': 'example'},
     'smsmisr': {'SMSMISR_USERNAME': 'test', 'SMSMISR_PASSWORD': 'example', 'SMSMISR_SENDER': 'Hospital'},
@@ -36,7 +40,11 @@ class GatewayTests(SimpleTestCase):
         for index, provider in enumerate(PROVIDERS):
             # All lower priority gateways are also configured.
             config = {k: v for values in list(PROVIDERS.values())[index:] for k, v in values.items()}
-            with self.subTest(provider=provider), self.settings(**config), patch('urllib.request.urlopen') as http:
+            with (
+                self.subTest(provider=provider),
+                self.settings(**config),
+                patch('urllib.request.urlopen') as http,
+            ):
                 http.return_value.__enter__.return_value.read.return_value = b'{"sid":"accepted"}'
                 self.assertEqual(sms.active_sms_provider(), provider)
                 self.assertEqual(sms.delivery_channel(), 'whatsapp' if provider == 'greenapi' else 'sms')
@@ -79,11 +87,16 @@ class GatewayTests(SimpleTestCase):
             (primary, primary, [primary]),
             (primary, '', [primary]),
         ]:
-            with self.subTest(target=target, fallback=fallback), self.settings(HTTPSMS_FALLBACK_FROM_NUMBER=fallback):
+            with (
+                self.subTest(target=target, fallback=fallback),
+                self.settings(HTTPSMS_FALLBACK_FROM_NUMBER=fallback),
+            ):
                 failures = [sms.SMSDeliveryError(number) for number in expected]
-                with patch('accounts.sms._post_json', side_effect=failures) as send:
-                    with self.assertRaises(sms.SMSDeliveryError) as caught:
-                        sms.send_sms(target, 'hello')
+                with (
+                    patch('accounts.sms._post_json', side_effect=failures) as send,
+                    self.assertRaises(sms.SMSDeliveryError) as caught,
+                ):
+                    sms.send_sms(target, 'hello')
                 self.assertIs(caught.exception, failures[-1])
                 self.assertEqual([call.args[1]['from'] for call in send.call_args_list], expected)
 
@@ -91,11 +104,19 @@ class GatewayTests(SimpleTestCase):
 @override_settings(TESTING=False, **DISABLED)
 class GatewayLoginTests(BaseAPITestCase):
     def test_missing_gateway_is_selected_once_and_invalidates_the_code(self):
-        with patch.object(sms.GatewayFactory, 'create', wraps=sms.GatewayFactory.create) as create, \
-             patch('urllib.request.urlopen') as http, self.assertLogs('accounts.views', level='WARNING'):
-            response = APIClient().post('/api/accounts/login-otp/request/', {
-                'phone_number': '01012345678', 'portal': 'patient',
-            }, format='json')
+        with (
+            patch.object(sms.GatewayFactory, 'create', wraps=sms.GatewayFactory.create) as create,
+            patch('urllib.request.urlopen') as http,
+            self.assertLogs('accounts.views', level='WARNING'),
+        ):
+            response = APIClient().post(
+                '/api/accounts/login-otp/request/',
+                {
+                    'phone_number': '01012345678',
+                    'portal': 'patient',
+                },
+                format='json',
+            )
         self.assertEqual(response.status_code, 400)
         self.assertIn('unavailable', response.data['detail'])
         self.assertIsNotNone(self.patient_user.phone_otps.get().used_at)

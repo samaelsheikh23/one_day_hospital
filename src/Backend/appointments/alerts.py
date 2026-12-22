@@ -32,10 +32,13 @@ def notify_participants(appt, kind, title, message, *, actor, patient=True, doct
 @receiver(appointment_cancelled, sender=Appointment)
 def notify_cancellation(sender, *, appointment, actor, **kwargs):
     notify_participants(
-        appointment, Notification.Kind.BOOKING, 'Appointment cancelled',
+        appointment,
+        Notification.Kind.BOOKING,
+        'Appointment cancelled',
         f"{appointment.patient.user.display_name}'s visit with Dr. {appointment.doctor.user.display_name} "
         f'on {format_visit_time(appointment.start_at)} was cancelled.',
-        actor=actor, staff=actor.role == User.Role.PATIENT,
+        actor=actor,
+        staff=actor.role == User.Role.PATIENT,
     )
 
 
