@@ -16,16 +16,6 @@ body {
 body.signed-in .guest-only {
   display: none;
 }
-/* Keep the wide hospital facade visible on portrait screens. */
-@media (orientation: portrait) {
-  #splash-screen {
-    padding-top: min(26vw, 22dvh);
-  }
-  #splash-screen > img {
-    height: min(66vw, 55dvh);
-    mask-image: linear-gradient(black 65%, transparent);
-  }
-}
 html.dark #splash-screen #splash-progress,
 html.dark #splash-screen #skip-splash-btn {
   background-color: white !important;

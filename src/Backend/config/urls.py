@@ -39,7 +39,7 @@ urlpatterns = [
     path('api/health/', health, name='health'),
     path('config.js', frontend_asset('config.js', 'application/javascript; charset=utf-8'), name='frontend-config'),
     path('', frontend_index, name='frontend-index'),
-    path('hospital.png', frontend_asset('hospital.png', 'image/png'), name='frontend-splash'),
+    path('hospital.jpg', frontend_asset('hospital.jpg', 'image/jpeg'), name='frontend-splash'),
     path('styles.css', frontend_asset('styles.css', 'text/css; charset=utf-8'), name='frontend-css'),
     path('app.js', frontend_asset('app.js', 'application/javascript; charset=utf-8'), name='frontend-js'),
     path('js/<slug:name>.js', frontend_script, name='frontend-script'),
