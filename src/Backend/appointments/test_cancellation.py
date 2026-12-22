@@ -1,10 +1,11 @@
 from django.core import mail
+from django.db import transaction
 
 from core.models import SystemSetting
 from core.testing import BaseAPITestCase
 from notifications.models import Notification
 
-from .models import Payment
+from .models import Appointment, Payment
 
 
 class CancellationTests(BaseAPITestCase):
@@ -23,20 +24,34 @@ class CancellationTests(BaseAPITestCase):
     def test_patient_cancellation_notifies_doctor_and_staff_once(self):
         client = self.as_user(self.patient_user)
         payload = {'reason': 'patient_request'}
-        self.assertEqual(client.post(self.url, payload, format='json').status_code, 200)
-        self.assertEqual(client.post(self.url, payload, format='json').status_code, 409)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(client.post(self.url, payload, format='json').status_code, 200)
+            self.assertEqual(client.post(self.url, payload, format='json').status_code, 409)
         self.assertCountEqual(self.recipients(), [self.doctor_user.pk, self.reception.pk, self.admin.pk])
         self.assertEqual([m.to for m in mail.outbox], [[self.patient_user.email]])
         self.assertEqual(mail.outbox[0].subject, 'Appointment cancelled')
 
     def test_reception_cancellation_respects_email_preferences(self):
         SystemSetting.objects.update_or_create(key='notify_patients', defaults={'value': False})
-        result = self.as_user(self.reception).post(self.url, {'reason': 'other', 'refund': True}, format='json')
+        with self.captureOnCommitCallbacks(execute=True):
+            result = self.as_user(self.reception).post(self.url, {'reason': 'other', 'refund': True}, format='json')
         self.assertEqual(result.status_code, 200)
         self.assertCountEqual(self.recipients(), [self.doctor_user.pk, self.patient_user.pk])
         self.assertFalse(mail.outbox)
         self.assertFalse(Payment.objects.exists())
         self.assertEqual([row['action'] for row in result.data['history']], ['created', 'cancelled'])
+
+    def test_rolled_back_cancellation_leaves_no_alert_or_email(self):
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            with transaction.atomic():
+                result = self.as_user(self.patient_user).post(self.url, {'reason': 'other'}, format='json')
+                self.assertEqual(result.status_code, 200)
+                self.assertTrue(self.recipients())
+                transaction.set_rollback(True)
+        self.assertEqual(Appointment.objects.get(pk=self.pk).status, Appointment.Status.PENDING)
+        self.assertFalse(self.recipients())
+        self.assertFalse(callbacks)
+        self.assertFalse(mail.outbox)
 
     def test_paid_visit_without_refund_keeps_the_payment(self):
         client = self.as_user(self.reception)

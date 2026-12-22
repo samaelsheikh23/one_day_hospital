@@ -21,13 +21,10 @@ from notifications import services as notifications
 from notifications.models import Notification
 from schedules.services import check_slot_bookable
 
+from .alerts import appointment_cancelled, format_visit_time, notify_participants
 from .models import Appointment, AppointmentHistory, Payment
 
 EXCLUSION_VIOLATION = '23P01'
-
-
-def _fmt(dt_value):
-    return timezone.localtime(dt_value).strftime('%a %d %b %Y, %I:%M %p')
 
 
 def _record(appt, action, by, *, from_status='', to_status='', from_start=None, to_start=None, note=''):
@@ -35,18 +32,6 @@ def _record(appt, action, by, *, from_status='', to_status='', from_start=None, 
         appointment=appt, action=action, changed_by=by, from_status=from_status,
         to_status=to_status, from_start_at=from_start, to_start_at=to_start, note=note,
     )
-
-
-def _notify(appt, kind, title, message, *, actor, patient=True, doctor=True, staff=False):
-    recipients = []
-    if patient:
-        recipients.append(appt.patient.user)
-    if doctor:
-        recipients.append(appt.doctor.user)
-    if staff:
-        recipients.extend(notifications.staff_recipients())
-    recipients = [u for u in recipients if u.pk != actor.pk]
-    notifications.notify(recipients, kind, title, message, appointment=appt)
 
 
 def _lock(appt):
@@ -114,8 +99,8 @@ def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit='
             note='Booking created · Pending / Unpaid')
 
     who = patient.user.display_name
-    when = _fmt(appt.start_at)
-    _notify(appt, Notification.Kind.BOOKING, 'New appointment booked',
+    when = format_visit_time(appt.start_at)
+    notify_participants(appt, Notification.Kind.BOOKING, 'New appointment booked',
             f'{who} booked with Dr. {doctor.user.display_name} on {when}.',
             actor=booked_by, staff=booked_by.role == User.Role.PATIENT)
     notifications.email_user(
@@ -146,15 +131,15 @@ def collect_payment_and_confirm(appt, *, by, method=Payment.Method.CASH, amount=
             from_status=Appointment.Status.PENDING, to_status=appt.status,
             note=f'EGP {amount} received ({method})')
 
-    _notify(appt, Notification.Kind.PAYMENT, 'Offline payment received',
+    notify_participants(appt, Notification.Kind.PAYMENT, 'Offline payment received',
             f'EGP {amount} · {appt.patient.user.display_name} · recorded by {by.display_name}.',
             actor=by, patient=False, doctor=False, staff=True)
-    _notify(appt, Notification.Kind.BOOKING, 'Appointment confirmed',
+    notify_participants(appt, Notification.Kind.BOOKING, 'Appointment confirmed',
             f'Your visit with Dr. {appt.doctor.user.display_name} is confirmed for '
-            f'{_fmt(appt.start_at)}.', actor=by, doctor=True, patient=True)
+            f'{format_visit_time(appt.start_at)}.', actor=by, doctor=True, patient=True)
     notifications.email_user(
         appt.patient.user, 'Appointment confirmed',
-        f'Your appointment with Dr. {appt.doctor.user.display_name} on {_fmt(appt.start_at)} '
+        f'Your appointment with Dr. {appt.doctor.user.display_name} on {format_visit_time(appt.start_at)} '
         'is confirmed. Please arrive 15 minutes early.')
     return appt
 
@@ -178,12 +163,12 @@ def reschedule(appt, *, new_start_at, by, note=''):
             from_status=appt.status, to_status=appt.status,
             from_start=old_start, to_start=appt.start_at, note=note)
 
-    _notify(appt, Notification.Kind.BOOKING, 'Appointment rescheduled',
-            f"{appt.patient.user.display_name}'s visit moved from {_fmt(old_start)} "
-            f'to {_fmt(appt.start_at)}.', actor=by, staff=by.role == User.Role.PATIENT)
+    notify_participants(appt, Notification.Kind.BOOKING, 'Appointment rescheduled',
+            f"{appt.patient.user.display_name}'s visit moved from {format_visit_time(old_start)} "
+            f'to {format_visit_time(appt.start_at)}.', actor=by, staff=by.role == User.Role.PATIENT)
     notifications.email_user(
         appt.patient.user, 'Appointment rescheduled',
-        f'Your visit with Dr. {appt.doctor.user.display_name} is now {_fmt(appt.start_at)}.')
+        f'Your visit with Dr. {appt.doctor.user.display_name} is now {format_visit_time(appt.start_at)}.')
     return appt
 
 
@@ -208,13 +193,7 @@ def cancel(appt, *, by, reason, note='', refund=False):
                 from_status=appt.status, to_status=appt.status,
                 note=f'EGP {payment.amount} refunded')
 
-    _notify(appt, Notification.Kind.BOOKING, 'Appointment cancelled',
-            f"{appt.patient.user.display_name}'s visit with Dr. {appt.doctor.user.display_name} "
-            f'on {_fmt(appt.start_at)} was cancelled.', actor=by,
-            staff=by.role == User.Role.PATIENT)
-    notifications.email_user(
-        appt.patient.user, 'Appointment cancelled',
-        f'Your visit on {_fmt(appt.start_at)} was cancelled.')
+    appointment_cancelled.send(sender=Appointment, appointment=appt, actor=by)
     return appt
 
 
@@ -230,7 +209,7 @@ def complete(appt, *, by):
     _record(appt, AppointmentHistory.Action.COMPLETED, by,
             from_status=Appointment.Status.CONFIRMED, to_status=appt.status,
             note='Consultation completed')
-    _notify(appt, Notification.Kind.BOOKING, 'Visit completed',
+    notify_participants(appt, Notification.Kind.BOOKING, 'Visit completed',
             f'Your visit with Dr. {appt.doctor.user.display_name} is now in your history.',
             actor=by, doctor=False)
     return appt
