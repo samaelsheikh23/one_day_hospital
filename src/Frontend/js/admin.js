@@ -627,7 +627,7 @@ function renderAdminPortal() {
             <h1 class="text-2xl font-bold text-[#0B2C52]">Admin Notifications</h1>
             <p class="text-sm text-slate-500 mt-0.5">System alerts, billing updates, and user activity.</p>
           </div>
-          <button type="button" id="adm-mark-all-read" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">Mark all as read</button>
+          <button type="button" data-mark-all-read class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">Mark all as read</button>
         </div>
         <div class="flex flex-wrap gap-2">
           ${["all", "unread", "Booking", "Payment", "Schedule", "System"].map(f => `
@@ -635,18 +635,7 @@ function renderAdminPortal() {
           `).join("")}
         </div>
         <div class="space-y-2.5">
-          ${list.length ? list.map(n => `
-            <button type="button" data-adm-read-notif="${n.id}" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-4 ${n.unread ? "bg-[#EAF2FC] border-blue-200" : "bg-white border-slate-200"}">
-              <div class="flex items-start gap-3">
-                <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.unread ? "bg-[#1D63B8]" : "bg-slate-300"}"></span>
-                <div>
-                  <div class="text-sm font-bold text-slate-900">${n.title}</div>
-                  <div class="text-xs text-slate-600 mt-0.5">${n.body}</div>
-                </div>
-              </div>
-              <span class="text-[11px] text-slate-400 whitespace-nowrap">${n.time}</span>
-            </button>
-          `).join("") : `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No notifications in this category.</div>`}
+          ${renderNotificationRows(list, "No notifications in this category.")}
         </div>
       </div>
     `;
@@ -1043,30 +1032,6 @@ function bindAdminEvents() {
   });
   document.querySelectorAll("[data-adm-notif-filter]").forEach(btn => {
     btn.addEventListener("click", () => goAdminTab("notifications", { notifFilter: btn.dataset.admNotifFilter }));
-  });
-  document.getElementById("adm-mark-all-read")?.addEventListener("click", async () => {
-    try {
-      await apiRequest("/api/notifications/read-all/", { method: "POST" });
-      state.adminNotifications.forEach(n => { n.unread = false; });
-      showToast("All notifications marked as read");
-      renderApp();
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  });
-  document.querySelectorAll("[data-adm-read-notif]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const item = state.adminNotifications.find(n => n.id === btn.dataset.admReadNotif);
-      if (item?.unread) {
-        try {
-          await apiRequest(`/api/notifications/${item.rawId}/read/`, { method: "POST" });
-          item.unread = false;
-          renderApp();
-        } catch (err) {
-          showToast(err.message, "error");
-        }
-      }
-    });
   });
   document.getElementById("adm-sys-settings-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -8,6 +8,24 @@ function accountNotifications() {
   }
 }
 
+function renderNotificationRows(items, emptyMessage) {
+  if (!items.length) {
+    return `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">${emptyMessage}</div>`;
+  }
+  return items.map(n => `
+    <button type="button" data-notification-id="${escapeHtml(n.id)}" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-4 ${n.unread ? "bg-[#EAF2FC] border-blue-200" : "bg-white border-slate-200"}">
+      <div class="flex items-start gap-3">
+        <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.unread ? "bg-[#1D63B8]" : "bg-slate-300"}"></span>
+        <div>
+          <div class="text-sm font-bold text-slate-900">${escapeHtml(n.title)}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(n.body)}</div>
+        </div>
+      </div>
+      <span class="text-[11px] text-slate-400 whitespace-nowrap">${escapeHtml(n.time)}</span>
+    </button>
+  `).join("");
+}
+
 const notificationMenu = (() => {
   const panel = document.getElementById("notification-dropdown");
   const list = document.getElementById("notification-list");
@@ -110,7 +128,7 @@ const notificationMenu = (() => {
     refresh();
   }
 
-  async function markRead(item = null) {
+  async function markRead(item = null, announce = false) {
     const items = accountNotifications();
     const session = sessionVersion;
     try {
@@ -118,6 +136,9 @@ const notificationMenu = (() => {
       await apiRequest(`/api/notifications/${action}/`, { method: "POST" });
       if (session !== sessionVersion) return;
       items.forEach(n => { if (!item || n.id === item.id) n.unread = false; });
+      if (announce) {
+        showToast("All notifications marked as read", state.user.role === "patient" ? "info" : "success");
+      }
       // Only the full notifications screen needs a redraw. Leave forms and scroll positions intact.
       const tab = {patient: state.patientTab, doctor: state.doctorTab, admin: state.adminTab, receptionist: state.recTab};
       if (state.route.endsWith("-portal") && tab[state.user.role] === "notifications") {
@@ -141,11 +162,16 @@ const notificationMenu = (() => {
   }
 
   readAll.addEventListener("click", () => markRead());
-  list.addEventListener("click", e => {
+  function onNotificationClick(e) {
+    if (e.target.closest("[data-mark-all-read]")) return markRead(null, true);
     const row = e.target.closest("[data-notification-id]");
-    const item = accountNotifications().find(n => n.id === row?.dataset.notificationId);
+    if (!row) return;
+    const item = accountNotifications().find(n => n.id === row.dataset.notificationId);
     if (item?.unread) markRead(item);
-  });
+  }
+
+  list.addEventListener("click", onNotificationClick);
+  document.getElementById("app-root").addEventListener("click", onNotificationClick);
   dismiss.addEventListener("click", () => close(true));
   document.addEventListener("click", e => {
     if (anchor && !e.composedPath().includes(panel) && !e.composedPath().includes(anchor)) close();
