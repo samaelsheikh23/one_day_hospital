@@ -131,7 +131,7 @@ Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALL
 
 Sama Elsheikh works on the backend, Ahmed Sawan on UI/UX and Menna Abd-Elkreem on the frontend. [TEAM.md](TEAM.md) lists the team and course details.
 
-During [PR #4](https://github.com/samaelsheikh23/one_day_hospital/pull/4), `ahmed` and `main` changed the same project status line in `README.md`. The team compared both versions in GitHub's conflict editor, removed the conflict markers, committed the resolution and merged the pull request. The [collaboration report](docs/Lab01_Report/Lab01_Report.md) includes the [original branch protection screenshot](docs/Lab01_Report/lab01_screenshots/branch-protection.png) and steps from the conflict exercise.
+During [PR #4](https://github.com/samaelsheikh23/one_day_hospital/pull/4), `ahmed` and `main` changed the same project status line in `README.md`. The team compared both versions in GitHub's conflict editor, removed the conflict markers, committed the resolution and merged the pull request. See the [collaboration report and original screenshots](docs/Lab01_Report/Lab01_Report.md). Changes to `main` now require a pull request with one approval, including changes by administrators.
 
 ## Project documentation
 

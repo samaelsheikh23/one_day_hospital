@@ -36,16 +36,26 @@ def validate_national_id_value(value, *, instance=None, required=False):
     return cleaned
 
 
-def validate_phone_unique(value, instance=None):
+def validate_optional_phone(value):
     if not value:
-        return '' if value == '' else value
+        return ''
     try:
-        normalized = services.validate_strict_egyptian_phone(value, required=False)
+        return services.validate_strict_egyptian_phone(value, required=False)
     except serializers.ValidationError as exc:
         detail = exc.detail
         if isinstance(detail, dict) and 'phone_number' in detail:
             raise serializers.ValidationError(detail['phone_number'])
         raise
+
+
+def validate_optional_password(value):
+    return services.validate_password_strength(value) if value else ''
+
+
+def validate_phone_unique(value, instance=None):
+    if not value:
+        return value
+    normalized = validate_optional_phone(value)
     qs = User.objects.filter(deleted_at__isnull=True).exclude(phone_number__isnull=True).exclude(phone_number='')
     if instance is not None:
         qs = qs.exclude(pk=instance.pk)
@@ -107,10 +117,7 @@ class PatientRegisterSerializer(serializers.ModelSerializer):
             return services.validate_full_name(value)
         return value
 
-    def validate_password(self, value):
-        if not value:
-            return ''
-        return services.validate_password_strength(value)
+    validate_password = staticmethod(validate_optional_password)
 
     def validate(self, attrs):
         require_patient_identifier(attrs)
@@ -312,16 +319,7 @@ class PatientProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Date of birth cannot be in the future.')
         return value
 
-    def validate_emergency_contact_phone(self, value):
-        if not value:
-            return ''
-        try:
-            return services.validate_strict_egyptian_phone(value, required=False)
-        except serializers.ValidationError as exc:
-            detail = exc.detail
-            if isinstance(detail, dict) and 'phone_number' in detail:
-                raise serializers.ValidationError(detail['phone_number'])
-            raise
+    validate_emergency_contact_phone = staticmethod(validate_optional_phone)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -495,7 +493,20 @@ class UserListSerializer(serializers.ModelSerializer):
         ]
 
 
-class UserWriteSerializer(serializers.Serializer):
+class AccountWriteSerializer(serializers.Serializer):
+    def validate_full_name(self, value):
+        return services.validate_full_name(value)
+
+    def validate_national_id(self, value):
+        return validate_national_id_value(value, instance=self.instance)
+
+    def validate_phone_number(self, value):
+        return validate_phone_unique(value, self.instance)
+
+    validate_password = staticmethod(validate_optional_password)
+
+
+class UserWriteSerializer(AccountWriteSerializer):
     """Create (admin) or update (admin) a user of any role."""
 
     full_name = serializers.CharField(max_length=300)
@@ -513,22 +524,8 @@ class UserWriteSerializer(serializers.Serializer):
     patient_profile = serializers.DictField(required=False)
     doctor = serializers.DictField(required=False)
 
-    def validate_full_name(self, value):
-        return services.validate_full_name(value)
-
-    def validate_national_id(self, value):
-        return validate_national_id_value(value, instance=self.instance)
-
     def validate_email(self, value):
         return validate_email_unique(value, self.instance)
-
-    def validate_phone_number(self, value):
-        return validate_phone_unique(value, self.instance)
-
-    def validate_password(self, value):
-        if not value:
-            return ''
-        return services.validate_password_strength(value)
 
     def validate(self, attrs):
         role = attrs.get('role')
@@ -658,7 +655,7 @@ class PatientListSerializer(serializers.ModelSerializer):
         ]
 
 
-class PatientWriteSerializer(serializers.Serializer):
+class PatientWriteSerializer(AccountWriteSerializer):
     """Register / edit a patient record (reception and admin)."""
 
     full_name = serializers.CharField(max_length=300)
@@ -680,30 +677,7 @@ class PatientWriteSerializer(serializers.Serializer):
         require_patient_identifier(attrs, self.instance)
         return attrs
 
-    def validate_full_name(self, value):
-        return services.validate_full_name(value)
-
-    def validate_national_id(self, value):
-        return validate_national_id_value(value, instance=self.instance)
-
-    def validate_phone_number(self, value):
-        return validate_phone_unique(value, self.instance)
-
-    def validate_password(self, value):
-        if not value:
-            return ''
-        return services.validate_password_strength(value)
-
-    def validate_emergency_contact_phone(self, value):
-        if not value:
-            return ''
-        try:
-            return services.validate_strict_egyptian_phone(value, required=False)
-        except serializers.ValidationError as exc:
-            detail = exc.detail
-            if isinstance(detail, dict) and 'phone_number' in detail:
-                raise serializers.ValidationError(detail['phone_number'])
-            raise
+    validate_emergency_contact_phone = staticmethod(validate_optional_phone)
 
     def validate_date_of_birth(self, value):
         if value and value > dt.date.today():

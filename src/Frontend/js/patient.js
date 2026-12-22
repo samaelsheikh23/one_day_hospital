@@ -553,7 +553,7 @@ function renderPatientPortal() {
             <h1 class="text-2xl font-bold text-[#0B2C52]">Notifications</h1>
             <p class="text-sm text-slate-500 mt-0.5">Stay updated on your appointments and medical reports.</p>
           </div>
-          <button id="mark-all-read-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">
+          <button data-mark-all-read type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#0B2C52] hover:bg-slate-50">
             Mark all as read
           </button>
         </div>
@@ -562,20 +562,7 @@ function renderPatientPortal() {
           <button type="button" data-notif-filter="unread" class="notif-filter-btn px-4 py-1.5 rounded-xl text-xs font-semibold ${state.notifFilter === "unread" ? "bg-[#0B2C52] text-white" : "bg-white border border-slate-200 text-slate-600"}">Unread (${unreadCount})</button>
         </div>
         <div class="space-y-2.5">
-          ${list.length === 0 ? `
-            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No unread notifications.</div>
-          ` : list.map(n => `
-            <button type="button" data-read-notif="${n.id}" class="read-notif-btn w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-4 ${n.unread ? "bg-[#EAF2FC] border-blue-200" : "bg-white border-slate-200"}">
-              <div class="flex items-start gap-3">
-                <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.unread ? "bg-[#1D63B8]" : "bg-slate-300"}"></span>
-                <div>
-                  <div class="text-sm font-bold text-slate-900">${n.title}</div>
-                  <div class="text-xs text-slate-600 mt-0.5">${n.body}</div>
-                </div>
-              </div>
-              <span class="text-[11px] text-slate-400 whitespace-nowrap">${n.time}</span>
-            </button>
-          `).join("")}
+          ${renderNotificationRows(list, "No unread notifications.")}
         </div>
       </div>
     `;
@@ -748,30 +735,6 @@ function bindPatientEvents() {
     btn.addEventListener("click", () => {
       state.notifFilter = btn.dataset.notifFilter;
       renderApp();
-    });
-  });
-  document.getElementById("mark-all-read-btn")?.addEventListener("click", async () => {
-    try {
-      await apiRequest("/api/notifications/read-all/", { method: "POST" });
-      state.notifications.forEach(n => { n.unread = false; });
-      showToast("All notifications marked as read", "info");
-      renderApp();
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  });
-  document.querySelectorAll(".read-notif-btn").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      const n = state.notifications.find(x => x.id === btn.dataset.readNotif);
-      if (n?.unread) {
-        try {
-          await apiRequest(`/api/notifications/${n.rawId}/read/`, { method: "POST" });
-          n.unread = false;
-          renderApp();
-        } catch (err) {
-          showToast(err.message, "error");
-        }
-      }
     });
   });
 

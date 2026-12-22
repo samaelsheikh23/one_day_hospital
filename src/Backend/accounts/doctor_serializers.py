@@ -7,7 +7,15 @@ from specialties.models import Specialty
 
 from . import services
 from .models import DoctorProfile, User
-from .serializers import validate_email_unique, validate_national_id_value, validate_phone_unique
+from .serializers import (
+    validate_email_unique, validate_national_id_value, validate_optional_password, validate_phone_unique,
+)
+
+
+def validate_active_specialty(value):
+    if not value.is_active:
+        raise serializers.ValidationError('This specialty is not active.')
+    return value
 
 
 class DoctorSerializer(serializers.ModelSerializer):
@@ -72,10 +80,7 @@ class DoctorProfileUpdateSerializer(serializers.ModelSerializer):
             'consultation_fee', 'slot_duration_minutes', 'is_accepting_appointments',
         ]
 
-    def validate_specialty(self, value):
-        if not value.is_active:
-            raise serializers.ValidationError('This specialty is not active.')
-        return value
+    validate_specialty = staticmethod(validate_active_specialty)
 
 
 class DoctorSelfUpdateSerializer(DoctorProfileUpdateSerializer):
@@ -152,15 +157,9 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
     def validate_national_id(self, value):
         return validate_national_id_value(value, instance=self.instance.user if self.instance else None)
 
-    def validate_password(self, value):
-        if not value:
-            return ''
-        return services.validate_password_strength(value)
+    validate_password = staticmethod(validate_optional_password)
 
-    def validate_specialty(self, value):
-        if not value.is_active:
-            raise serializers.ValidationError('This specialty is not active.')
-        return value
+    validate_specialty = staticmethod(validate_active_specialty)
 
     @transaction.atomic
     def create(self, validated):

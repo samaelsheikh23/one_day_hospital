@@ -14,9 +14,6 @@ def role_permission(*roles, name=None):
 
 
 IsAdmin = role_permission(User.Role.ADMIN)
-IsDoctor = role_permission(User.Role.DOCTOR)
-IsPatient = role_permission(User.Role.PATIENT)
-IsReceptionist = role_permission(User.Role.RECEPTIONIST)
 IsStaffRole = role_permission(User.Role.ADMIN, User.Role.RECEPTIONIST, name='IsStaffRole')
 IsStaffOrDoctor = role_permission(
     User.Role.ADMIN, User.Role.RECEPTIONIST, User.Role.DOCTOR, name='IsStaffOrDoctor'
