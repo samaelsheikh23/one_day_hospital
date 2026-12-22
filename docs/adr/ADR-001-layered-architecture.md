@@ -42,3 +42,15 @@ We decided to use **Layered Architecture** with three main layers:
 ## 6. Conclusion
 
 Layered Architecture is suitable for the first version of One Day Hospital because it provides a clear structure while keeping implementation and maintenance manageable.
+
+## 7. Implementation
+
+The [component diagram](../diagrams/Layered%20Architecture.puml) maps the layers to a working booking flow.
+
+| Layer | Implementation | Responsibility |
+| --- | --- | --- |
+| Presentation | [Booking interface](../../src/Frontend/js/booking.js) and [API client](../../src/Frontend/js/api.js) | Present available times and send a request to Django. |
+| Application logic | [AppointmentViewSet](../../src/Backend/appointments/views.py), [serializers](../../src/Backend/appointments/serializers.py) and [services](../../src/Backend/appointments/services.py) | Scope access, validate input and execute booking and payment transitions. |
+| Data access | [Django models](../../src/Backend/appointments/models.py) and PostgreSQL | Persist visits, enforce time conflicts and maintain payment relationships. |
+
+The [technology decision](ADR-002-technology-stack.md) explains the database and API choices.

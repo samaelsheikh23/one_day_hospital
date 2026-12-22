@@ -1,0 +1,35 @@
+@startuml
+title One Day Hospital  |  Record an offline payment and confirm the visit
+hide footbox
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor Receptionist as R
+boundary "Reception portal" as Portal
+control "AppointmentViewSet" as API
+control "Appointment service" as Service
+database "PostgreSQL" as DB
+R -> Portal : Record payment collected at the hospital
+Portal -> API : POST /api/appointments/{id}/confirm/
+API -> API : Check staff access and validate payment details
+alt Unauthorized or invalid input
+  API --> Portal : 403 for denied access or 400 for invalid data
+  Portal --> R : Show error without changing the visit
+else Authorized request
+  API -> Service : collect_payment_and_confirm(appointment, by, method, amount)
+  Service -> DB : Lock appointment and check for existing payment
+  DB --> Service : Current state and payment information
+  alt Pending with no payment
+    Service -> DB : Save paid receipt, confirmed visit and history
+    Service -> DB : Commit transaction and release lock
+    Service --> API : Confirmed appointment
+    API --> Portal : 200 with payment and booking details
+    Portal --> R : Display receipt and confirmed status
+  else Visit is no longer pending or already has a payment
+    Service -> DB : Roll back and release lock
+    Service --> API : InvalidTransition or Conflict
+    API --> Portal : 409 conflict
+    Portal --> R : Refresh visit without recording a second payment
+  end
+end
+@enduml

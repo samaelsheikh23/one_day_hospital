@@ -1,0 +1,112 @@
+@startuml
+title One Day Hospital  |  Domain classes
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontColor #14334B
+skinparam ArrowColor #52758B
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam packageBorderColor #8DB3C3
+skinparam classBorderColor #52758B
+skinparam classBackgroundColor #F8FBFE
+skinparam classHeaderBackgroundColor #D8EAF8
+skinparam noteBackgroundColor #FFF5D9
+skinparam noteBorderColor #CCA754
+skinparam nodesep 27
+skinparam ranksep 59
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+
+class User {
+  + id: Integer
+  + email: String [0..1]
+  + role: Role
+  + phone_number: String [0..1]
+  + display_name: String
+  + check_password(raw_password): Boolean
+}
+class PatientProfile {
+  + date_of_birth: Date [0..1]
+  + age: Integer [0..1]
+}
+class DoctorProfile {
+  + consultation_fee: Decimal
+  + slot_duration_minutes: Integer
+  + is_accepting_appointments: Boolean
+  + approval_status: Approval
+}
+class Specialty {
+  + name: String
+  + description: String
+  + is_active: Boolean
+}
+class DoctorSchedule {
+  + weekday: Weekday
+  + start_time: Time
+  + end_time: Time
+  + is_active: Boolean
+}
+class ScheduleOverride {
+  + date: Date
+  + kind: Kind
+  + start_time: Time [0..1]
+  + end_time: Time [0..1]
+}
+class BlockedSlot {
+  + start_at: DateTime
+}
+class Appointment {
+  + code: String
+  + start_at: DateTime
+  + end_at: DateTime
+  + status: AppointmentStatus
+  + visit_type: VisitType
+  + is_live: Boolean
+  + book()
+  + reschedule(new_start_at)
+  + cancel(reason)
+  + complete()
+}
+class Payment {
+  + receipt_number: String
+  + amount: Decimal
+  + method: Cash or Card
+  + status: Paid or Refunded
+  + paid_at: DateTime
+  + refunded_at: DateTime [0..1]
+  + collect_payment_and_confirm()
+}
+class AppointmentHistory {
+  + action: Action
+  + from_status: String
+  + to_status: String
+  + created_at: DateTime
+}
+class VisitRecord {
+  + diagnosis: Text
+  + prescription: Text
+  + notes: Text
+}
+User "1" -- "0..1" PatientProfile : patient profile
+User "1" -- "0..1" DoctorProfile : doctor profile
+Specialty "1" -- "0..*" DoctorProfile : groups
+DoctorProfile "1" -- "0..*" DoctorSchedule : weekly hours
+DoctorProfile "1" -- "0..*" ScheduleOverride : exceptions
+DoctorProfile "1" -- "0..*" BlockedSlot : excludes
+DoctorProfile "1" -- "0..*" Appointment : attends
+PatientProfile "1" -- "0..*" Appointment : receives
+Appointment "1" *-- "1..*" AppointmentHistory : records
+Appointment "1" -- "0..1" Payment : receipt
+Appointment "1" *-- "0..1" VisitRecord : clinical record
+
+note right of User
+  Patient, doctor, receptionist
+  and admin are user roles.
+end note
+note right of Appointment
+  Pending and confirmed visits reserve time.
+  The service layer implements the booking
+  and payment operations shown here.
+end note
+@enduml

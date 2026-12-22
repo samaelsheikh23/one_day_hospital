@@ -1,29 +1,45 @@
-@startuml appointment_booking_sequence
-title One Day Hospital - Book Appointment Sequence
+@startuml
+title One Day Hospital  |  Reserve an appointment
 autonumber
-
+hide footbox
+skinparam shadowing false
 actor Patient
-boundary "Patient UI" as UI
-control "Appointment Service" as Service
-database "Database" as DB
+boundary "Patient portal" as Portal
+control "Django REST API" as API
+control "Booking service" as Booking
+control "Schedule service" as Schedule
+database PostgreSQL as DB
 
-Patient -> UI : Select specialty / doctor
-UI -> Service : Request available slots
-Service -> DB : Find doctors and available slots
-DB --> Service : Available slots
-Service --> UI : Display available slots
-Patient -> UI : Select slot and book
-UI -> Service : createAppointment(patientId, slotId)
-Service -> DB : Check slot availability
-DB --> Service : Slot available?
-
-alt Slot is available
-  Service -> DB : Create appointment(status = Pending)
-  DB --> Service : Appointment created
-  Service --> UI : Show booking pending
-  UI --> Patient : Display booking confirmation message
-else Slot is already booked
-  Service --> UI : Return slot unavailable
-  UI --> Patient : Ask patient to choose another slot
+Patient -> Portal : Select doctor and date
+Portal -> API : Request available times
+API -> Schedule : generate_slots(doctor, date)
+Schedule -> DB : Read hours, exceptions, blocks and active bookings
+Schedule --> API : Slots with availability
+API --> Portal : Available times
+Patient -> Portal : Choose time and visit type
+Portal -> API : POST /api/appointments/
+API -> API : Validate patient identity and input
+API -> Booking : book_appointment(patient, doctor, start_at, ...)
+Booking -> Schedule : check_slot_bookable(doctor, start_at)
+Schedule -> DB : Recheck availability
+alt Time already taken or blocked
+  Schedule --> Booking : SlotUnavailable
+  Booking --> API : Reject request
+  API --> Portal : 409 conflict
+  Portal --> Patient : Choose another time
+else Slot available
+  Schedule --> Booking : Valid time interval
+  Booking -> DB : Check patient conflicts and insert pending visit
+  alt Another booking wins the race
+    DB --> Booking : Overlap constraint violation
+    Booking --> API : SlotUnavailable
+    API --> Portal : 409 conflict
+    Portal --> Patient : Refresh times and try again
+  else Insert succeeds
+    Booking -> DB : Record history and alerts, then commit
+    Booking --> API : Pending appointment
+    API --> Portal : 201 and booking reference
+    Portal --> Patient : Show pending visit and reference
+  end
 end
 @enduml

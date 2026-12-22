@@ -291,15 +291,8 @@ All required form fields must be validated before data is saved. Invalid submiss
 
 ## 7. GitHub Issues and Project Board
 
-Create one GitHub Issue for each user story. Avoid creating duplicate issues for the same functionality. Add labels such as:
-- `must have`
-- `should have`
-- `could have`
-- `won't have`
-- Role labels if useful: `patient`, `doctor`, `receptionist`, `admin`
-- Type labels if useful: `user story`, `security`, `bug`
+Track each of the 30 stories as a [GitHub issue](https://github.com/samaelsheikh23/one_day_hospital/issues?q=is%3Aissue%20-label%3Arefactor) with a MoSCoW label. The [project board](https://github.com/users/samaelsheikh23/projects/2) uses five columns. The [traceability table](traceability.md) links the written Must Have scope to the use cases, classes and code.
 
-Recommended GitHub Project board columns:
 1. **Backlog**
 2. **To Do**
 3. **In Progress**

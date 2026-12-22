@@ -1,25 +1,25 @@
-@startuml AppointmentStateDiagram
-title One Day Hospital - Appointment State Diagram
+@startuml
+title One Day Hospital  |  Appointment lifecycle
+skinparam shadowing false
 hide empty description
 
-[*] --> Pending : Patient books appointment
-
-Pending --> Pending : Reschedule to available slot
-Pending --> Cancelled : Patient cancels
-Pending --> Confirmed : Receptionist records offline payment\nand confirms appointment
-
-Confirmed --> Completed : Receptionist marks visit completed
-
+[*] --> Pending : Patient or staff books a slot
+Pending --> Pending : Reschedule
+Pending --> Confirmed : Staff records offline payment
+Pending --> Cancelled : Cancel
+Confirmed --> Confirmed : Reschedule
+Confirmed --> Cancelled : Cancel with optional staff refund
+Confirmed --> Completed : Treating doctor or staff completes visit
 Cancelled --> [*]
 Completed --> [*]
 
-note right of Pending
-  Patient may cancel or reschedule
-  only while the appointment is Pending.
+note left of Pending
+  Pending and confirmed visits reserve time.
+  A move checks availability again.
 end note
-
 note right of Confirmed
-  Confirmation requires offline
-  payment to be recorded first.
+  The service allows active visits to move
+  or be cancelled subject to permissions.
+  US-12 describes the pending case.
 end note
 @enduml

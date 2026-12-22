@@ -127,9 +127,20 @@ Set `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALL
 
 </details>
 
+## Team and collaboration
+
+Sama Elsheikh works on the backend, Ahmed Sawan on UI/UX and Menna Abd-Elkreem on the frontend. [TEAM.md](TEAM.md) lists the team and course details.
+
+During [PR #4](https://github.com/samaelsheikh23/one_day_hospital/pull/4), `ahmed` and `main` changed the same project status line in `README.md`. The team compared both versions in GitHub's conflict editor, removed the conflict markers, committed the resolution and merged the pull request. The [collaboration report](docs/Lab01_Report/Lab01_Report.md) includes the [original branch protection screenshot](docs/Lab01_Report/lab01_screenshots/branch-protection.png) and steps from the conflict exercise.
+
 ## Project documentation
 
-- **Software Engineering course** · [Team and responsibilities](TEAM.md) · [Project requirements](docs/requirements.md)
-- **Design and implementation** · [Architecture decision](docs/adr/ADR-001-layered-architecture.md) · [UML diagrams](docs/diagrams) · [API reference](src/Backend/docs/API.md)
+| Area | Guide and evidence |
+| --- | --- |
+| Requirements | [30 user stories, acceptance criteria and MVP](docs/requirements.md) · [Issues](https://github.com/samaelsheikh23/one_day_hospital/issues?q=is%3Aissue%20-label%3Arefactor) · [Project board](https://github.com/users/samaelsheikh23/projects/2) |
+| Use cases | [Booking scenario](docs/use-cases.md) · [Story traceability](docs/traceability.md) · [Use case diagram](docs/diagrams/use-case.png) · [Domain classes](docs/diagrams/domain-classes.png) |
+| Workflow | [Booking sequence](docs/diagrams/sequence_diagram.puml) · [Payment sequence](docs/diagrams/payment-confirmation.puml) · [Visit states](docs/diagrams/state_diagram.puml) |
+| Architecture | [Components](docs/diagrams/Layered%20Architecture.puml) · [Layered design](docs/adr/ADR-001-layered-architecture.md) · [Technology choices](docs/adr/ADR-002-technology-stack.md) |
+| Implementation | [Interface design](docs/UI/UX/Figma_link) · [API reference](src/Backend/docs/API.md) · [PlantUML sources](docs/diagrams) |
 
 Potential future work includes appointment reminders, waiting lists and online payments.
