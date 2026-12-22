@@ -175,6 +175,17 @@ def reschedule(appt, *, new_start_at, by, note=''):
     return appt
 
 
+def _refund_paid_visit(appt, *, by, refunded_at):
+    payment = Payment.objects.filter(appointment=appt, status=Payment.Status.PAID).first()
+    if payment is None:
+        return
+    payment.status = Payment.Status.REFUNDED
+    payment.refunded_at = refunded_at
+    payment.save(update_fields=['status', 'refunded_at'])
+    _record(appt, AppointmentHistory.Action.REFUNDED, by,
+            from_status=appt.status, to_status=appt.status, note=f'EGP {payment.amount} refunded')
+
+
 @transaction.atomic
 def cancel(appt, *, by, reason, note='', refund=False):
     appt = _lock(appt)
@@ -188,13 +199,8 @@ def cancel(appt, *, by, reason, note='', refund=False):
     _record(appt, AppointmentHistory.Action.CANCELLED, by, from_status=previous,
             to_status=appt.status, note=note or appt.get_cancellation_reason_display())
 
-    payment = Payment.objects.filter(appointment=appt).first()
-    if refund and payment and payment.status == Payment.Status.PAID:
-        payment.status, payment.refunded_at = Payment.Status.REFUNDED, now
-        payment.save()
-        _record(appt, AppointmentHistory.Action.REFUNDED, by,
-                from_status=appt.status, to_status=appt.status,
-                note=f'EGP {payment.amount} refunded')
+    if refund:
+        _refund_paid_visit(appt, by=by, refunded_at=now)
 
     appointment_cancelled.send(sender=Appointment, appointment=appt, actor=by)
     return appt
