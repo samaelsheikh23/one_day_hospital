@@ -11,6 +11,7 @@ class TsTzRange(Func):
 
 
 class Appointment(models.Model):
+
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending'
         CONFIRMED = 'confirmed', 'Confirmed'
@@ -49,7 +50,9 @@ class Appointment(models.Model):
     reason_for_visit = models.TextField(blank=True)
     channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.ONLINE)
 
-    booked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    booked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+'
+    )
     confirmed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+'
     )
@@ -62,7 +65,9 @@ class Appointment(models.Model):
     confirmed_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
-    cancellation_reason = models.CharField(max_length=20, choices=CancellationReason.choices, blank=True)
+    cancellation_reason = models.CharField(
+        max_length=20, choices=CancellationReason.choices, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -124,14 +129,18 @@ class AppointmentHistory(models.Model):
         COMPLETED = 'completed', 'Completed'
         REFUNDED = 'refunded', 'Refunded'
 
-    appointment = models.ForeignKey(Appointment, on_delete=models.CASCADE, related_name='history')
+    appointment = models.ForeignKey(
+        Appointment, on_delete=models.CASCADE, related_name='history'
+    )
     action = models.CharField(max_length=12, choices=Action.choices)
     from_status = models.CharField(max_length=12, blank=True)
     to_status = models.CharField(max_length=12, blank=True)
     from_start_at = models.DateTimeField(null=True, blank=True)
     to_start_at = models.DateTimeField(null=True, blank=True)
     note = models.TextField(blank=True)
-    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -149,11 +158,15 @@ class Payment(models.Model):
         PAID = 'paid', 'Paid'
         REFUNDED = 'refunded', 'Refunded'
 
-    appointment = models.OneToOneField(Appointment, on_delete=models.PROTECT, related_name='payment')
+    appointment = models.OneToOneField(
+        Appointment, on_delete=models.PROTECT, related_name='payment'
+    )
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     method = models.CharField(max_length=10, choices=Method.choices, default=Method.CASH)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PAID)
-    received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    received_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+'
+    )
     paid_at = models.DateTimeField()
     refunded_at = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True)
@@ -173,7 +186,9 @@ class Payment(models.Model):
 class VisitRecord(models.Model):
     """The doctor's clinical notes for a visit (shown in the patient's medical record)."""
 
-    appointment = models.OneToOneField(Appointment, on_delete=models.CASCADE, related_name='record')
+    appointment = models.OneToOneField(
+        Appointment, on_delete=models.CASCADE, related_name='record'
+    )
     diagnosis = models.TextField(blank=True)
     prescription = models.TextField(blank=True)
     notes = models.TextField(blank=True)

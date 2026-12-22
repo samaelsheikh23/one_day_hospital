@@ -38,14 +38,15 @@ class SpecialtyViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         specialty = self.get_object()
-        if DoctorProfile.objects.filter(specialty=specialty, user__deleted_at__isnull=True).exists():
-            raise Conflict('This specialty has assigned doctors. Reassign all doctors before deleting it.')
+        if DoctorProfile.objects.filter(
+                specialty=specialty, user__deleted_at__isnull=True).exists():
+            raise Conflict(
+                'This specialty has assigned doctors. Reassign all doctors before deleting it.')
         try:
             return super().destroy(request, *args, **kwargs)
         except ProtectedError:
-            raise Conflict(
-                'This specialty is still referenced by deleted doctor accounts. Deactivate it instead.'
-            )
+            raise Conflict('This specialty is still referenced by deleted doctor accounts. '
+                           'Deactivate it instead.')
 
     @action(detail=True, methods=['post'])
     def reassign(self, request, pk=None):

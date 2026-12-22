@@ -15,23 +15,13 @@ from . import services
 from .filters import apply_filters
 from .models import Appointment, Payment, VisitRecord
 from .serializers import (
-    AppointmentCreateSerializer,
-    AppointmentDetailSerializer,
-    AppointmentListSerializer,
-    CancelSerializer,
-    ConfirmSerializer,
-    PaymentRowSerializer,
-    RescheduleSerializer,
-    VisitRecordSerializer,
-    payment_status,
+    AppointmentCreateSerializer, AppointmentDetailSerializer, AppointmentListSerializer,
+    CancelSerializer, ConfirmSerializer, PaymentRowSerializer, RescheduleSerializer,
+    VisitRecordSerializer, payment_status,
 )
 
 BASE_QS = Appointment.objects.select_related(
-    'patient__user',
-    'doctor__user',
-    'doctor__specialty',
-    'payment',
-    'payment__received_by',
+    'patient__user', 'doctor__user', 'doctor__specialty', 'payment', 'payment__received_by',
 )
 
 
@@ -60,7 +50,8 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         base = scope_to_user(BASE_QS, request.user)
         qs = apply_filters(base, request.query_params)
         page = self.paginate_queryset(qs)
-        response = self.get_paginated_response(self.get_serializer(page, many=True).data)
+        response = self.get_paginated_response(
+            self.get_serializer(page, many=True).data)
         # Tab counters (All / Pending / ...) ignore the status filter itself.
         counted = apply_filters(base, request.query_params, skip_status=True)
         counts = dict(counted.order_by().values_list('status').annotate(n=Count('pk')))
@@ -73,35 +64,17 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
     @action(detail=False, methods=['get'], permission_classes=[IsStaffRole])
     def export(self, request):
         qs = apply_filters(BASE_QS, request.query_params).order_by('start_at')
-        rows = [
-            [
-                a.code,
-                a.patient.user.display_name,
-                a.patient.user.phone_number or '',
-                a.doctor.user.display_name,
-                a.doctor.specialty.name,
-                timezone.localtime(a.start_at).strftime('%Y-%m-%d %H:%M'),
-                a.get_status_display(),
-                payment_status(a),
-                (a.payment.amount if hasattr(a, 'payment') else a.doctor.consultation_fee),
-            ]
-            for a in qs
-        ]
+        rows = [[
+            a.code, a.patient.user.display_name, a.patient.user.phone_number or '',
+            a.doctor.user.display_name, a.doctor.specialty.name,
+            timezone.localtime(a.start_at).strftime('%Y-%m-%d %H:%M'),
+            a.get_status_display(), payment_status(a),
+            (a.payment.amount if hasattr(a, 'payment') else a.doctor.consultation_fee),
+        ] for a in qs]
         return csv_response(
             'appointments.csv',
-            [
-                'Appointment',
-                'Patient',
-                'Phone',
-                'Doctor',
-                'Specialty',
-                'Start',
-                'Status',
-                'Payment',
-                'Fee (EGP)',
-            ],
-            rows,
-        )
+            ['Appointment', 'Patient', 'Phone', 'Doctor', 'Specialty', 'Start',
+             'Status', 'Payment', 'Fee (EGP)'], rows)
 
     # ---- create ---------------------------------------------------------
     def create(self, request):
@@ -120,32 +93,21 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
             raise PermissionDenied('Doctors cannot book appointments.')
 
         appt = services.book_appointment(
-            patient=patient,
-            doctor=data['doctor'],
-            start_at=data['start_at'],
-            booked_by=request.user,
-            visit_type=data['visit_type'],
-            reason_for_visit=data.get('reason_for_visit', ''),
-        )
-        appt = (
-            BASE_QS.prefetch_related('history__changed_by')
-            .select_related('record', 'booked_by')
-            .get(pk=appt.pk)
-        )
+            patient=patient, doctor=data['doctor'], start_at=data['start_at'],
+            booked_by=request.user, visit_type=data['visit_type'],
+            reason_for_visit=data.get('reason_for_visit', ''))
+        appt = BASE_QS.prefetch_related('history__changed_by').select_related(
+            'record', 'booked_by').get(pk=appt.pk)
         return Response(
             AppointmentDetailSerializer(appt, context=self.get_serializer_context()).data,
-            status=status.HTTP_201_CREATED,
-        )
+            status=status.HTTP_201_CREATED)
 
     # ---- transitions ----------------------------------------------------
     def _respond(self, appt):
-        appt = (
-            self.get_queryset()
-            .prefetch_related('history__changed_by')
-            .select_related('record', 'booked_by')
-            .get(pk=appt.pk)
-        )
-        return Response(AppointmentDetailSerializer(appt, context=self.get_serializer_context()).data)
+        appt = self.get_queryset().prefetch_related('history__changed_by').select_related(
+            'record', 'booked_by').get(pk=appt.pk)
+        return Response(AppointmentDetailSerializer(
+            appt, context=self.get_serializer_context()).data)
 
     def _require(self, appt, name):
         """Role check only; state rules (read-only, pending-only...) live in services."""
@@ -171,8 +133,8 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
         appt = services.collect_payment_and_confirm(
-            appt, by=request.user, method=d['method'], amount=d.get('amount'), notes=d.get('notes', '')
-        )
+            appt, by=request.user, method=d['method'], amount=d.get('amount'),
+            notes=d.get('notes', ''))
         return self._respond(appt)
 
     @action(detail=True, methods=['post'])
@@ -182,11 +144,8 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         serializer = RescheduleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         appt = services.reschedule(
-            appt,
-            new_start_at=serializer.validated_data['start_at'],
-            by=request.user,
-            note=serializer.validated_data.get('reason', ''),
-        )
+            appt, new_start_at=serializer.validated_data['start_at'], by=request.user,
+            note=serializer.validated_data.get('reason', ''))
         return self._respond(appt)
 
     @action(detail=True, methods=['post'])
@@ -201,8 +160,7 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         if d['refund'] and not is_staff_role(request.user):
             raise PermissionDenied('Only reception can refund a payment.')
         appt = services.cancel(
-            appt, by=request.user, reason=d['reason'], note=d.get('note', ''), refund=d['refund']
-        )
+            appt, by=request.user, reason=d['reason'], note=d.get('note', ''), refund=d['refund'])
         return self._respond(appt)
 
     @action(detail=True, methods=['post'])
@@ -219,11 +177,8 @@ class AppointmentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
         user = request.user
         is_own_doctor = user.role == User.Role.DOCTOR and appt.doctor_id == user.pk
         if request.method == 'GET':
-            if not (
-                is_own_doctor
-                or user.role == User.Role.ADMIN
-                or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)
-            ):
+            if not (is_own_doctor or user.role == User.Role.ADMIN
+                    or (user.role == User.Role.PATIENT and appt.patient_id == user.pk)):
                 raise PermissionDenied()
             record = VisitRecord.objects.filter(appointment=appt).first()
             return Response(VisitRecordSerializer(record).data if record else {})
@@ -263,23 +218,17 @@ class MedicalRecordView(APIView):
         rows = []
         for a in qs.order_by('-start_at'):
             record = getattr(a, 'record', None) if hasattr(a, 'record') else None
-            rows.append(
-                {
-                    'appointment': a.pk,
-                    'code': a.code,
-                    'start_at': a.start_at,
-                    'doctor': a.doctor.user.display_name,
-                    'specialty': a.doctor.specialty.name,
-                    'record': VisitRecordSerializer(record).data if record else None,
-                }
-            )
+            rows.append({
+                'appointment': a.pk, 'code': a.code, 'start_at': a.start_at,
+                'doctor': a.doctor.user.display_name, 'specialty': a.doctor.specialty.name,
+                'record': VisitRecordSerializer(record).data if record else None,
+            })
         return Response({'count': len(rows), 'results': rows})
 
 
 # --------------------------------------------------------------------------
 # payments
 # --------------------------------------------------------------------------
-
 
 def payments_base():
     # paid / refunded receipts, plus visits that still owe the fee at reception
@@ -291,14 +240,12 @@ class PaymentListView(APIView):
 
     def get(self, request):
         from core.pagination import StandardPagination
-
         qs = apply_filters(payments_base(), request.query_params, receipts=True)
         qs = qs.order_by('-start_at', '-pk')
         paginator = StandardPagination()
         page = paginator.paginate_queryset(qs, request, view=self)
         return paginator.get_paginated_response(
-            PaymentRowSerializer(page, many=True, context={'request': request}).data
-        )
+            PaymentRowSerializer(page, many=True, context={'request': request}).data)
 
 
 class PaymentSummaryView(APIView):
@@ -307,32 +254,26 @@ class PaymentSummaryView(APIView):
     def get(self, request):
         first, last = month_range(request.query_params.get('month'))
         start, end = date_range_bounds(first, last)
-        paid = Payment.objects.filter(status=Payment.Status.PAID, paid_at__gte=start, paid_at__lt=end)
+        paid = Payment.objects.filter(
+            status=Payment.Status.PAID, paid_at__gte=start, paid_at__lt=end)
         totals = paid.aggregate(total=Sum('amount'), n=Count('pk'))
         owed = Appointment.objects.filter(
-            status=Appointment.Status.PENDING,
-            payment__isnull=True,
-            start_at__gte=start,
-            start_at__lt=end,
+            status=Appointment.Status.PENDING, payment__isnull=True,
+            start_at__gte=start, start_at__lt=end,
         ).select_related('doctor')
         outstanding = sum(a.doctor.consultation_fee for a in owed)
         today_start, today_end = date_range_bounds(local_today(), local_today())
         unpaid_today = Appointment.objects.filter(
-            status=Appointment.Status.PENDING,
-            payment__isnull=True,
-            start_at__gte=today_start,
-            start_at__lt=today_end,
-        ).count()
-        return Response(
-            {
-                'month': first.strftime('%Y-%m'),
-                'total_revenue': totals['total'] or 0,
-                'payments_count': totals['n'],
-                'outstanding_amount': outstanding,
-                'unpaid_appointments': owed.count(),
-                'unpaid_today': unpaid_today,
-            }
-        )
+            status=Appointment.Status.PENDING, payment__isnull=True,
+            start_at__gte=today_start, start_at__lt=today_end).count()
+        return Response({
+            'month': first.strftime('%Y-%m'),
+            'total_revenue': totals['total'] or 0,
+            'payments_count': totals['n'],
+            'outstanding_amount': outstanding,
+            'unpaid_appointments': owed.count(),
+            'unpaid_today': unpaid_today,
+        })
 
 
 class PaymentExportView(APIView):
@@ -343,31 +284,14 @@ class PaymentExportView(APIView):
         rows = []
         for a in qs:
             p = a.payment if hasattr(a, 'payment') else None
-            rows.append(
-                [
-                    p.receipt_number if p else '',
-                    a.code,
-                    a.patient.user.display_name,
-                    a.doctor.user.display_name,
-                    p.amount if p else a.doctor.consultation_fee,
-                    p.method if p else '',
-                    payment_status(a),
-                    p.received_by.display_name if p else '',
-                    timezone.localtime(p.paid_at).strftime('%Y-%m-%d %H:%M') if p else '',
-                ]
-            )
+            rows.append([
+                p.receipt_number if p else '', a.code, a.patient.user.display_name,
+                a.doctor.user.display_name, p.amount if p else a.doctor.consultation_fee,
+                p.method if p else '', payment_status(a),
+                p.received_by.display_name if p else '',
+                timezone.localtime(p.paid_at).strftime('%Y-%m-%d %H:%M') if p else '',
+            ])
         return csv_response(
             'payments.csv',
-            [
-                'Receipt',
-                'Appointment',
-                'Patient',
-                'Doctor',
-                'Amount (EGP)',
-                'Method',
-                'Status',
-                'Received by',
-                'Paid at',
-            ],
-            rows,
-        )
+            ['Receipt', 'Appointment', 'Patient', 'Doctor', 'Amount (EGP)', 'Method',
+             'Status', 'Received by', 'Paid at'], rows)

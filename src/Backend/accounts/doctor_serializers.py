@@ -27,27 +27,10 @@ class DoctorSerializer(serializers.ModelSerializer):
     class Meta:
         model = DoctorProfile
         fields = [
-            'id',
-            'doctor_id',
-            'full_name',
-            'full_name_ar',
-            'email',
-            'phone_number',
-            'national_id',
-            'user_status',
-            'specialty',
-            'consultation_fee',
-            'slot_duration_minutes',
-            'clinic',
-            'years_of_experience',
-            'qualifications',
-            'languages',
-            'bio',
-            'clinical_interests',
-            'approval_status',
-            'is_accepting_appointments',
-            'working_days',
-            'license_number',
+            'id', 'doctor_id', 'full_name', 'full_name_ar', 'email', 'phone_number', 'national_id', 'user_status',
+            'specialty', 'consultation_fee', 'slot_duration_minutes', 'clinic',
+            'years_of_experience', 'qualifications', 'languages', 'bio', 'clinical_interests',
+            'approval_status', 'is_accepting_appointments', 'working_days', 'license_number',
         ]
 
     def get_full_name_ar(self, doctor):
@@ -58,13 +41,9 @@ class DoctorSerializer(serializers.ModelSerializer):
 
     def get_working_days(self, doctor):
         return [
-            {
-                'weekday': s.weekday,
-                'start_time': s.start_time.strftime('%H:%M'),
-                'end_time': s.end_time.strftime('%H:%M'),
-            }
-            for s in doctor.schedules.all()
-            if s.is_active
+            {'weekday': s.weekday, 'start_time': s.start_time.strftime('%H:%M'),
+             'end_time': s.end_time.strftime('%H:%M')}
+            for s in doctor.schedules.all() if s.is_active
         ]
 
     def to_representation(self, instance):
@@ -88,16 +67,9 @@ class DoctorProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = DoctorProfile
         fields = [
-            'specialty',
-            'clinic',
-            'bio',
-            'qualifications',
-            'languages',
-            'years_of_experience',
-            'clinical_interests',
-            'consultation_fee',
-            'slot_duration_minutes',
-            'is_accepting_appointments',
+            'specialty', 'clinic', 'bio',
+            'qualifications', 'languages', 'years_of_experience', 'clinical_interests',
+            'consultation_fee', 'slot_duration_minutes', 'is_accepting_appointments',
         ]
 
     def validate_specialty(self, value):
@@ -149,38 +121,15 @@ class DoctorWriteSerializer(serializers.ModelSerializer):
     password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False, write_only=True)
     send_invitation = serializers.BooleanField(required=False, default=True)
 
-    USER_FIELDS = (
-        'full_name',
-        'email',
-        'phone_number',
-        'national_id',
-        'status',
-        'password',
-        'send_invitation',
-    )
+    USER_FIELDS = ('full_name', 'email', 'phone_number', 'national_id', 'status', 'password', 'send_invitation')
 
     class Meta:
         model = DoctorProfile
         fields = [
-            'specialty',
-            'consultation_fee',
-            'slot_duration_minutes',
-            'license_number',
-            'bio',
-            'clinic',
-            'years_of_experience',
-            'qualifications',
-            'languages',
-            'clinical_interests',
-            'approval_status',
-            'is_accepting_appointments',
-            'full_name',
-            'email',
-            'phone_number',
-            'national_id',
-            'status',
-            'password',
-            'send_invitation',
+            'specialty', 'consultation_fee', 'slot_duration_minutes', 'license_number', 'bio',
+            'clinic', 'years_of_experience', 'qualifications', 'languages', 'clinical_interests',
+            'approval_status', 'is_accepting_appointments',
+            'full_name', 'email', 'phone_number', 'national_id', 'status', 'password', 'send_invitation',
         ]
 
     def get_fields(self):

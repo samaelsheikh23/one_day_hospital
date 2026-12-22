@@ -13,9 +13,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts import services
+from core.demo_catalog import SPECIALTIES
 from accounts.models import PatientProfile, User
 from appointments.models import Appointment, AppointmentHistory, Payment, VisitRecord
-from core.demo_catalog import SPECIALTIES
 from notifications.models import Notification
 from schedules.services import WORKING_WEEKDAYS
 from specialties.models import Specialty
@@ -24,66 +24,12 @@ PASSWORD = 'Demo12345\\'
 
 # name, email, phone, national_id, specialty, fee, clinic, years
 DOCTORS = [
-    (
-        'Laila Adel',
-        'lailaadel@gmail.com',
-        '01011112201',
-        '28501011801101',
-        'Dentistry',
-        180,
-        'Clinic 101',
-        11,
-    ),
-    (
-        'Sara Mahmoud',
-        'saramahmoud@gmail.com',
-        '01011112203',
-        '28303031801103',
-        'Internal Medicine',
-        150,
-        'Clinic 105',
-        15,
-    ),
-    (
-        'Ahmed Hassan',
-        'ahmedhassan@gmail.com',
-        '01011112204',
-        '28204041801104',
-        'Orthopedics',
-        250,
-        'Clinic 203',
-        14,
-    ),
-    (
-        'Youssef Ali',
-        'youssefali@gmail.com',
-        '01011112206',
-        '28106061801106',
-        'Pediatrics',
-        300,
-        'Clinic 102',
-        16,
-    ),
-    (
-        'Mona El-Sayed',
-        'monaelsayed@gmail.com',
-        '01011112207',
-        '28607071801107',
-        'Gynecology & Obstetrics',
-        400,
-        'Clinic 202',
-        13,
-    ),
-    (
-        'Nour Ibrahim',
-        'nouribrahim@gmail.com',
-        '01011112208',
-        '28008081801108',
-        'General Surgery',
-        600,
-        'Clinic 204',
-        17,
-    ),
+    ('Laila Adel', 'lailaadel@gmail.com', '01011112201', '28501011801101', 'Dentistry', 180, 'Clinic 101', 11),
+    ('Sara Mahmoud', 'saramahmoud@gmail.com', '01011112203', '28303031801103', 'Internal Medicine', 150, 'Clinic 105', 15),
+    ('Ahmed Hassan', 'ahmedhassan@gmail.com', '01011112204', '28204041801104', 'Orthopedics', 250, 'Clinic 203', 14),
+    ('Youssef Ali', 'youssefali@gmail.com', '01011112206', '28106061801106', 'Pediatrics', 300, 'Clinic 102', 16),
+    ('Mona El-Sayed', 'monaelsayed@gmail.com', '01011112207', '28607071801107', 'Gynecology & Obstetrics', 400, 'Clinic 202', 13),
+    ('Nour Ibrahim', 'nouribrahim@gmail.com', '01011112208', '28008081801108', 'General Surgery', 600, 'Clinic 204', 17),
 ]
 
 STAFF = [
@@ -119,26 +65,16 @@ class Command(BaseCommand):
 
         specialties = {}
         for order, (name, description) in enumerate(SPECIALTIES):
-            specialties[name] = (
-                Specialty.objects.filter(name__iexact=name).order_by('-is_active', 'pk').first()
-            )
+            specialties[name] = Specialty.objects.filter(name__iexact=name).order_by('-is_active', 'pk').first()
             if specialties[name] is None:
-                specialties[name] = Specialty.objects.create(
-                    name=name, description=description, sort_order=order
-                )
+                specialties[name] = Specialty.objects.create(name=name, description=description, sort_order=order)
 
         created = 0
         for role, name, email, phone, national_id in STAFF:
             user = User.objects.filter(email=email).first()
             if user is None:
-                services.create_user(
-                    role=role,
-                    email=email,
-                    password=PASSWORD,
-                    full_name=name,
-                    phone_number=phone,
-                    national_id=national_id,
-                )
+                services.create_user(role=role, email=email, password=PASSWORD,
+                                     full_name=name, phone_number=phone, national_id=national_id)
                 created += 1
             else:
                 changed = False
@@ -151,11 +87,7 @@ class Command(BaseCommand):
                 if user.check_password('Demo12345'):
                     user.set_password(PASSWORD)
                     changed = True
-                elif (
-                    settings.LOCAL_DEMO_PASSWORDS
-                    and user.check_password(PASSWORD)
-                    and user.plain_password != PASSWORD
-                ):
+                elif settings.LOCAL_DEMO_PASSWORDS and user.check_password(PASSWORD) and user.plain_password != PASSWORD:
                     user.plain_password = PASSWORD
                     changed = True
                 if changed:
@@ -165,21 +97,11 @@ class Command(BaseCommand):
             user = User.objects.filter(email=email).first()
             if user is None:
                 user = services.create_user(
-                    role='doctor',
-                    email=email,
-                    password=PASSWORD,
-                    full_name=name,
-                    phone_number=phone,
-                    national_id=national_id,
-                    profile={
-                        'specialty': specialties[specialty],
-                        'consultation_fee': fee,
-                        'clinic': clinic,
-                        'years_of_experience': years,
-                        'approval_status': 'approved',
-                        'languages': 'Arabic and English',
-                    },
-                )
+                    role='doctor', email=email, password=PASSWORD, full_name=name,
+                    phone_number=phone, national_id=national_id,
+                    profile={'specialty': specialties[specialty], 'consultation_fee': fee,
+                             'clinic': clinic, 'years_of_experience': years,
+                             'approval_status': 'approved', 'languages': 'Arabic and English'})
                 created += 1
             else:
                 changed = False
@@ -192,11 +114,7 @@ class Command(BaseCommand):
                 if user.check_password('Demo12345'):
                     user.set_password(PASSWORD)
                     changed = True
-                elif (
-                    settings.LOCAL_DEMO_PASSWORDS
-                    and user.check_password(PASSWORD)
-                    and user.plain_password != PASSWORD
-                ):
+                elif settings.LOCAL_DEMO_PASSWORDS and user.check_password(PASSWORD) and user.plain_password != PASSWORD:
                     user.plain_password = PASSWORD
                     changed = True
                 if changed:
@@ -206,12 +124,8 @@ class Command(BaseCommand):
             user = User.objects.filter(email=email).first()
             if user is None:
                 services.create_user(
-                    role='patient',
-                    email=email,
-                    password=PASSWORD,
-                    full_name=name,
-                    phone_number=phone,
-                    national_id=national_id,
+                    role='patient', email=email, password=PASSWORD,
+                    full_name=name, phone_number=phone, national_id=national_id,
                     profile=prof_defaults,
                 )
                 created += 1
@@ -236,17 +150,12 @@ class Command(BaseCommand):
 
         appts_created = 0
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f'Demo data ready ({created} new accounts, {appts_created} demo appointments). '
-                f'Every account uses the password {PASSWORD}.'
-            )
-        )
-        self.stdout.write(
-            'Admin: mariamhassan@gmail.com (01003456789) · '
-            'Receptionist: nourahmed@gmail.com (01002345678) · '
-            'Doctor: ahmedhassan@gmail.com (01011112204)'
-        )
+        self.stdout.write(self.style.SUCCESS(
+            f'Demo data ready ({created} new accounts, {appts_created} demo appointments). '
+            f'Every account uses the password {PASSWORD}.'))
+        self.stdout.write('Admin: mariamhassan@gmail.com (01003456789) · '
+                          'Receptionist: nourahmed@gmail.com (01002345678) · '
+                          'Doctor: ahmedhassan@gmail.com (01011112204)')
 
     def _seed_appointments(self):
         # Only populate sample appointments if the database has fewer than 2 appointments.
@@ -276,16 +185,8 @@ class Command(BaseCommand):
 
         created_count = 0
 
-        def ensure_appt(
-            patient_u,
-            doctor_u,
-            start_at,
-            status_val,
-            reason,
-            channel='online',
-            payment_method=None,
-            visit_notes=None,
-        ):
+        def ensure_appt(patient_u, doctor_u, start_at, status_val, reason, channel='online',
+                        payment_method=None, visit_notes=None):
             nonlocal created_count
             if Appointment.objects.filter(doctor=doctor_u.doctor_profile, start_at=start_at).exists():
                 return None
@@ -334,12 +235,8 @@ class Command(BaseCommand):
             return appt
 
         a1 = ensure_appt(
-            sama,
-            dr_ahmed,
-            slot_dt(past1, 10, 0),
-            Appointment.Status.COMPLETED,
-            'Knee pain & joint checkup',
-            payment_method='cash',
+            sama, dr_ahmed, slot_dt(past1, 10, 0), Appointment.Status.COMPLETED,
+            'Knee pain & joint checkup', payment_method='cash',
             visit_notes={
                 'diagnosis': 'Mild patellofemoral strain',
                 'prescription': 'Ibuprofen 400mg twice daily after meals for 5 days\nTopical analgesic gel',
@@ -347,13 +244,8 @@ class Command(BaseCommand):
             },
         )
         ensure_appt(
-            mahmoud,
-            dr_sara,
-            slot_dt(past2, 11, 0),
-            Appointment.Status.COMPLETED,
-            'Routine blood pressure follow-up',
-            channel='reception',
-            payment_method='card',
+            mahmoud, dr_sara, slot_dt(past2, 11, 0), Appointment.Status.COMPLETED,
+            'Routine blood pressure follow-up', channel='reception', payment_method='card',
             visit_notes={
                 'diagnosis': 'Controlled mild hypertension',
                 'prescription': 'Continue current antihypertensive regimen\nLow-sodium diet',
@@ -361,60 +253,39 @@ class Command(BaseCommand):
             },
         )
         a3 = ensure_appt(
-            mariam,
-            dr_laila,
-            slot_dt(next1, 10, 30),
-            Appointment.Status.CONFIRMED,
-            'Dental scaling & checkup',
-            channel='online',
-            payment_method='card',
+            mariam, dr_laila, slot_dt(next1, 10, 30), Appointment.Status.CONFIRMED,
+            'Dental scaling & checkup', channel='online', payment_method='card',
         )
         a4 = ensure_appt(
-            sama,
-            dr_sara,
-            slot_dt(next1, 11, 30),
-            Appointment.Status.PENDING,
-            'General internal medicine consultation',
-            channel='online',
+            sama, dr_sara, slot_dt(next1, 11, 30), Appointment.Status.PENDING,
+            'General internal medicine consultation', channel='online',
         )
         ensure_appt(
-            mahmoud,
-            dr_karim,
-            slot_dt(next2, 12, 0),
-            Appointment.Status.PENDING,
-            'Tooth sensitivity evaluation',
-            channel='online',
+            mahmoud, dr_karim, slot_dt(next2, 12, 0), Appointment.Status.PENDING,
+            'Tooth sensitivity evaluation', channel='online',
         )
 
         if created_count and not Notification.objects.exists():
             if a4:
                 Notification.objects.create(
-                    recipient=sama,
-                    appointment=a4,
-                    kind=Notification.Kind.BOOKING,
+                    recipient=sama, appointment=a4, kind=Notification.Kind.BOOKING,
                     title='Appointment booked',
                     message=f'Your appointment {a4.code} with Dr. Sara Mahmoud is pending reception confirmation.',
                 )
                 Notification.objects.create(
-                    recipient=dr_sara,
-                    appointment=a4,
-                    kind=Notification.Kind.BOOKING,
+                    recipient=dr_sara, appointment=a4, kind=Notification.Kind.BOOKING,
                     title='New appointment booked',
                     message=f'Sama Elsheikh booked {a4.code} on {next1}.',
                 )
             if a3:
                 Notification.objects.create(
-                    recipient=receptionist,
-                    appointment=a3,
-                    kind=Notification.Kind.PAYMENT,
+                    recipient=receptionist, appointment=a3, kind=Notification.Kind.PAYMENT,
                     title='Offline payment received',
                     message=f'Card payment confirmed for {a3.code}.',
                 )
             if a1:
                 Notification.objects.create(
-                    recipient=sama,
-                    appointment=a1,
-                    kind=Notification.Kind.SYSTEM,
+                    recipient=sama, appointment=a1, kind=Notification.Kind.SYSTEM,
                     title='Visit report available',
                     message=f'Dr. Ahmed Hassan added clinical notes for {a1.code}.',
                 )

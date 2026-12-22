@@ -16,22 +16,15 @@ from .permissions import IsAdmin, is_staff_role
 
 
 def doctor_queryset(user, params):
-    qs = (
-        DoctorProfile.objects.select_related('user', 'specialty')
-        .prefetch_related(
-            Prefetch('schedules', queryset=DoctorSchedule.objects.order_by('weekday', 'start_time'))
-        )
-        .filter(user__deleted_at__isnull=True)
-    )
+    qs = DoctorProfile.objects.select_related('user', 'specialty').prefetch_related(
+        Prefetch('schedules', queryset=DoctorSchedule.objects.order_by('weekday', 'start_time'))
+    ).filter(user__deleted_at__isnull=True)
 
     is_admin = user.is_authenticated and user.role == User.Role.ADMIN
     # The public directory only lists doctors patients can actually book.
     if not is_admin:
-        qs = qs.filter(
-            approval_status=DoctorProfile.Approval.APPROVED,
-            user__status=User.Status.ACTIVE,
-            specialty__is_active=True,
-        )
+        qs = qs.filter(approval_status=DoctorProfile.Approval.APPROVED,
+                       user__status=User.Status.ACTIVE, specialty__is_active=True)
     elif params.get('status'):
         qs = qs.filter(user__status=params['status'])
 
@@ -39,18 +32,16 @@ def doctor_queryset(user, params):
         qs = qs.filter(specialty_id=params['specialty'])
     q = (params.get('q') or params.get('search') or '').strip()
     if q:
-        qs = qs.filter(
-            Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(specialty__name__icontains=q)
-            | (Q(user__email__icontains=q) if is_admin else Q())
-        )
+        qs = qs.filter(Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
+                       | Q(specialty__name__icontains=q)
+                       | (Q(user__email__icontains=q) if is_admin else Q()))
     return qs.order_by('user__first_name', 'user__last_name')
 
 
 def private_context(request, doctor=None):
     user = request.user
-    include = user.is_authenticated and (is_staff_role(user) or (doctor is not None and user.pk == doctor.pk))
+    include = user.is_authenticated and (
+        is_staff_role(user) or (doctor is not None and user.pk == doctor.pk))
     return {'request': request, 'include_private': include}
 
 
@@ -63,8 +54,7 @@ class DoctorListCreateView(APIView):
         paginator = StandardPagination()
         page = paginator.paginate_queryset(qs, request, view=self)
         return paginator.get_paginated_response(
-            DoctorSerializer(page, many=True, context=private_context(request)).data
-        )
+            DoctorSerializer(page, many=True, context=private_context(request)).data)
 
     def post(self, request):
         serializer = DoctorWriteSerializer(data=request.data, context={'request': request})
@@ -72,8 +62,7 @@ class DoctorListCreateView(APIView):
         doctor = serializer.save()
         return Response(
             DoctorSerializer(doctor, context={'request': request, 'include_private': True}).data,
-            status=status.HTTP_201_CREATED,
-        )
+            status=status.HTTP_201_CREATED)
 
 
 class DoctorDetailView(APIView):
@@ -92,8 +81,7 @@ class DoctorDetailView(APIView):
         user = request.user
         if user.role == User.Role.ADMIN:
             serializer = DoctorWriteSerializer(
-                doctor, data=request.data, partial=True, context={'request': request}
-            )
+                doctor, data=request.data, partial=True, context={'request': request})
         elif user.role == User.Role.DOCTOR and user.pk == doctor.pk:
             serializer = DoctorSelfUpdateSerializer(doctor, data=request.data, partial=True)
         else:
@@ -101,7 +89,8 @@ class DoctorDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         doctor = serializer.save()
         doctor = self._get(request, doctor.pk)
-        return Response(DoctorSerializer(doctor, context={'request': request, 'include_private': True}).data)
+        return Response(DoctorSerializer(
+            doctor, context={'request': request, 'include_private': True}).data)
 
     put = patch
 

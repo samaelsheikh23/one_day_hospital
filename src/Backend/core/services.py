@@ -99,12 +99,12 @@ def validate_setting(key, value):
         if isinstance(value, bool) or not isinstance(value, int):
             raise ValidationError({key: 'Must be a whole number.'})
         if value < d['min'] or value > d['max']:
-            raise ValidationError({key: f'Must be between {d["min"]} and {d["max"]}.'})
+            raise ValidationError({key: f"Must be between {d['min']} and {d['max']}."})
     else:
         if not isinstance(value, str) or not value.strip():
             raise ValidationError({key: 'Must be a non-empty string.'})
         if 'choices' in d and value not in d['choices']:
-            raise ValidationError({key: f'Must be one of: {", ".join(d["choices"])}.'})
+            raise ValidationError({key: f"Must be one of: {', '.join(d['choices'])}."})
         if len(value) > d.get('max_length', 255):
             raise ValidationError({key: 'Too long.'})
         if key == 'support_email':
@@ -121,7 +121,9 @@ def update_settings(data, user):
         raise ValidationError({k: 'Unknown setting.' for k in sorted(unknown)})
     for key, value in data.items():
         value = validate_setting(key, value.strip() if isinstance(value, str) else value)
-        SystemSetting.objects.update_or_create(key=key, defaults={'value': value, 'updated_by': user})
+        SystemSetting.objects.update_or_create(
+            key=key, defaults={'value': value, 'updated_by': user}
+        )
     return all_settings()
 
 
@@ -131,10 +133,8 @@ def get_role_permissions():
     result = {}
     for role in ROLES:
         result[role] = {
-            r: {
-                a: bool(stored.get(role, {}).get(r, {}).get(a, DEFAULT_ROLE_PERMISSIONS[role][r][a]))
-                for a in PERMISSION_ACTIONS
-            }
+            r: {a: bool(stored.get(role, {}).get(r, {}).get(a, DEFAULT_ROLE_PERMISSIONS[role][r][a]))
+                for a in PERMISSION_ACTIONS}
             for r in PERMISSION_RESOURCES
         }
     result['admin'] = DEFAULT_ROLE_PERMISSIONS['admin']  # administrators always keep full access

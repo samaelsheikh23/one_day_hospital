@@ -10,6 +10,7 @@ from core.localization import arabic_display_name
 
 
 class User(AbstractUser):
+
     class Role(models.TextChoices):
         PATIENT = 'patient', 'Patient'
         DOCTOR = 'doctor', 'Doctor'
@@ -18,14 +19,18 @@ class User(AbstractUser):
 
     class Status(models.TextChoices):
         ACTIVE = 'active', 'Active'
-        INACTIVE = 'inactive', 'Inactive'  # sign-in blocked
-        SUSPENDED = 'suspended', 'Suspended'  # access temporarily restricted
+        INACTIVE = 'inactive', 'Inactive'      # sign-in blocked
+        SUSPENDED = 'suspended', 'Suspended'   # access temporarily restricted
 
     email = models.EmailField(unique=True, null=True, blank=True)
 
     phone_number = models.CharField(max_length=20, blank=True, null=True)
 
-    role = models.CharField(max_length=20, choices=Role.choices, default=Role.PATIENT)
+    role = models.CharField(
+        max_length=20,
+        choices=Role.choices,
+        default=Role.PATIENT
+    )
 
     status = models.CharField(
         max_length=10,
@@ -97,7 +102,7 @@ class User(AbstractUser):
         return arabic_display_name(self.get_full_name())
 
     def __str__(self):
-        return f'{self.username} - {self.role}'
+        return f"{self.username} - {self.role}"
 
 
 class PatientProfile(models.Model):
@@ -132,6 +137,7 @@ class PatientProfile(models.Model):
 
 
 class DoctorProfile(models.Model):
+
     class Approval(models.TextChoices):
         PENDING = 'pending', 'Pending'
         APPROVED = 'approved', 'Approved'
@@ -140,12 +146,18 @@ class DoctorProfile(models.Model):
     user = models.OneToOneField(
         User, primary_key=True, on_delete=models.CASCADE, related_name='doctor_profile'
     )
-    specialty = models.ForeignKey('specialties.Specialty', on_delete=models.PROTECT, related_name='doctors')
+    specialty = models.ForeignKey(
+        'specialties.Specialty', on_delete=models.PROTECT, related_name='doctors'
+    )
     license_number = models.CharField(max_length=50, blank=True)
     bio = models.TextField(blank=True)
     consultation_fee = models.DecimalField(max_digits=10, decimal_places=2)
-    slot_duration_minutes = models.PositiveSmallIntegerField(default=30, validators=[MinValueValidator(5)])
-    approval_status = models.CharField(max_length=10, choices=Approval.choices, default=Approval.PENDING)
+    slot_duration_minutes = models.PositiveSmallIntegerField(
+        default=30, validators=[MinValueValidator(5)]
+    )
+    approval_status = models.CharField(
+        max_length=10, choices=Approval.choices, default=Approval.PENDING
+    )
     is_accepting_appointments = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
     # Added for the doctor profile / directory screens.

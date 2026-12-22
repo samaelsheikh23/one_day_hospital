@@ -15,26 +15,19 @@ PASSWORD = 'Passw0rdX'
 
 
 class BaseAPITestCase(APITestCase):
+
     @classmethod
     def setUpTestData(cls):
         cls.specialty = Specialty.objects.create(name='Orthopedics')
         cls.admin = cls.make_user('admin', 'admin@duh.test', 'Mariam Hassan')
         cls.reception = cls.make_user('receptionist', 'nour@duh.test', 'Nour Ahmed')
         cls.doctor_user = cls.make_user(
-            'doctor',
-            'ahmed@duh.test',
-            'Ahmed Hassan',
-            profile={
-                'specialty': cls.specialty,
-                'consultation_fee': 250,
-                'approval_status': 'approved',
-                'clinic': 'Clinic 203',
-            },
-        )
+            'doctor', 'ahmed@duh.test', 'Ahmed Hassan',
+            profile={'specialty': cls.specialty, 'consultation_fee': 250,
+                     'approval_status': 'approved', 'clinic': 'Clinic 203'})
         cls.doctor = cls.doctor_user.doctor_profile
-        cls.patient_user = cls.make_user(
-            'patient', 'sama@example.test', 'Sama Elsheikh', phone_number='010 1234 5678'
-        )
+        cls.patient_user = cls.make_user('patient', 'sama@example.test', 'Sama Elsheikh',
+                                         phone_number='010 1234 5678')
         cls.patient = cls.patient_user.patient_profile
         cls.patient2_user = cls.make_user('patient', 'mahmoud@example.test', 'Mahmoud Adel')
         cls.patient2 = cls.patient2_user.patient_profile
@@ -42,14 +35,14 @@ class BaseAPITestCase(APITestCase):
         cls.doctor.schedules.all().delete()
         for weekday in range(7):  # every day 09:00-14:00 -> ten 30-minute slots
             DoctorSchedule.objects.create(
-                doctor=cls.doctor, weekday=weekday, start_time=dt.time(9), end_time=dt.time(14)
-            )
+                doctor=cls.doctor, weekday=weekday,
+                start_time=dt.time(9), end_time=dt.time(14))
 
     @staticmethod
     def make_user(role, email, full_name, profile=None, **extra):
         return services.create_user(
-            role=role, email=email, password=PASSWORD, full_name=full_name, profile=profile or {}, **extra
-        )
+            role=role, email=email, password=PASSWORD, full_name=full_name,
+            profile=profile or {}, **extra)
 
     def as_user(self, user):
         client = APIClient()

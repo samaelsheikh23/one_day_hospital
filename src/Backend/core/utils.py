@@ -10,7 +10,7 @@ from rest_framework.exceptions import ValidationError
 def parse_date(value, field='date'):
     try:
         return dt.date.fromisoformat(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         raise ValidationError({field: 'Use the format YYYY-MM-DD.'})
 
 
@@ -22,7 +22,9 @@ def day_bounds(date):
     """Aware [start, end) datetimes covering a local calendar day."""
     tz = timezone.get_current_timezone()
     start = timezone.make_aware(dt.datetime.combine(date, dt.time.min), tz)
-    end = timezone.make_aware(dt.datetime.combine(date + dt.timedelta(days=1), dt.time.min), tz)
+    end = timezone.make_aware(
+        dt.datetime.combine(date + dt.timedelta(days=1), dt.time.min), tz
+    )
     return start, end
 
 
@@ -32,7 +34,7 @@ def month_range(value=None):
         try:
             year, month = (int(p) for p in value.split('-'))
             first = dt.date(year, month, 1)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             raise ValidationError({'month': 'Use the format YYYY-MM.'})
     else:
         today = local_today()

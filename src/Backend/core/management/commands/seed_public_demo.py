@@ -8,6 +8,7 @@ from accounts.services import create_user
 from core.demo_catalog import SPECIALTIES
 from specialties.models import Specialty
 
+
 DOCTORS = [
     ('Laila Adel', 'Dentistry', 150, 11),
     ('Karim Nabil', 'Internal Medicine', 200, 14),
@@ -33,18 +34,12 @@ class Command(BaseCommand):
         for i, (name, specialty, fee, years) in enumerate(DOCTORS, 1):
             clinic = f'Clinic {100 + i}'
             create_user(
-                role=User.Role.DOCTOR,
-                full_name=name,
-                email=f'doctor{i}@example.org',
-                department=specialty,
-                work_location=clinic,
+                role=User.Role.DOCTOR, full_name=name, email=f'doctor{i}@example.org',
+                department=specialty, work_location=clinic,
                 profile={
-                    'specialty': directory[specialty],
-                    'consultation_fee': fee,
-                    'years_of_experience': years,
-                    'clinic': clinic,
-                    'approval_status': 'approved',
-                    'languages': 'Arabic and English',
+                    'specialty': directory[specialty], 'consultation_fee': fee,
+                    'years_of_experience': years, 'clinic': clinic,
+                    'approval_status': 'approved', 'languages': 'Arabic and English',
                 },
             )
         create_user(role=User.Role.ADMIN, email='admin@example.org', full_name='Demo Admin')

@@ -26,10 +26,8 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         page = self.paginate_queryset(qs)
         response = self.get_paginated_response(self.get_serializer(page, many=True).data)
         agg = mine.aggregate(
-            all=Count('pk'),
-            unread=Count('pk', filter=Q(is_read=False)),
-            **{k.value: Count('pk', filter=Q(kind=k.value)) for k in Notification.Kind},
-        )
+            all=Count('pk'), unread=Count('pk', filter=Q(is_read=False)),
+            **{k.value: Count('pk', filter=Q(kind=k.value)) for k in Notification.Kind})
         response.data['counts'] = agg
         return response
 
@@ -47,5 +45,6 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     @action(detail=False, methods=['post'], url_path='read-all')
     def read_all(self, request):
-        updated = self.get_queryset().filter(is_read=False).update(is_read=True, read_at=timezone.now())
+        updated = self.get_queryset().filter(is_read=False).update(
+            is_read=True, read_at=timezone.now())
         return Response({'marked_read': updated})

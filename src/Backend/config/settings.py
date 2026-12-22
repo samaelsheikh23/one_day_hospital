@@ -48,9 +48,7 @@ def env_list(name, default=''):
 TESTING = 'test' in sys.argv
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', '').strip() or 'gemini-3.1-flash-lite'
 _default_assistant = 'gemini' if os.getenv('GEMINI_API_KEY', '').strip() else 'ollama'
-ASSISTANT_PROVIDER = (
-    'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', _default_assistant).strip().lower()
-)
+ASSISTANT_PROVIDER = 'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', _default_assistant).strip().lower()
 OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3:4b-instruct').strip()
 OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434').rstrip('/')
 STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)
@@ -63,9 +61,7 @@ STRICT_AUTH_CONSTRAINTS = env_bool('STRICT_AUTH_CONSTRAINTS', not TESTING)
 # DJANGO_DEBUG=False.
 DEBUG = env_bool('DJANGO_DEBUG', not os.getenv('DATABASE_URL'))
 LOCAL_DEMO_PASSWORDS = (
-    DEBUG
-    and not os.getenv('DATABASE_URL')
-    and not os.getenv('VERCEL')
+    DEBUG and not os.getenv('DATABASE_URL') and not os.getenv('VERCEL')
     and env_bool('LOCAL_DEMO_PASSWORDS', TESTING)
 )
 
@@ -75,7 +71,9 @@ if not SECRET_KEY:
         # Local development only. Never used when DJANGO_DEBUG=False.
         SECRET_KEY = 'dev-only-insecure-key-do-not-use-in-production'
     else:
-        raise ImproperlyConfigured('DJANGO_SECRET_KEY environment variable is required when DEBUG is False.')
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY environment variable is required when DEBUG is False.'
+        )
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 if DEBUG and not ALLOWED_HOSTS:
@@ -97,7 +95,7 @@ if not DEBUG:
     SECURE_REDIRECT_EXEMPT = [r'^api/health/$']
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', 3600))
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 
@@ -112,8 +110,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.postgres',
+
     'corsheaders',
     'rest_framework',
+
     'core',
     'specialties',
     'accounts',
@@ -234,17 +234,13 @@ _default_email_backend = (
     else 'django.core.mail.backends.console.EmailBackend'
 )
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', '').strip() or _default_email_backend
-EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip() or (
-    'smtp.gmail.com' if EMAIL_HOST_USER else 'localhost'
-)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip() or ('smtp.gmail.com' if EMAIL_HOST_USER else 'localhost')
 if EMAIL_HOST == 'smtp.gmail.com':
     EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD.replace(' ', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '').strip() or 587)
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '').strip() or 15)
-DEFAULT_FROM_EMAIL = (
-    os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER or 'no-reply@example.org'
-)
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', '').strip() or EMAIL_HOST_USER or 'no-reply@example.org'
 CONTACT_US_SMTP_ENABLED = not TESTING and env_bool('CONTACT_US_SMTP_ENABLED', False)
 # IT Support has a separate inbox. Contact Us uses the hospital's public support_email.
 SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip() or EMAIL_HOST_USER
@@ -281,8 +277,12 @@ CORS_EXPOSE_HEADERS = ['Content-Disposition']
 # Django REST framework / JWT
 # ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ('rest_framework_simplejwt.authentication.JWTAuthentication',),
-    'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
     'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardPagination',
     'PAGE_SIZE': 20,
 }

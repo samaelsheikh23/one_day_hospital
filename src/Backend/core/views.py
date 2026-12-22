@@ -9,8 +9,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts import services as account_services
-from accounts import sms
+from accounts import services as account_services, sms
 from accounts.permissions import IsAdmin
 
 from . import assistant, services
@@ -58,14 +57,12 @@ class RolePermissionsView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        return Response(
-            {
-                'roles': services.ROLES,
-                'resources': services.PERMISSION_RESOURCES,
-                'actions': services.PERMISSION_ACTIONS,
-                'permissions': services.get_role_permissions(),
-            }
-        )
+        return Response({
+            'roles': services.ROLES,
+            'resources': services.PERMISSION_RESOURCES,
+            'actions': services.PERMISSION_ACTIONS,
+            'permissions': services.get_role_permissions(),
+        })
 
     def put(self, request):
         return Response({'permissions': services.update_role_permissions(request.data, request.user)})
@@ -87,31 +84,24 @@ class AssistantChatView(APIView):
         lang = request.query_params.get('lang', 'en')
         user = request.user if request.user.is_authenticated else None
         if not sid:
-            return Response(
-                {
-                    'session_id': uuid.uuid4().hex,
-                    'messages': [],
-                    'suggestions': assistant._default_suggestions(lang == 'ar', user),
-                }
-            )
-        rows = ChatMessage.objects.filter(session_id=sid, user=user).order_by('created_at', 'pk')[:50]
-        return Response(
-            {
-                'session_id': sid,
-                'messages': [
-                    {
-                        'id': m.pk,
-                        'sender': m.sender,
-                        'message': m.message,
-                        'actions': (m.metadata or {}).get('actions', []),
-                        'source': (m.metadata or {}).get('source'),
-                        'created_at': m.created_at,
-                    }
-                    for m in rows
-                ],
+            return Response({
+                'session_id': uuid.uuid4().hex,
+                'messages': [],
                 'suggestions': assistant._default_suggestions(lang == 'ar', user),
-            }
-        )
+            })
+        rows = ChatMessage.objects.filter(session_id=sid, user=user).order_by('created_at', 'pk')[:50]
+        return Response({
+            'session_id': sid,
+            'messages': [{
+                'id': m.pk,
+                'sender': m.sender,
+                'message': m.message,
+                'actions': (m.metadata or {}).get('actions', []),
+                'source': (m.metadata or {}).get('source'),
+                'created_at': m.created_at,
+            } for m in rows],
+            'suggestions': assistant._default_suggestions(lang == 'ar', user),
+        })
 
     def post(self, request):
         message = (request.data.get('message') or '').strip()
@@ -124,12 +114,13 @@ class AssistantChatView(APIView):
         user = request.user if request.user.is_authenticated else None
 
         recent_rows = list(
-            ChatMessage.objects.filter(session_id=sid, user=user).order_by('-created_at', '-pk')[:10]
+            ChatMessage.objects.filter(session_id=sid, user=user)
+            .order_by('-created_at', '-pk')[:10]
         )
         history = [
             {'sender': m.sender, 'message': m.message}
             for m in reversed(recent_rows)
-            if (m.metadata or {}).get('source') != 'appointments'
+            if (m.metadata or {}).get("source") != "appointments"
         ]
 
         ChatMessage.objects.create(
@@ -139,10 +130,7 @@ class AssistantChatView(APIView):
             message=message,
         )
         result = assistant.generate_assistant_reply(
-            message,
-            user=user,
-            lang=lang,
-            history=history,
+            message, user=user, lang=lang, history=history,
             allow_external=request.data.get('use_ai') is True,
         )
         bot_msg = ChatMessage.objects.create(
@@ -150,24 +138,18 @@ class AssistantChatView(APIView):
             user=user,
             sender=ChatMessage.Sender.BOT,
             message=result['reply'],
-            metadata={
-                'actions': result['actions'],
-                'suggestions': result['suggestions'],
-                'source': result.get('source', 'database'),
-            },
+            metadata={'actions': result['actions'], 'suggestions': result['suggestions'],
+                      'source': result.get('source', 'database')},
         )
-        return Response(
-            {
-                'session_id': sid,
-                'message_id': bot_msg.pk,
-                'source': bot_msg.metadata['source'],
-                'reply': result['reply'],
-                'actions': result['actions'],
-                'suggestions': result['suggestions'],
-                'created_at': bot_msg.created_at,
-            },
-            status=status.HTTP_201_CREATED,
-        )
+        return Response({
+            'session_id': sid,
+            'message_id': bot_msg.pk,
+            'source': bot_msg.metadata['source'],
+            'reply': result['reply'],
+            'actions': result['actions'],
+            'suggestions': result['suggestions'],
+            'created_at': bot_msg.created_at,
+        }, status=status.HTTP_201_CREATED)
 
     def delete(self, request):
         sid = str(request.query_params.get('session_id') or '').strip()[:64]
@@ -222,13 +204,10 @@ class ContactMessageView(APIView):
         )
 
         if not deliver:
-            return Response(
-                {
-                    'id': record.pk,
-                    'detail': 'Message saved. Email delivery is disabled.',
-                },
-                status=status.HTTP_201_CREATED,
-            )
+            return Response({
+                'id': record.pk,
+                'detail': 'Message saved. Email delivery is disabled.',
+            }, status=status.HTTP_201_CREATED)
 
         source_label = 'IT Support / Help' if source == ContactMessage.Source.IT_SUPPORT else 'Contact Us'
         sender_info = f'{name} <{email}>'

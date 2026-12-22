@@ -12,28 +12,18 @@ def notify(recipients, kind, title, message='', appointment=None):
         if user is None or user.pk in seen:
             continue
         seen.add(user.pk)
-        rows.append(
-            Notification(
-                recipient=user,
-                kind=kind,
-                title=title,
-                message=message,
-                appointment=appointment,
-            )
-        )
+        rows.append(Notification(
+            recipient=user, kind=kind, title=title, message=message, appointment=appointment,
+        ))
     return Notification.objects.bulk_create(rows)
 
 
 def staff_recipients():
     from accounts.models import User
-
-    return list(
-        User.objects.filter(
-            role__in=[User.Role.RECEPTIONIST, User.Role.ADMIN],
-            status=User.Status.ACTIVE,
-            deleted_at__isnull=True,
-        )
-    )
+    return list(User.objects.filter(
+        role__in=[User.Role.RECEPTIONIST, User.Role.ADMIN],
+        status=User.Status.ACTIVE, deleted_at__isnull=True,
+    ))
 
 
 def email_user(user, subject, body):
