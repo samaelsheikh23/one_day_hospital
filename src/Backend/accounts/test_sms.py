@@ -103,6 +103,26 @@ class GatewayTests(SimpleTestCase):
 
 @override_settings(TESTING=False, **DISABLED)
 class GatewayLoginTests(BaseAPITestCase):
+    @override_settings(**PROVIDERS['greenapi'], **PROVIDERS['webhook'])
+    def test_login_uses_the_same_gateway_for_delivery_and_response(self):
+        with (
+            patch.object(sms.GatewayFactory, 'create', wraps=sms.GatewayFactory.create) as create,
+            patch('urllib.request.urlopen') as http,
+        ):
+            http.return_value.__enter__.return_value.read.return_value = b'{"idMessage":"accepted"}'
+            response = APIClient().post(
+                '/api/accounts/login-otp/request/',
+                {'phone_number': '01012345678', 'portal': 'patient'},
+                format='json',
+            )
+        self.assertEqual(response.status_code, 200, response.data)
+        create.assert_called_once_with()
+        http.assert_called_once()
+        self.assertEqual(response.data['channel'], 'whatsapp')
+        payload = json.loads(http.call_args.args[0].data)
+        self.assertEqual(payload['chatId'], '201012345678@c.us')
+        self.assertIn('login verification code', payload['message'])
+
     def test_missing_gateway_is_selected_once_and_invalidates_the_code(self):
         with (
             patch.object(sms.GatewayFactory, 'create', wraps=sms.GatewayFactory.create) as create,

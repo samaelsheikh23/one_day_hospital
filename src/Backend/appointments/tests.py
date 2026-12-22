@@ -203,6 +203,22 @@ class LifecycleTests(BaseAPITestCase):
         self.assertEqual(Payment.objects.count(), 1)
         self.assertEqual([h['action'] for h in r.data['history']][-2:], ['cancelled', 'refunded'])
 
+    def test_reschedule_can_overlap_its_own_previous_slot(self):
+        # The clinic shortened future visits after this hour-long booking.
+        self.doctor.slot_duration_minutes = 60
+        self.doctor.save(update_fields=['slot_duration_minutes'])
+        pk = self.create(hour=10)
+        self.doctor.slot_duration_minutes = 30
+        self.doctor.save(update_fields=['slot_duration_minutes'])
+        target = self.slot(hour=10, minute=30)
+        self.assertEqual(self.book(self.patient2_user, target).status_code, 409)
+        result = self.as_user(self.patient_user).post(
+            f'/api/appointments/{pk}/reschedule/', {'start_at': target.isoformat()}, format='json'
+        )
+        self.assertEqual(result.status_code, 200, result.data)
+        visit = Appointment.objects.get(pk=pk)
+        self.assertEqual((visit.start_at, visit.end_at), (target, self.slot(hour=11)))
+
     def test_reschedule_moves_and_checks_availability(self):
         pk = self.create(hour=10)
         taken = self.book(self.patient2_user, self.slot(hour=11)).data['id']
