@@ -60,6 +60,21 @@ def _is_truthy(val):
     return str(val or '').strip().lower() in ('true', '1', 'yes')
 
 
+def _google_identity(profile, sub, email):
+    full_name = (
+        profile.get('name')
+        or f"{profile.get('given_name', '')} {profile.get('family_name', '')}".strip()
+        or email.split('@')[0]
+    )
+    return {
+        'provider': 'google',
+        'sub': sub,
+        'email': email,
+        'full_name': full_name.strip(),
+        'email_verified': True,
+    }
+
+
 def _google_userinfo_from_access_token(access_token, expected_client_id):
     token_info = _http_json(
         f'{GOOGLE_TOKENINFO_ENDPOINT}?access_token={urllib.parse.quote(access_token)}'
@@ -86,18 +101,7 @@ def _google_userinfo_from_access_token(access_token, expected_client_id):
         raise OAuthError('Google profile missing sub or email.', 'Your Google account did not share an email address.')
     if not _is_truthy(verified):
         raise OAuthError('Google email is not verified.', 'Please verify your Google email address before signing in.')
-    full_name = (
-        profile.get('name')
-        or f"{profile.get('given_name', '')} {profile.get('family_name', '')}".strip()
-        or email.split('@')[0]
-    )
-    return {
-        'provider': 'google',
-        'sub': sub,
-        'email': email,
-        'full_name': full_name.strip(),
-        'email_verified': True,
-    }
+    return _google_identity(profile, sub, email)
 
 
 def _google_userinfo_from_id_token(id_token, expected_client_id):
@@ -116,18 +120,7 @@ def _google_userinfo_from_id_token(id_token, expected_client_id):
     email = (info.get('email') or '').strip().lower()
     if not sub or not email:
         raise OAuthError('Google ID token missing sub or email.', 'Your Google account did not share an email address.')
-    full_name = (
-        info.get('name')
-        or f"{info.get('given_name', '')} {info.get('family_name', '')}".strip()
-        or email.split('@')[0]
-    )
-    return {
-        'provider': 'google',
-        'sub': sub,
-        'email': email,
-        'full_name': full_name.strip(),
-        'email_verified': True,
-    }
+    return _google_identity(info, sub, email)
 
 
 def verify_google_credentials(*, id_token='', access_token='', code='', redirect_uri=''):
