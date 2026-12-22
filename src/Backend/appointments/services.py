@@ -76,15 +76,21 @@ def _check_patient_free(patient, start_at, end_at, exclude_id=None):
         raise Conflict('This patient already has an appointment at that time.')
 
 
+def _validated_slot(patient, doctor, start_at, *, exclude_id=None):
+    """A move excludes the same appointment from both availability checks."""
+    _check_doctor_bookable(doctor)
+    _check_window(start_at)
+    slot = check_slot_bookable(doctor, start_at, exclude_appointment_id=exclude_id)
+    _check_patient_free(patient, slot['start_at'], slot['end_at'], exclude_id=exclude_id)
+    return slot
+
+
 @transaction.atomic
 def book_appointment(*, patient, doctor, start_at, booked_by, reason_for_visit='',
                      visit_type=Appointment.VisitType.NEW):
     if patient.user.status != User.Status.ACTIVE or patient.user.deleted_at is not None:
         raise ValidationError({'patient': 'This patient account is not active.'})
-    _check_doctor_bookable(doctor)
-    _check_window(start_at)
-    slot = check_slot_bookable(doctor, start_at)
-    _check_patient_free(patient, slot['start_at'], slot['end_at'])
+    slot = _validated_slot(patient, doctor, start_at)
 
     appt = Appointment(
         patient=patient, doctor=doctor, start_at=slot['start_at'], end_at=slot['end_at'],
@@ -151,10 +157,7 @@ def reschedule(appt, *, new_start_at, by, note=''):
         raise InvalidTransition('Completed and cancelled appointments are read-only.')
     if new_start_at == appt.start_at:
         raise ValidationError({'start_at': 'Choose a different time.'})
-    _check_doctor_bookable(appt.doctor)
-    _check_window(new_start_at)
-    slot = check_slot_bookable(appt.doctor, new_start_at, exclude_appointment_id=appt.pk)
-    _check_patient_free(appt.patient, slot['start_at'], slot['end_at'], exclude_id=appt.pk)
+    slot = _validated_slot(appt.patient, appt.doctor, new_start_at, exclude_id=appt.pk)
 
     old_start = appt.start_at
     appt.start_at, appt.end_at = slot['start_at'], slot['end_at']
