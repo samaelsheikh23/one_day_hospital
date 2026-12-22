@@ -30,7 +30,6 @@ The table covers all 19 **Must Have** stories in the [requirements](requirements
 - [Booking](diagrams/sequence_diagram.puml) and [payment confirmation](diagrams/payment-confirmation.puml) show the requests and the main failure paths. The [state diagram](diagrams/state_diagram.puml) follows the same visit through its lifecycle.
 - A receptionist and an administrator are roles of `User`. A patient or doctor can additionally have a role-specific profile. [Access checks](../src/Backend/appointments/views.py) scope requests by role and appointment ownership.
 
-## Items to review
+## Pending-visit rule under review
 
-- US-19 is Must Have in the written MVP. Its linked issue #26 currently carries the Should Have label. The table includes it to cover the full written scope.
-- US-12 describes pending visits. The current service also allows changes to active confirmed visits subject to access checks. The state diagram records the implemented behavior. The pending-only rule remains a point for product review in [#18](https://github.com/samaelsheikh23/one_day_hospital/issues/18).
+US-12 describes pending visits. The current service also allows changes to active confirmed visits subject to access checks. The state diagram records the implemented behavior. The pending-only rule remains a point for product review in [#18](https://github.com/samaelsheikh23/one_day_hospital/issues/18).

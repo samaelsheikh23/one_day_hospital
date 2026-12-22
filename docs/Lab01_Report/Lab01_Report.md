@@ -22,7 +22,7 @@ A branch protection rule was configured for the `main` branch with the following
 
 These settings are intended to ensure that changes are reviewed before they are merged into `main`, rather than being committed directly to the main branch.
 
-> **Important note:** GitHub displayed a warning that the rule would not be enforced on this private repository unless it was moved to a GitHub Team or Enterprise organization account. Therefore, the screenshot shows that the rule was configured, but enforcement was not guaranteed under the repository's current account/plan.
+> The original screenshot records a warning from the private repository. The public repository now requires one approving review for changes to [main](https://github.com/samaelsheikh23/one_day_hospital/branches). The rule applies to administrators too.
 
 ### Screenshot 1: Branch Protection Rule
 
@@ -41,7 +41,7 @@ Every team member contributed through pull requests rather than relying on one p
 | #5 | Modified README.md | samaelsheikh23 | Merged |
 | #6 | modified README File | menna-abdelkreem | Merged |
 
-The screenshot confirms that the repository has six closed pull requests and that each listed pull request was merged. It also shows contributions from three different authors. The table records the visible PRs; confirm that every team member has at least one merged PR if the instructor expects one per member.
+The six merged pull requests document contributions from the three team members. The original merges predate enforcement of the current review rule.
 
 ### Screenshot 2: All Pull Requests
 
@@ -81,12 +81,4 @@ Because the two branches modified the same line with different values, GitHub co
 
 ![Pull request successfully merged](lab01_screenshots/pull-request-merged.png)
 
-The screenshots show the file marked as resolved and GitHub's confirmation: **“Pull request successfully merged and closed.”** The exact final status wording is not fully visible in the supplied screenshots, so this report does not assume which value was kept.
-
-## 6. Conclusion
-
-The team practiced collaborative development using GitHub by configuring a branch protection rule, submitting changes through pull requests, and resolving a merge conflict in `README.md`. The Pull Requests page shows six merged pull requests from team members. These practices improve collaboration and make project changes easier to review and trace. The branch-protection enforcement warning should be addressed if the lab requires the rule to be actively enforced on the private repository.
-
-## Appendix: Suggested Note for README.md
-
-During Lab 01, the team created and merged pull requests for changes to `TEAM.md` and `README.md`. A merge conflict occurred in `README.md` because the `ahmed` and `main` branches changed the project-status line differently. We resolved the conflict in GitHub's conflict-resolution editor by reviewing both versions, selecting the intended final content, and removing the conflict markers. After committing the resolution, the pull request was successfully merged into `main`.
+The screenshots show the file marked as resolved and GitHub's confirmation: **“Pull request successfully merged and closed.”**
