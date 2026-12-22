@@ -5,6 +5,9 @@ from unittest.mock import create_autospec, patch
 from urllib.parse import parse_qs
 
 from django.test import SimpleTestCase, override_settings
+from rest_framework.test import APIClient
+
+from core.testing import BaseAPITestCase
 
 from . import sms
 
@@ -83,3 +86,18 @@ class GatewayTests(SimpleTestCase):
                         sms.send_sms(target, 'hello')
                 self.assertIs(caught.exception, failures[-1])
                 self.assertEqual([call.args[1]['from'] for call in send.call_args_list], expected)
+
+
+@override_settings(TESTING=False, **DISABLED)
+class GatewayLoginTests(BaseAPITestCase):
+    def test_missing_gateway_is_selected_once_and_invalidates_the_code(self):
+        with patch.object(sms.GatewayFactory, 'create', wraps=sms.GatewayFactory.create) as create, \
+             patch('urllib.request.urlopen') as http, self.assertLogs('accounts.views', level='WARNING'):
+            response = APIClient().post('/api/accounts/login-otp/request/', {
+                'phone_number': '01012345678', 'portal': 'patient',
+            }, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('unavailable', response.data['detail'])
+        self.assertIsNotNone(self.patient_user.phone_otps.get().used_at)
+        create.assert_called_once_with()
+        http.assert_not_called()

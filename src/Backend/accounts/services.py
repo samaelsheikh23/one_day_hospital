@@ -399,37 +399,19 @@ def find_user_by_phone(phone, *, portal=None):
     raise ValidationError({'phone_number': 'No active account is registered with this phone number.'})
 
 
-def send_phone_otp(phone_number, *, portal=None):
+def send_phone_otp(phone_number, *, portal=None, sender=None):
     from . import sms
 
     user = find_user_by_phone(phone_number, portal=portal)
     record, code = _issue_code(PhoneLoginOTP, user, phone_number=normalize_phone(phone_number))
-    ttl = settings.PASSWORD_RESET_CODE_TTL_MINUTES
     if not getattr(settings, 'TESTING', False):
-        if sms.is_sms_configured():
-            if sms.delivery_channel() == 'whatsapp':
-                otp_text = (
-                    f'One Day Hospital\n'
-                    f'Your login verification code (OTP) is: *{code}*\n'
-                    f'Valid for {ttl} minutes. Do not share this code with anyone.'
-                )
-            else:
-                otp_text = f'Your One Day Hospital login OTP is {code}. Valid for {ttl} minutes.'
-            try:
-                sms.send_sms(user.phone_number, otp_text)
-            except sms.SMSDeliveryError:
-                PhoneLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
-                raise
-        else:
+        if sender is None:
+            sender = sms.MessageSender(sms.GatewayFactory.create())
+        try:
+            sender.send_login_code(user.phone_number, code, settings.PASSWORD_RESET_CODE_TTL_MINUTES)
+        except sms.SMSDeliveryError:
             PhoneLoginOTP.objects.filter(pk=record.pk).update(used_at=timezone.now())
-            raise sms.SMSDeliveryError(
-                'WhatsApp / SMS gateway is not configured. Set GREENAPI_ID_INSTANCE / '
-                'GREENAPI_API_TOKEN (or SMS credentials) in src/Backend/.env.',
-                user_message=(
-                    'Phone verification is currently unavailable. '
-                    'Please sign in with your email and password or contact support.'
-                ),
-            )
+            raise
     return user, code
 
 

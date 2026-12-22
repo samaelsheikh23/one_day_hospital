@@ -175,15 +175,17 @@ class PhoneOTPRequestView(APIView):
         serializer = PhoneOTPRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
+        sender = sms.MessageSender(sms.GatewayFactory.create())
         try:
             user, _ = services.send_phone_otp(
                 d['phone_number'],
                 portal=d.get('portal') or None,
+                sender=sender,
             )
         except sms.SMSDeliveryError as exc:
-            logger.warning('Phone OTP delivery failed via %s', sms.active_sms_provider())
+            logger.warning('Phone OTP delivery failed via %s', sender.gateway.name)
             return Response({'detail': exc.user_message}, status=status.HTTP_400_BAD_REQUEST)
-        channel = sms.delivery_channel()
+        channel = sender.gateway.channel
         detail = (
             'Verification OTP sent to your WhatsApp.'
             if channel == 'whatsapp'

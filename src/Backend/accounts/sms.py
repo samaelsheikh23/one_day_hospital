@@ -76,9 +76,10 @@ def _post_json(url, payload, headers, provider_name):
 class MessageGateway(ABC):
     """One configured transport. All destinations are normalized before dispatch."""
 
-    name: str
+    name: str | None
     required_settings: tuple[str, ...]
     channel = 'sms'
+    login_template = 'Your One Day Hospital login OTP is {code}. Valid for {ttl} minutes.'
 
     @abstractmethod
     def send(self, to_phone: str, message: str) -> object:
@@ -92,11 +93,19 @@ class MessageSender:
     def send(self, phone_number: str, message: str) -> object:
         return self.gateway.send(to_e164_egypt(phone_number), message)
 
+    def send_login_code(self, phone_number, code, ttl):
+        return self.send(phone_number, self.gateway.login_template.format(code=code, ttl=ttl))
+
 
 class GreenAPIGateway(MessageGateway):
     name = 'greenapi'
     required_settings = ('GREENAPI_ID_INSTANCE', 'GREENAPI_API_TOKEN')
     channel = 'whatsapp'
+    login_template = (
+        'One Day Hospital\n'
+        'Your login verification code (OTP) is: *{code}*\n'
+        'Valid for {ttl} minutes. Do not share this code with anyone.'
+    )
 
     def send(self, to_phone: str, message: str) -> object:
         api_url = (_cfg('GREENAPI_URL') or 'https://api.green-api.com').rstrip('/')
@@ -234,6 +243,23 @@ class WebhookGateway(MessageGateway):
         return _post_json(url, payload, headers, 'SMS gateway')
 
 
+class UnconfiguredGateway(MessageGateway):
+    """Report a missing provider through the same failure path as an unavailable one."""
+
+    name = None
+    required_settings = ()
+
+    def send(self, to_phone: str, message: str) -> object:
+        raise SMSDeliveryError(
+            'WhatsApp / SMS gateway is not configured. Configure Green-API, Twilio, httpSMS, '
+            'Android SMSGate, SMSMisr, or SMS_WEBHOOK_URL in src/Backend/.env.',
+            user_message=(
+                'Phone verification is currently unavailable. '
+                'Please sign in with your email and password or contact support.'
+            ),
+        )
+
+
 class GatewayFactory:
     # The first fully configured provider wins, even if several are available.
     providers = (
@@ -242,37 +268,25 @@ class GatewayFactory:
     )
 
     @classmethod
-    def create(cls) -> MessageGateway | None:
+    def create(cls) -> MessageGateway:
         for provider in cls.providers:
             if all(_cfg(key) for key in provider.required_settings):
                 return provider()
-        return None
+        return UnconfiguredGateway()
 
 
 def active_sms_provider():
-    gateway = GatewayFactory.create()
-    return gateway.name if gateway else None
+    return GatewayFactory.create().name
 
 
 def delivery_channel():
-    gateway = GatewayFactory.create()
-    return gateway.channel if gateway else 'sms'
+    return GatewayFactory.create().channel
 
 
 def is_sms_configured():
-    return GatewayFactory.create() is not None
+    return active_sms_provider() is not None
 
 
 def send_sms(phone_number, message):
     """Deliver a real WhatsApp or SMS message to the configured provider."""
-    gateway = GatewayFactory.create()
-    if gateway is not None:
-        return MessageSender(gateway).send(phone_number, message)
-    raise SMSDeliveryError(
-        'WhatsApp / SMS gateway is not configured. Configure Green-API, Twilio, httpSMS, '
-        'Android SMSGate, SMSMisr, or SMS_WEBHOOK_URL in src/Backend/.env.',
-        user_message=(
-            'Phone verification is currently unavailable. '
-            'Please sign in with your email and password or contact support.'
-        ),
-    )
+    return MessageSender(GatewayFactory.create()).send(phone_number, message)
