@@ -1,8 +1,43 @@
 # One Day Hospital
 
+[![CI](https://github.com/samaelsheikh23/one_day_hospital/actions/workflows/ci.yml/badge.svg)](https://github.com/samaelsheikh23/one_day_hospital/actions/workflows/ci.yml)
+
 **[Open the website](https://samaelsheikh23.github.io/one_day_hospital/)** · [Figma design](https://www.figma.com/design/t7gxkRsnuK0ZUpGJP5uiXk/SWE_Project?node-id=30-5234&t=Dm5CWPaiUFxR4TWq-1) · [API health](https://one-day-hospital-sama23.vercel.app/api/health/) · [Run locally](#run-locally) · [Project team](TEAM.md)
 
 One Day Hospital is a bilingual appointment system for in-person visits at Damanhour University Hospital. Patients can compare doctors, fees and available times. Reception staff manage bookings and receipts, and doctors record the outcome of each visit.
+
+## Project structure
+
+```text
+one_day_hospital/
+├── src/
+│   ├── Frontend/              # Website and browser scripts
+│   └── Backend/               # Django API, hospital assistant, services, models and migrations
+├── tests/
+│   ├── unit/                  # Isolated business rules
+│   ├── integration/           # API, PostgreSQL and frontend tests
+│   └── runner.py              # Django test discovery
+├── docs/
+│   ├── diagrams/              # PlantUML sources and exported diagrams
+│   ├── adr/                   # Architecture decision records
+│   ├── api/                   # REST endpoints and setup
+│   ├── Lab01_Report/          # Collaboration report and screenshots
+│   ├── UI/UX/                 # Figma link
+│   └── *.md                   # Requirements, use cases and testing guides
+├── .github/workflows/
+│   ├── ci.yml                 # Lint, test, measure coverage and scan code
+│   └── pages.yml              # Publish the frontend
+├── .gitignore
+├── .vercelignore
+├── pyproject.toml             # Development tools and coverage threshold
+├── requirements.txt           # Backend dependencies
+├── start_hospital.bat
+├── stop_hospital.bat
+├── README.md
+└── TEAM.md
+```
+
+In the booking flow, Django views and serializers handle HTTP requests, services apply business rules, and models handle storage. See the [component diagram](docs/diagrams/Layered%20Architecture.puml) and [architecture decision](docs/adr/ADR-001-layered-architecture.md).
 
 ## Book a visit
 
@@ -93,7 +128,7 @@ Edit `src/Backend/.env` using the [configuration template](src/Backend/.env.exam
 Open [the local website](http://127.0.0.1:8000/). The [health endpoint](http://127.0.0.1:8000/api/health/) should return `{"status": "ok"}`. A new database starts without doctors. Expand the instructions below to add local accounts.
 
 <details>
-<summary>Optional local accounts and automated tests</summary>
+<summary>Optional local accounts</summary>
 
 For an empty development database, run the following command after migrations to populate the directory and create accounts for each role. It prints shared development credentials. Use it only with a disposable local database and `DJANGO_DEBUG=True`.
 
@@ -101,14 +136,33 @@ For an empty development database, run the following command after migrations to
 .\.venv\Scripts\python.exe manage.py seed_demo
 ```
 
-Run the Django checks and test suite from `src/Backend`. The PostgreSQL user needs permission to create the separate test database.
+</details>
+
+## Tests and continuous integration
+
+From `src/Backend`, run all tests with `.\.venv\Scripts\python.exe manage.py test`. For the commands below, open PowerShell in the **repository root** after setting up the backend. Unit tests run without a database. The full suite needs a local PostgreSQL role that can create a test database and install `btree_gist`.
+
+Django uses a separate database named `test_<DB_NAME>`. If that name is already in use, choose a fresh local `DB_NAME` in the test shell before running the suite. Leave `DATABASE_URL` unset in that shell.
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test
+$python = ".\src\Backend\.venv\Scripts\python.exe"
+& $python -m pip install --group dev
+& $python -m ruff check src/Backend tests
+& $python src/Backend/manage.py check
+& $python src/Backend/manage.py test tests.unit
+& $python src/Backend/manage.py test tests.integration
 ```
 
-</details>
+To run both suites together and measure coverage, use the following commands from the repository root.
+
+```powershell
+& $python -m coverage run src/Backend/manage.py test
+& $python -m coverage report
+```
+
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests. It checks Python and JavaScript, runs the suite against PostgreSQL and requires at least **70% line coverage** across the backend service modules. A separate job scans the application with Semgrep. See the [test cases and boundaries](docs/test-design.md).
+
+## Deployment
 
 <details>
 <summary>Optional integrations and deployment</summary>
@@ -141,6 +195,7 @@ During [PR #4](https://github.com/samaelsheikh23/one_day_hospital/pull/4), `ahme
 | Use cases | [Booking scenario](docs/use-cases.md) · [Story traceability](docs/traceability.md) · [Use case diagram](docs/diagrams/use-case.png) · [Domain classes](docs/diagrams/domain-classes.png) |
 | Workflow | [Booking sequence](docs/diagrams/sequence_diagram.puml) · [Payment sequence](docs/diagrams/payment-confirmation.puml) · [Visit states](docs/diagrams/state_diagram.puml) |
 | Architecture | [Components](docs/diagrams/Layered%20Architecture.puml) · [Layered design](docs/adr/ADR-001-layered-architecture.md) · [Technology choices](docs/adr/ADR-002-technology-stack.md) |
-| Implementation | [Interface design](docs/UI/UX/Figma_link) · [API reference](src/Backend/docs/API.md) · [PlantUML sources](docs/diagrams) |
+| Implementation | [Interface design](docs/UI/UX/Figma_link) · [API reference](docs/api/README.md) · [PlantUML sources](docs/diagrams) |
+| Testing | [Test design](docs/test-design.md) · [Unit tests](tests/unit) · [Integration tests](tests/integration) · [AI assistance log](docs/ai-log.md) |
 
 Potential future work includes appointment reminders, waiting lists and online payments.

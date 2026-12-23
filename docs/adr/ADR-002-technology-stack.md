@@ -24,4 +24,4 @@ Patients and receptionists may try to reserve overlapping times for the same doc
 
 The database rejects a conflicting write even if two requests both saw an available slot. The service translates that conflict into an HTTP 409 response. This behavior depends on PostgreSQL, so development and integration tests need a database with the required extension. The separately hosted frontend also needs the correct API origin and CORS configuration.
 
-[Setup](../../README.md#run-locally) · [Component diagram](../diagrams/Layered%20Architecture.puml) · [Concurrency tests](../../src/Backend/appointments/tests.py)
+[Setup](../../README.md#run-locally) · [Component diagram](../diagrams/Layered%20Architecture.puml) · [Concurrency tests](../../tests/integration/test_appointments.py)

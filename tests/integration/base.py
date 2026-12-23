@@ -4,6 +4,7 @@ import datetime as dt
 import re
 
 from django.core import mail
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
@@ -14,6 +15,11 @@ from specialties.models import Specialty
 PASSWORD = 'Passw0rdX'
 
 
+@override_settings(
+    # Use fast hashes for disposable fixtures and keep OTP delivery in memory.
+    PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'],
+    OTP_SMTP_ENABLED=False,
+)
 class BaseAPITestCase(APITestCase):
 
     @classmethod

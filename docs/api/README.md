@@ -7,14 +7,16 @@ Errors: `400` validation (`{field: [msg]}`), `401` no/expired token, `403` wrong
 
 ## Run
 
+Run these commands from `src/Backend` with the virtual environment active. See the [local setup guide](../../README.md#run-locally) for PostgreSQL configuration.
+
 ```
 pip install -r requirements.txt
 # PostgreSQL is required (the double-booking guard is an exclusion constraint).
 # The DB user must be able to CREATE EXTENSION btree_gist (the postgres superuser can).
 python manage.py migrate
 python manage.py seed_demo        # optional local demo data only
+python manage.py test             # discovers both suites in the repository's tests/ directory
 python manage.py runserver
-python manage.py test             # requires a test PostgreSQL database
 ```
 Env overrides: `DB_NAME DB_USER DB_PASSWORD DB_HOST DB_PORT DJANGO_SECRET_KEY DJANGO_DEBUG
 DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS EMAIL_BACKEND`. Emails (reset codes, invitations,

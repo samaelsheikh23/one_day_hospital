@@ -1,0 +1,56 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: clinic_booking_db
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d clinic_booking_db"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: clinic_booking_db
+      DB_USER: postgres
+      DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: src/Backend/.python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install application and test dependencies
+        run: python -m pip install -r requirements.txt --group dev
+      - name: Lint Python and check Django
+        run: |
+          python -m ruff check src/Backend tests
+          python src/Backend/manage.py check
+      - name: Check JavaScript syntax
+        run: |
+          for file in src/Frontend/*.js src/Frontend/js/*.js; do
+            node --check "$file"
+          done
+      - name: Run unit and integration tests
+        run: python -m coverage run src/Backend/manage.py test --noinput
+      - name: Require 70% service coverage
+        run: python -m coverage report
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan the application with Semgrep
+        run: pipx run semgrep scan --config p/ci --metrics=off --error src

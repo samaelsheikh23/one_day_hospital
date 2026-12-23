@@ -3,9 +3,9 @@ import datetime as dt
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from core.testing import BaseAPITestCase
+from schedules.models import BlockedSlot, ScheduleOverride
 
-from .models import BlockedSlot, ScheduleOverride
+from .base import BaseAPITestCase
 
 
 class SlotTests(BaseAPITestCase):

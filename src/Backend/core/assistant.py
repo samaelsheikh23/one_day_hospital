@@ -18,7 +18,7 @@ from core.utils import day_bounds, local_today
 from schedules.services import generate_slots
 from specialties.models import Specialty
 
-EXTERNAL_PROVIDERS = frozenset({'gemini', 'openai', 'cloudflare'})
+EXTERNAL_PROVIDERS = frozenset({'gemini', 'openai'})
 
 
 def public_assistant_settings():
@@ -393,7 +393,7 @@ def _build_llm_context(specialties, doctors, target_date, sys_cfg, ar):
 
 def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg):
     provider = settings.ASSISTANT_PROVIDER
-    if provider not in ('ollama', 'openai', 'gemini', 'cloudflare'):
+    if provider != 'ollama' and provider not in EXTERNAL_PROVIDERS:
         return None
     if provider in EXTERNAL_PROVIDERS:
         # Never forward history, identifiers, credentials or account details to a hosted model.
@@ -433,14 +433,6 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
             'messages': [{'role': 'system', 'content': prompt}, *messages],
             'options': {'temperature': 0.2, 'num_ctx': 4096, 'num_predict': 400},
         }
-    elif provider == 'cloudflare':
-        url = os.getenv('ASSISTANT_WORKER_URL', '')
-        token = os.getenv('ASSISTANT_TOKEN', '')
-        if not url.startswith('https://') or not token:
-            return None
-        headers['Authorization'] = 'Bearer ' + token
-        headers['User-Agent'] = 'OneDayHospital/1.0 (+https://samaelsheikh23.github.io/one_day_hospital/)'
-        payload = {'context': prompt, 'question': text}
     elif provider == 'openai':
         key = os.getenv('OPENAI_API_KEY', '').strip()
         if not key:
@@ -477,8 +469,6 @@ def _try_llm_reply(text, ar, history, specialties, doctors, target_date, sys_cfg
             reply = data['message']['content']
             if data.get('done_reason') == 'length':
                 return None
-        elif provider == 'cloudflare':
-            reply = data['reply']
         elif provider == 'openai':
             reply = data['choices'][0]['message']['content']
         else:

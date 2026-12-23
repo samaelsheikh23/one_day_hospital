@@ -13,6 +13,5 @@
 **/staticfiles/
 **/dockerignore
 docs/
-src/Backend/docs/
+tests/
 src/Frontend/
-src/Assistant/

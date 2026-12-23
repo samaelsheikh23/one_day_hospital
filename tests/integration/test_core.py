@@ -8,9 +8,10 @@ from rest_framework.test import APIClient
 
 from appointments.models import Appointment
 from core.models import ContactMessage
-from core.testing import BaseAPITestCase
 from notifications.models import Notification
 from specialties.models import Specialty
+
+from .base import BaseAPITestCase
 
 
 class SettingsTests(BaseAPITestCase):
@@ -221,28 +222,23 @@ class AssistantChatTests(BaseAPITestCase):
             self.assertEqual(result['source'], 'database')
             self.assertIn(label, result['reply'])
 
-    @override_settings(ASSISTANT_PROVIDER='cloudflare')
-    @patch.dict('os.environ', {'ASSISTANT_TOKEN': 'test-token', 'ASSISTANT_WORKER_URL': 'https://example.org/chat'})
+    @override_settings(ASSISTANT_PROVIDER='gemini', GEMINI_MODEL='gemini-3.1-flash-lite')
+    @patch.dict('os.environ', {'GEMINI_API_KEY': 'test-gemini-key'})
     @patch('core.assistant.urllib.request.urlopen')
-    def test_cloud_model_only_receives_opted_in_public_questions(self, request):
+    def test_incomplete_gemini_reply_falls_back_to_booking_instructions(self, request):
         request.return_value.__enter__.return_value.read.return_value = json.dumps({
-            'reply': 'Dr. Ahmed Hassan is available.',
+            'candidates': [{'finishReason': 'MAX_TOKENS', 'content': {
+                'parts': [{'text': 'Incomplete answer'}],
+            }}],
         }).encode()
-        client = self.as_user(self.patient_user)
-        chat = '/api/assistant/chat/'
-        sid = client.post(chat, {'message': 'Earlier question'}, format='json').data['session_id']
-        for message in ['My appointments', 'My email is foo@example.org', 'Call 01200000000']:
-            client.post(chat, {'message': message, 'session_id': sid, 'use_ai': True}, format='json')
-        request.assert_not_called()
-        result = client.post(chat, {'message': 'Which doctors are available?', 'session_id': sid,
-                                    'use_ai': True}, format='json').data
-        self.assertEqual(result['source'], 'cloudflare')
-        payload = json.loads(request.call_args.args[0].data)
-        self.assertTrue(request.call_args.args[0].get_header('User-agent').startswith('OneDayHospital/'))
-        self.assertEqual(set(payload), {'question', 'context'})
-        self.assertEqual(payload['question'], 'Which doctors are available?')
-        self.assertNotIn('Earlier question', str(payload))
-        self.assertNotIn(self.patient_user.email, str(payload))
+        response = APIClient().post('/api/assistant/chat/', {
+            'message': 'How do I book?', 'use_ai': True,
+        }, format='json')
+        request.assert_called_once()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['source'], 'database')
+        self.assertIn('Confirm Booking', response.data['reply'])
+        self.assertNotIn('Incomplete answer', response.data['reply'])
 
     @override_settings(ASSISTANT_PROVIDER='ollama', OLLAMA_MODEL='test-model',
                        OLLAMA_BASE_URL='http://127.0.0.1:11434')

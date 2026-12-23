@@ -41,4 +41,4 @@ The patient needs a reliable time. The doctor needs a schedule without overlappi
 
 - [Requirements](requirements.md) cover slot search, booking, double-booking prevention and reception entry in US-08, US-09, US-10 and US-19.
 - [Booking sequence](diagrams/sequence_diagram.puml) shows how the [API](../src/Backend/appointments/views.py), [service](../src/Backend/appointments/services.py) and [database constraint](../src/Backend/appointments/models.py) handle competing requests.
-- [BookingTests](../src/Backend/appointments/tests.py) exercise successful booking, authorization, overlaps and a race between checking and saving. [Payment confirmation](diagrams/payment-confirmation.puml) is a separate operation after the visit is booked.
+- [BookingTests](../tests/integration/test_appointments.py) exercise successful booking, authorization, overlaps and a race between checking and saving. [Payment confirmation](diagrams/payment-confirmation.puml) is a separate operation after the visit is booked.

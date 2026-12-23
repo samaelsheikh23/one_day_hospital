@@ -25,7 +25,6 @@ ENV/
 env.bak/
 venv.bak/
 .pypirc
-.dev.vars*
 .streamlit/secrets.toml
 
 # Editor and test output
@@ -44,7 +43,6 @@ htmlcov/
 
 # Local deployment files and data backups
 .vercel/
-.wrangler/
 node_modules/
 *.dump
 *.bak

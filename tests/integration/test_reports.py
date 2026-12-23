@@ -1,4 +1,4 @@
-from core.testing import BaseAPITestCase
+from .base import BaseAPITestCase
 
 
 class DashboardAndReportTests(BaseAPITestCase):

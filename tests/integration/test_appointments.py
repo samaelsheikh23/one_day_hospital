@@ -2,10 +2,10 @@ from django.core import mail
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from core.testing import BaseAPITestCase
+from appointments.models import Appointment, Payment
 from notifications.models import Notification
 
-from .models import Appointment, Payment
+from .base import BaseAPITestCase
 
 
 class BookingTests(BaseAPITestCase):

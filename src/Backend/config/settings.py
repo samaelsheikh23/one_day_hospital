@@ -46,6 +46,11 @@ def env_list(name, default=''):
 
 
 TESTING = 'test' in sys.argv
+if TESTING:
+    # The test package lives alongside src, outside the deployed Django project.
+    sys.path.insert(0, str(BASE_DIR.parents[1]))
+    TEST_RUNNER = 'tests.runner.ProjectTestRunner'
+
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', '').strip() or 'gemini-3.1-flash-lite'
 _default_assistant = 'gemini' if os.getenv('GEMINI_API_KEY', '').strip() else 'ollama'
 ASSISTANT_PROVIDER = 'rules' if TESTING else os.getenv('ASSISTANT_PROVIDER', _default_assistant).strip().lower()

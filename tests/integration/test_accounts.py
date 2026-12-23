@@ -8,7 +8,8 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from appointments.models import Appointment
-from core.testing import PASSWORD, BaseAPITestCase
+
+from .base import PASSWORD, BaseAPITestCase
 
 
 class AuthTests(BaseAPITestCase):
@@ -1396,7 +1397,7 @@ class SyncAndProfileUpdatesTests(BaseAPITestCase):
 
     def test_dotted_non_gmail_registration_and_profile_changes(self):
         from django.test import override_settings
-        from .models import User
+        from accounts.models import User
 
         client = APIClient()
         with override_settings(STRICT_AUTH_CONSTRAINTS=True):
