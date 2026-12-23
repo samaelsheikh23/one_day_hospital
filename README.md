@@ -196,6 +196,6 @@ During [PR #4](https://github.com/samaelsheikh23/one_day_hospital/pull/4), `ahme
 | Workflow | [Booking sequence](docs/diagrams/sequence_diagram.puml) · [Payment sequence](docs/diagrams/payment-confirmation.puml) · [Visit states](docs/diagrams/state_diagram.puml) |
 | Architecture | [Components](docs/diagrams/Layered%20Architecture.puml) · [Layered design](docs/adr/ADR-001-layered-architecture.md) · [Technology choices](docs/adr/ADR-002-technology-stack.md) |
 | Implementation | [Interface design](docs/UI/UX/Figma_link) · [API reference](docs/api/README.md) · [PlantUML sources](docs/diagrams) |
-| Testing | [Test design](docs/test-design.md) · [Unit tests](tests/unit) · [Integration tests](tests/integration) · [AI assistance log](docs/ai-log.md) |
+| Testing | [Test design](docs/test-design.md) · [Unit tests](tests/unit) · [Integration tests](tests/integration) |
 
 Potential future work includes appointment reminders, waiting lists and online payments.
